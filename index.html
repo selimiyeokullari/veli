@@ -254,6 +254,10 @@
   }
 
   function ogrMu(dn) { return dn.indexOf('Öğrenci görüşmesi') === 0 || dn === OGR; }
+  function ogrKaynak(dn) {
+    var m = dn === 'Öğrenci görüşmesi · Mentör';
+    return (V.ogrListe || []).filter(function (x) { return (x[2] === 'Mentör') === m; });
+  }
 
   function donemleriKur() {
     var t = $('tarih').value, liste;
@@ -276,7 +280,8 @@
   function siniflariKur() {
     var dn = $('donem').value, liste = [];
     if (dn) {
-      if (TUR === 'rehber' || dn === TAKVIM_DISI || ogrMu(dn)) liste = sirala(tekil(V.ogrenciler.map(function (o) { return o[0]; })));
+      if (TUR !== 'rehber' && ogrMu(dn)) liste = sirala(tekil(ogrKaynak(dn).map(function (o) { return o[0]; })));
+      else if (TUR === 'rehber' || dn === TAKVIM_DISI) liste = sirala(tekil(V.ogrenciler.map(function (o) { return o[0]; })));
       else liste = sirala(tekil(V.gorevler.filter(function (g) { return g[0] === dn; }).map(function (g) { return g[3]; })));
     }
     doldur($('sinif'), liste, dn ? 'Sınıf seçin…' : (TUR === 'rehber' ? 'Önce görüşme türünü seçin' : 'Önce arama dönemini seçin'));
@@ -286,7 +291,8 @@
   function ogrencileriKur() {
     var dn = $('donem').value, s = $('sinif').value, liste = [];
     if (dn && s) {
-      if (TUR === 'rehber' || dn === TAKVIM_DISI || ogrMu(dn)) liste = V.ogrenciler.filter(function (o) { return o[0] === s; }).map(function (o) { return o[1]; });
+      if (TUR !== 'rehber' && ogrMu(dn)) liste = ogrKaynak(dn).filter(function (o) { return o[0] === s; }).map(function (o) { return o[1]; });
+      else if (TUR === 'rehber' || dn === TAKVIM_DISI) liste = V.ogrenciler.filter(function (o) { return o[0] === s; }).map(function (o) { return o[1]; });
       else liste = V.gorevler.filter(function (g) { return g[0] === dn && g[3] === s; }).map(function (g) { return g[4]; });
     }
     doldur($('ogrenci'), sirala(tekil(liste)), s ? 'Öğrenci seçin…' : 'Önce sınıfı seçin');
