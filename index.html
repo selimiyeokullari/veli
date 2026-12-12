@@ -77,7 +77,12 @@
   .geri { background: none; border: 0; color: #262f6c; font-weight: 700; font-size: 16px; padding: 6px 0 12px; }
   .bos { color: #777; font-size: 14px; padding: 8px 0; }
   .ara { margin-bottom: 10px; }
-  .siralama button { font-size: 15px; padding: 10px 4px; }
+  .siralama button { font-size: 14px; padding: 10px 2px; }
+  .perf { display: flex; align-items: center; gap: 14px; }
+  .perf .yuzde { font-size: 38px; font-weight: 800; line-height: 1; min-width: 96px; }
+  .perf .aciklama { font-size: 14px; line-height: 1.45; color: #333; }
+  .p-y { color: #1a7333; } .p-t { color: #b26a00; } .p-k { color: #c62828; } .p-n { color: #777; }
+  .cubuk i.p-t { background: #e09b00; } .cubuk i.p-k { background: #c62828; }
 
 </style>
 </head>
@@ -467,6 +472,18 @@
   $('pCikis').addEventListener('click', function () { anahtarSakla(''); V = null; P = null; TUR = ''; $('baslik').textContent = 'Yeni Görüşme Notu'; girisGoster(); });
 
   function kutu(sayi, yazi, sinif) { return '<div class="kutu ' + (sinif || '') + '"><b>' + sayi + '</b><span>' + yazi + '</span></div>'; }
+  function perfSinif(y) { return y == null ? 'p-n' : (y >= 90 ? 'p-y' : (y >= 70 ? 'p-t' : 'p-k')); }
+  function perfYuzde(z, y) { return z ? Math.round(y * 100 / z) : null; }
+  function perfKart(baslik, z, y, gec, devam, kisi) {
+    var p = perfYuzde(z, y);
+    var metin = z
+      ? 'Bugüne kadar takvim dahilinde <b>' + z + '</b> arama yap' + (kisi ? 'ması' : 'ılması') + ' ve not girilmesi gerekiyordu. Şu an girilmiş olan <b>' + y + '</b>' +
+        (gec ? ' (geç girilen: ' + gec + ')' : '') + '.' + (z - y ? ' <span class="p-k"><b>' + (z - y) + '</b> eksik.</span>' : '')
+      : 'Henüz süresi dolmuş takvim araması yok.';
+    if (devam) metin += '<br><span style="color:#666">Süren dönemde bekleyen: ' + devam + ' (performansa henüz dahil değil)</span>';
+    return '<div class="kart"><h3>' + baslik + '</h3><div class="perf"><div class="yuzde ' + perfSinif(p) + '">' + (p == null ? '—' : '%' + p) + '</div>' +
+      '<div class="aciklama">' + metin + '</div></div>' + (p == null ? '' : '<div class="cubuk" style="margin-top:10px"><i class="' + perfSinif(p) + '" style="width:' + p + '%"></i></div>') + '</div>';
+  }
   function ozetCiz() {
     var o = P.ozet, basl = o.yapildi + o.eksik + o.devam, oran = basl ? Math.round(o.yapildi * 100 / basl) : 0;
     var h = '<div class="kutular">' +
@@ -515,7 +532,7 @@
   }
   function ogretmenlerCiz() {
     var h = donemSecimHtml() + '<div id="oBilgi"></div><input type="search" class="ara" id="oAra" placeholder="Öğretmen ara…">' +
-      '<div class="secenek siralama" style="margin-bottom:10px"><button type="button" data-o="eksik">Eksik</button><button type="button" data-o="hafta">' + (oDonem ? 'En az not' : 'Bu hafta az') + '</button><button type="button" data-o="ad">A–Z</button></div>' +
+      '<div class="secenek siralama" style="margin-bottom:10px"><button type="button" data-o="eksik">Eksik</button><button type="button" data-o="hafta">' + (oDonem ? 'En az not' : 'Bu hafta') + '</button><button type="button" data-o="ad">A–Z</button></div>' +
       '<div class="kart" id="oListe"></div>';
     $('pIcerik').innerHTML = h;
     Array.prototype.forEach.call(document.querySelectorAll('[data-o]'), function (b) {
@@ -533,11 +550,16 @@
     var l = P.ogretmenler.filter(function (x) { return !q || kucuk(x.ad).indexOf(q) >= 0; }).slice().sort(function (a, b) {
       if (ogrSirala === 'eksik') return (b.eksik - a.eksik) || (b.devam - a.devam) || a.ad.localeCompare(b.ad, 'tr');
       if (ogrSirala === 'hafta') return (a.buHafta - b.buHafta) || a.ad.localeCompare(b.ad, 'tr');
+      if (ogrSirala === 'perf') {
+        var pa = perfYuzde(a.zorunlu, a.zYap), pb = perfYuzde(b.zorunlu, b.zYap);
+        return (pa == null) - (pb == null) || (pa - pb) || a.ad.localeCompare(b.ad, 'tr');
+      }
       return a.ad.localeCompare(b.ad, 'tr');
     });
     $('oListe').innerHTML = l.map(function (x) {
       return '<div class="satir tik" data-ad="' + e(x.ad) + '"><div><div class="ad">' + e(x.ad) + '</div>' +
-        '<div class="alt">' + (x.tur === 'Rehber' ? 'Rehber · ' : '') + 'Bu hafta ' + x.buHafta + ' not · Son: ' + (x.sonNot ? trTarih(x.sonNot) : '—') + '</div></div>' +
+        '<div class="alt">' + (x.tur === 'Rehber' ? 'Rehber · ' : '') + 'Bu hafta ' + x.buHafta + ' not · Son: ' + (x.sonNot ? trTarih(x.sonNot) : '—') + '</div>' +
+        '</div>' +
         '<div style="white-space:nowrap">' + (x.eksik ? '<span class="rozet k">' + x.eksik + ' eksik</span>' : '') +
         (x.devam ? '<span class="rozet s">' + x.devam + '</span>' : '') + (!x.eksik && !x.devam ? '<span class="rozet y">✓</span>' : '') + ' ›</div></div>';
     }).join('') || '<div class="bos">Sonuç yok.</div>';
@@ -555,6 +577,7 @@
       .sort(function (a, b) {
         if (ogrSirala === 'ad') return a.ad.localeCompare(b.ad, 'tr');
         if (takipte && ogrSirala === 'eksik') return (b.eks - a.eks) || (b.dev - a.dev) || a.ad.localeCompare(b.ad, 'tr');
+        if (takipte && ogrSirala === 'perf') return ((a.top ? a.yap / a.top : 2) - (b.top ? b.yap / b.top : 2)) || a.ad.localeCompare(b.ad, 'tr');
         return (a.not - b.not) || a.ad.localeCompare(b.ad, 'tr');
       });
     var topNot = l.reduce(function (t, x) { return t + x.not; }, 0);
@@ -592,6 +615,7 @@
         '<div class="kutular" style="margin:0">' +
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
         kutu(i.eksik || 0, 'Eksik arama', i.eksik ? 'kirmizi' : 'yesil') + kutu(i.devam || 0, 'Süren dönemde bekleyen', 'turuncu') + '</div></div>';
+      h += perfKart(d.donem ? 'Bu dönemdeki performans' : 'Veli iletişim performansı', i.zorunlu || 0, i.zYap || 0, i.zGec || 0, i.devam || 0, true);
       h += '<div class="kart"><h3>' + (d.donem ? 'Bu dönemdeki aramalar' : 'Bekleyen aramalar') + '</h3>';
       if (!d.bekleyen.length) h += '<div class="bos">' + (d.donem ? 'Bu dönem takip dışı ya da öğretmene atanmış arama yok.' : 'Bekleyen ya da eksik arama yok.') + '</div>';
       var grup = {};
