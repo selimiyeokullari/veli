@@ -40,6 +40,15 @@
   .bant button { margin-top: 12px; font-size: 17px; padding: 12px 18px; border-radius: 10px; border: 0; background: #ef5488; color: #fff; font-weight: 700; }
   #yukleniyor { text-align: center; padding: 60px 20px; font-size: 18px; color: #555; }
   .gizli { display: none; }
+  .ekran { display: none; }
+  .ekran.acik { display: block; }
+  .birincil { width: 100%; font-size: 18px; font-weight: 700; padding: 15px; border: 0; border-radius: 12px; background: #262f6c; color: #fff; margin-top: 16px; }
+  .birincil:disabled { background: #9aa5b1; }
+  .ikincil { display: block; width: 100%; background: none; border: 0; color: #262f6c; font-size: 16px; font-weight: 600; padding: 14px; text-decoration: underline; }
+  .bilgi { font-size: 15px; line-height: 1.5; color: #444; margin: 0 0 6px; }
+  .alt-menu { display: flex; justify-content: space-between; gap: 10px; margin: -14px 0 30px; }
+  .alt-menu button { flex: 1; background: #fff; border: 2px solid #cfd8e3; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 600; color: #262f6c; }
+
 </style>
 </head>
 <body>
@@ -51,6 +60,44 @@
 <main>
   <div id="yukleniyor">Listeleriniz yükleniyor…</div>
   <div id="bant" class="bant"></div>
+
+  <div id="girisEkrani" class="ekran">
+    <div class="kart">
+      <h2 style="margin:0 0 6px;font-size:20px;color:#262f6c">Giriş</h2>
+      <p class="bilgi">Adınızı seçip şifrenizi girin.</p>
+      <label for="gAd">Adınız</label><select id="gAd"></select>
+      <label for="gSifre">Şifre</label><input type="password" id="gSifre" autocomplete="current-password">
+      <button type="button" class="birincil" id="gBtn">Giriş yap</button>
+      <button type="button" class="ikincil" id="gUnuttum">İlk giriş / Şifremi unuttum</button>
+    </div>
+  </div>
+
+  <div id="kodEkrani" class="ekran">
+    <div class="kart">
+      <h2 style="margin:0 0 6px;font-size:20px;color:#262f6c">Şifre oluştur</h2>
+      <p class="bilgi">Adınızı seçin. Okulda kayıtlı e-posta adresinize 6 haneli bir doğrulama kodu gönderilir. Kod gelmezse gereksiz (spam) klasörüne de bakın.</p>
+      <label for="kAd">Adınız</label><select id="kAd"></select>
+      <button type="button" class="birincil" id="kGonder">Kod gönder</button>
+      <div id="kAdim2" class="gizli">
+        <label for="kKod">E-postanıza gelen kod</label><input type="text" id="kKod" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        <label for="kSifre1">Yeni şifre (en az 6 karakter)</label><input type="password" id="kSifre1" autocomplete="new-password">
+        <label for="kSifre2">Yeni şifre (tekrar)</label><input type="password" id="kSifre2" autocomplete="new-password">
+        <button type="button" class="birincil" id="kBtn">Şifremi oluştur ve giriş yap</button>
+      </div>
+      <button type="button" class="ikincil" id="kGeri">Girişe dön</button>
+    </div>
+  </div>
+
+  <div id="degistirEkrani" class="ekran">
+    <div class="kart">
+      <h2 style="margin:0 0 6px;font-size:20px;color:#262f6c">Şifremi değiştir</h2>
+      <label for="dEski">Mevcut şifre</label><input type="password" id="dEski" autocomplete="current-password">
+      <label for="dYeni1">Yeni şifre (en az 6 karakter)</label><input type="password" id="dYeni1" autocomplete="new-password">
+      <label for="dYeni2">Yeni şifre (tekrar)</label><input type="password" id="dYeni2" autocomplete="new-password">
+      <button type="button" class="birincil" id="dBtn">Şifreyi değiştir</button>
+      <button type="button" class="ikincil" id="dGeri">Vazgeç</button>
+    </div>
+  </div>
 
   <div id="form" class="gizli">
     <div class="kart">
@@ -76,13 +123,16 @@
       <div class="alan gizli" id="a-sonraki"><label>Sonraki Adım / Takip Notu</label><textarea id="sonraki" style="min-height:90px"></textarea><div class="hata-yazi">Takip gerekiyorsa sonraki adımı yazın.</div></div>
     </div>
     <button id="kaydet" type="button">✔ KAYDET</button>
+    <div class="alt-menu"><button type="button" id="mDegistir">Şifremi değiştir</button><button type="button" id="mCikis">Çıkış yap</button></div>
   </div>
 </main>
 
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbyoOxbqF26EuhAOt4Kx2xpgqOvzh0eahx5cKwjs5pQYjsoxeQWB97q0i2ncu2RZ58y1WA/exec';
   var K = new URLSearchParams(location.search).get('k') || '';
+  function anahtarSakla(k) { K = k; try { if (k) localStorage.setItem('veliK', k); else localStorage.removeItem('veliK'); } catch (x) {} }
   try { if (K) localStorage.setItem('veliK', K); else K = localStorage.getItem('veliK') || ''; } catch (x) {}
+  if (new URLSearchParams(location.search).get('k')) history.replaceState(null, '', location.pathname);
   var TUR = '';
   function api(sorgu, govde) {
     var ayar = govde ? { method: 'POST', body: JSON.stringify(govde), headers: { 'Content-Type': 'text/plain;charset=utf-8' } } : {};
@@ -105,17 +155,100 @@
   }
   function yeniIslemNo() { islemNo = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
-  if (!K) { $('yukleniyor').innerHTML = '<b>Kişisel bağlantı bulunamadı.</b><br>Lütfen okul idaresinden size özel uygulama bağlantısını isteyin.'; }
-  else api('api=veri&k=' + encodeURIComponent(K)).then(basla).catch(function (h) {
-    $('yukleniyor').innerHTML = '<b>Listeler yüklenemedi.</b><br>' + guvenli(h.message);
+  // ---- Giriş, şifre oluşturma, şifre değiştirme ----
+  var isimlerYuklendi = false;
+  function ekran(ad) {
+    ['girisEkrani', 'kodEkrani', 'degistirEkrani'].forEach(function (id) { $(id).classList.toggle('acik', id === ad); });
+    $('form').classList.toggle('gizli', ad !== 'form');
+    $('yukleniyor').classList.add('gizli');
+    window.scrollTo(0, 0);
+  }
+  function isimleriYukle(sonra) {
+    if (isimlerYuklendi) return sonra();
+    $('yukleniyor').classList.remove('gizli'); $('yukleniyor').textContent = 'Yükleniyor…';
+    api('api=isimler').then(function (liste) {
+      doldur($('gAd'), liste, 'Adınızı seçin…'); doldur($('kAd'), liste, 'Adınızı seçin…');
+      try { var son = localStorage.getItem('veliAd'); if (son) { $('gAd').value = son; $('kAd').value = son; } } catch (x) {}
+      isimlerYuklendi = true; sonra();
+    }).catch(function (h) { $('yukleniyor').innerHTML = '<b>Bağlantı kurulamadı.</b><br>' + guvenli(h.message); });
+  }
+  function girisGoster(mesaj) {
+    $('ogretmen').textContent = '';
+    isimleriYukle(function () {
+      ekran('girisEkrani');
+      if (mesaj) bant('kirmizi', guvenli(mesaj)); else $('bant').className = 'bant';
+    });
+  }
+  function adHatirla(ad) { try { localStorage.setItem('veliAd', ad); } catch (x) {} }
+  function bekle(dugme, yazi) { dugme.disabled = true; dugme.dataset.eski = dugme.textContent; dugme.textContent = yazi; }
+  function birak(dugme) { dugme.disabled = false; if (dugme.dataset.eski) dugme.textContent = dugme.dataset.eski; }
+
+  function yukle() {
+    if (!K) return girisGoster();
+    $('yukleniyor').classList.remove('gizli'); $('yukleniyor').textContent = 'Listeleriniz yükleniyor…';
+    api('api=veri&k=' + encodeURIComponent(K)).then(basla).catch(function (h) {
+      if (/Oturum|Bağlantı geçersiz/.test(h.message)) { anahtarSakla(''); girisGoster(h.message); }
+      else $('yukleniyor').innerHTML = '<b>Listeler yüklenemedi.</b><br>' + guvenli(h.message);
+    });
+  }
+
+  $('gBtn').addEventListener('click', function () {
+    var ad = $('gAd').value, s = $('gSifre').value;
+    if (!ad || !s) return bant('kirmizi', 'Adınızı seçip şifrenizi girin.');
+    bekle($('gBtn'), 'Giriş yapılıyor…');
+    api('', { islem: 'giris', ad: ad, sifre: s }).then(function (c) {
+      birak($('gBtn')); $('gSifre').value = ''; adHatirla(ad); anahtarSakla(c.k); $('bant').className = 'bant'; yukle();
+    }).catch(function (h) { birak($('gBtn')); bant('kirmizi', guvenli(h.message)); });
   });
+  $('gSifre').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('gBtn').click(); });
+  $('gUnuttum').addEventListener('click', function () {
+    $('kAd').value = $('gAd').value || $('kAd').value; $('kAdim2').classList.add('gizli'); $('bant').className = 'bant'; ekran('kodEkrani');
+  });
+  $('kGeri').addEventListener('click', function () { $('bant').className = 'bant'; ekran('girisEkrani'); });
+  $('kGonder').addEventListener('click', function () {
+    var ad = $('kAd').value;
+    if (!ad) return bant('kirmizi', 'Adınızı seçin.');
+    bekle($('kGonder'), 'Gönderiliyor…');
+    api('', { islem: 'kodGonder', ad: ad }).then(function (c) {
+      birak($('kGonder')); $('kGonder').textContent = 'Kodu tekrar gönder';
+      $('kAdim2').classList.remove('gizli');
+      bant('yesil', 'Kod gönderildi: ' + guvenli(c.eposta) + '<br><span style="font-weight:600;font-size:15px">Gelmezse gereksiz (spam) klasörüne bakın. Kod 10 dakika geçerlidir.</span>');
+      $('kKod').focus();
+    }).catch(function (h) { birak($('kGonder')); bant('kirmizi', guvenli(h.message)); });
+  });
+  $('kBtn').addEventListener('click', function () {
+    var ad = $('kAd').value, kod = $('kKod').value.trim(), s1 = $('kSifre1').value, s2 = $('kSifre2').value;
+    if (!/^\d{6}$/.test(kod)) return bant('kirmizi', 'E-postanıza gelen 6 haneli kodu girin.');
+    if (s1.length < 6) return bant('kirmizi', 'Şifre en az 6 karakter olmalı.');
+    if (s1 !== s2) return bant('kirmizi', 'Yazdığınız iki şifre aynı değil.');
+    bekle($('kBtn'), 'Kaydediliyor…');
+    api('', { islem: 'kodDogrula', ad: ad, kod: kod, sifre: s1 }).then(function (c) {
+      birak($('kBtn')); ['kKod', 'kSifre1', 'kSifre2'].forEach(function (id) { $(id).value = ''; });
+      adHatirla(ad); anahtarSakla(c.k); bant('yesil', 'Şifreniz oluşturuldu. Hoş geldiniz!'); yukle();
+    }).catch(function (h) { birak($('kBtn')); bant('kirmizi', guvenli(h.message)); });
+  });
+  $('mDegistir').addEventListener('click', function () { $('bant').className = 'bant'; ekran('degistirEkrani'); });
+  $('dGeri').addEventListener('click', function () { $('bant').className = 'bant'; ekran('form'); });
+  $('dBtn').addEventListener('click', function () {
+    var e1 = $('dEski').value, y1 = $('dYeni1').value, y2 = $('dYeni2').value;
+    if (!e1) return bant('kirmizi', 'Mevcut şifrenizi girin.');
+    if (y1.length < 6) return bant('kirmizi', 'Yeni şifre en az 6 karakter olmalı.');
+    if (y1 !== y2) return bant('kirmizi', 'Yazdığınız iki yeni şifre aynı değil.');
+    bekle($('dBtn'), 'Değiştiriliyor…');
+    api('', { islem: 'sifreDegistir', k: K, eski: e1, yeni: y1 }).then(function (c) {
+      birak($('dBtn')); ['dEski', 'dYeni1', 'dYeni2'].forEach(function (id) { $(id).value = ''; });
+      anahtarSakla(c.k); ekran('form'); bant('yesil', 'Şifreniz değiştirildi.');
+    }).catch(function (h) { birak($('dBtn')); bant('kirmizi', guvenli(h.message)); });
+  });
+  $('mCikis').addEventListener('click', function () { anahtarSakla(''); V = null; girisGoster(); });
+
+  yukle();
 
   function basla(veri) {
     V = veri; TUR = V.tur;
     $('ogretmen').textContent = V.ad;
-    $('yukleniyor').classList.add('gizli'); $('form').classList.remove('gizli');
+    ekran('form'); $('donemEtiket').textContent = TUR === 'rehber' ? 'Görüşme Türü' : 'Arama Dönemi';
     $('tarih').value = V.bugun;
-    if (TUR === 'rehber') $('donemEtiket').textContent = 'Görüşme Türü';
     doldur($('konu'), V.konular);
     donemleriKur(); yeniIslemNo();
   }
@@ -224,6 +357,7 @@
       window.scrollTo(0, 0);
     }).catch(function (h) {
       $('kaydet').disabled = false; $('kaydet').textContent = '✔ KAYDET';
+      if (/Oturum/.test(h.message)) { anahtarSakla(''); return girisGoster(h.message + ' Girdiğiniz bilgiler kaybolmaması için bu sayfayı kapatmadan tekrar giriş yapın.'); }
       bant('kirmizi', '❌ KAYDEDİLMEDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(h.message) + '</span>');
       window.scrollTo(0, 0);
     });
