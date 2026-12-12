@@ -494,14 +494,21 @@
 
   var ogrSirala = 'eksik', oDonem = '';
   function donemBul(ad) { return (P.donemSecenek || []).filter(function (d) { return d.ad === ad; })[0]; }
-  function donemSecimHtml() {
+  // ogretmen verilirse yalnızca o öğretmeni ilgilendiren dönemler listelenir
+  function donemSecimHtml(ogretmen, id, secili) {
+    id = id || 'oDonem'; secili = secili == null ? oDonem : secili;
     var gr = { t: [], e: [], d: [] };
+    var gruplar = ogretmen ? ((P.gruplar || {})[ogretmen] || []) : null;
     (P.donemSecenek || []).forEach(function (d) {
+      if (ogretmen) {
+        var notVar = P.donemIst[d.ad] && P.donemIst[d.ad][ogretmen];
+        if (!notVar && gruplar.indexOf(d.grup) < 0) return;
+      }
       var et = e(d.ad) + (d.bas ? ' (' + trTarih(d.bas) + ' – ' + trTarih(d.bit) + ')' : '');
-      var op = '<option value="' + e(d.ad) + '"' + (d.ad === oDonem ? ' selected' : '') + '>' + et + '</option>';
+      var op = '<option value="' + e(d.ad) + '"' + (d.ad === secili ? ' selected' : '') + '>' + et + '</option>';
       if (d.diger) gr.d.push(op); else if (d.takip) gr.t.push(op); else gr.e.push(op);
     });
-    return '<select id="oDonem" style="margin-bottom:10px"><option value="">Tüm dönemler (genel durum)</option>' +
+    return '<select id="' + id + '" style="margin-bottom:10px"><option value="">Tüm dönemler (genel durum)</option>' +
       (gr.t.length ? '<optgroup label="Takipteki dönemler">' + gr.t.join('') + '</optgroup>' : '') +
       (gr.e.length ? '<optgroup label="Eski / takip dışı dönemler">' + gr.e.join('') + '</optgroup>' : '') +
       (gr.d.length ? '<optgroup label="Takvim dışı görüşmeler">' + gr.d.join('') + '</optgroup>' : '') + '</select>';
@@ -573,13 +580,14 @@
       (takip === 'Evet' && sonraki ? '<div class="metin" style="margin-top:4px"><b>Sonraki adım:</b> ' + e(sonraki) + '</div>' : '') +
       '<details><summary>Görüşme notu</summary><div class="metin">' + e(metin) + '</div></details></div>';
   }
-  function ogretmenDetay(ad) {
+  function ogretmenDetay(ad, donem) {
+    if (donem == null) donem = oDonem;
     $('pIcerik').innerHTML = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button><div class="kart bos">Yükleniyor…</div>';
     $('gGeri').addEventListener('click', ogretmenlerCiz);
     window.scrollTo(0, 0);
-    api('api=ogretmen&k=' + encodeURIComponent(K) + '&ad=' + encodeURIComponent(ad) + '&d=' + encodeURIComponent(oDonem)).then(function (d) {
+    api('api=ogretmen&k=' + encodeURIComponent(K) + '&ad=' + encodeURIComponent(ad) + '&d=' + encodeURIComponent(donem)).then(function (d) {
       var i = d.ist || {};
-      var h = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button>' +
+      var h = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button>' + donemSecimHtml(d.ad, 'dDonem', donem) +
         '<div class="kart"><h3>' + e(d.ad) + '</h3>' + (d.donem ? '<div class="alt" style="margin:-4px 0 10px;font-weight:600;color:#262f6c">' + e(d.donem) + '</div>' : '') +
         '<div class="kutular" style="margin:0">' +
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
@@ -602,6 +610,7 @@
       });
       $('pIcerik').innerHTML = h + '</div>';
       $('gGeri').addEventListener('click', ogretmenlerCiz);
+      $('dDonem').addEventListener('change', function () { ogretmenDetay(d.ad, $('dDonem').value); });
     }).catch(function (h) { $('pIcerik').innerHTML += '<div class="kart">' + e(h.message) + '</div>'; });
   }
 
