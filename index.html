@@ -247,11 +247,13 @@
   function basla(veri) {
     V = veri; TUR = V.tur;
     $('ogretmen').textContent = V.ad;
-    ekran('form'); $('donemEtiket').textContent = TUR === 'rehber' ? 'Görüşme Türü' : 'Arama Dönemi';
+    ekran('form'); $('donemEtiket').textContent = TUR === 'rehber' ? 'Görüşme Türü' : 'Arama Dönemi / Görüşme Türü';
     $('tarih').value = V.bugun;
     doldur($('konu'), V.konular);
     donemleriKur(); yeniIslemNo();
   }
+
+  function ogrMu(dn) { return dn.indexOf('Öğrenci görüşmesi') === 0 || dn === OGR; }
 
   function donemleriKur() {
     var t = $('tarih').value, liste;
@@ -265,7 +267,7 @@
           if (aa !== bb) return aa ? -1 : 1;
           return d[b].bit.localeCompare(d[a].bit);
         });
-      if (t) liste.push(TAKVIM_DISI);
+      if (t) { liste.push(TAKVIM_DISI); liste = liste.concat(V.ogrTurleri || []); }
     }
     doldur($('donem'), liste, TUR === 'rehber' ? 'Görüşme türünü seçin…' : (t ? 'Arama dönemini seçin…' : 'Önce tarihi girin'));
     siniflariKur();
@@ -274,7 +276,7 @@
   function siniflariKur() {
     var dn = $('donem').value, liste = [];
     if (dn) {
-      if (TUR === 'rehber' || dn === TAKVIM_DISI) liste = sirala(tekil(V.ogrenciler.map(function (o) { return o[0]; })));
+      if (TUR === 'rehber' || dn === TAKVIM_DISI || ogrMu(dn)) liste = sirala(tekil(V.ogrenciler.map(function (o) { return o[0]; })));
       else liste = sirala(tekil(V.gorevler.filter(function (g) { return g[0] === dn; }).map(function (g) { return g[3]; })));
     }
     doldur($('sinif'), liste, dn ? 'Sınıf seçin…' : (TUR === 'rehber' ? 'Önce görüşme türünü seçin' : 'Önce arama dönemini seçin'));
@@ -284,7 +286,7 @@
   function ogrencileriKur() {
     var dn = $('donem').value, s = $('sinif').value, liste = [];
     if (dn && s) {
-      if (TUR === 'rehber' || dn === TAKVIM_DISI) liste = V.ogrenciler.filter(function (o) { return o[0] === s; }).map(function (o) { return o[1]; });
+      if (TUR === 'rehber' || dn === TAKVIM_DISI || ogrMu(dn)) liste = V.ogrenciler.filter(function (o) { return o[0] === s; }).map(function (o) { return o[1]; });
       else liste = V.gorevler.filter(function (g) { return g[0] === dn && g[3] === s; }).map(function (g) { return g[4]; });
     }
     doldur($('ogrenci'), sirala(tekil(liste)), s ? 'Öğrenci seçin…' : 'Önce sınıfı seçin');
@@ -298,6 +300,13 @@
       kisiler = ogr ? ['Öğrenci'] : ['Anne', 'Baba', 'Anne ve Baba', 'Vasi', 'Diğer'];
       sekiller = ogr ? ['Yüz yüze (okulda)'] : ['Yüz yüze (okulda)', 'Telefon', 'Online', 'Ev ziyareti', 'Mesaj'];
       $('veliKutu').classList.toggle('gizli', ogr);
+    } else {
+      var og = ogrMu($('donem').value);
+      kisiler = og ? ['Öğrenci'] : V.kisiler.filter(function (x) { return x !== 'Öğrenci'; });
+      if (og) sekiller = sekiller.filter(function (x) { return /yüz yüze/i.test(x); });
+      if (!sekiller.length) sekiller = V.sekiller;
+      $('veliKutu').classList.toggle('gizli', og);
+      if (og) $('veliElle').value = '';
     }
     doldur($('kisi'), kisiler); doldur($('sekil'), sekiller);
     if (kisiler.length === 1) $('kisi').value = kisiler[0];
