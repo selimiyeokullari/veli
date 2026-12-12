@@ -77,6 +77,7 @@
   .geri { background: none; border: 0; color: #262f6c; font-weight: 700; font-size: 16px; padding: 6px 0 12px; }
   .bos { color: #777; font-size: 14px; padding: 8px 0; }
   .ara { margin-bottom: 10px; }
+  .siralama button { font-size: 15px; padding: 10px 4px; }
 
 </style>
 </head>
@@ -491,10 +492,23 @@
     $('pIcerik').innerHTML = h + '</div>';
   }
 
-  var ogrSirala = 'eksik';
+  var ogrSirala = 'eksik', oDonem = '';
+  function donemBul(ad) { return (P.donemSecenek || []).filter(function (d) { return d.ad === ad; })[0]; }
+  function donemSecimHtml() {
+    var gr = { t: [], e: [], d: [] };
+    (P.donemSecenek || []).forEach(function (d) {
+      var et = e(d.ad) + (d.bas ? ' (' + trTarih(d.bas) + ' – ' + trTarih(d.bit) + ')' : '');
+      var op = '<option value="' + e(d.ad) + '"' + (d.ad === oDonem ? ' selected' : '') + '>' + et + '</option>';
+      if (d.diger) gr.d.push(op); else if (d.takip) gr.t.push(op); else gr.e.push(op);
+    });
+    return '<select id="oDonem" style="margin-bottom:10px"><option value="">Tüm dönemler (genel durum)</option>' +
+      (gr.t.length ? '<optgroup label="Takipteki dönemler">' + gr.t.join('') + '</optgroup>' : '') +
+      (gr.e.length ? '<optgroup label="Eski / takip dışı dönemler">' + gr.e.join('') + '</optgroup>' : '') +
+      (gr.d.length ? '<optgroup label="Takvim dışı görüşmeler">' + gr.d.join('') + '</optgroup>' : '') + '</select>';
+  }
   function ogretmenlerCiz() {
-    var h = '<input type="search" class="ara" id="oAra" placeholder="Öğretmen ara…">' +
-      '<div class="secenek" style="margin-bottom:10px"><button type="button" data-o="eksik">Eksiğe göre</button><button type="button" data-o="hafta">Bu haftaya göre</button><button type="button" data-o="ad">Ada göre</button></div>' +
+    var h = donemSecimHtml() + '<div id="oBilgi"></div><input type="search" class="ara" id="oAra" placeholder="Öğretmen ara…">' +
+      '<div class="secenek siralama" style="margin-bottom:10px"><button type="button" data-o="eksik">Eksik</button><button type="button" data-o="hafta">' + (oDonem ? 'En az not' : 'Bu hafta az') + '</button><button type="button" data-o="ad">A–Z</button></div>' +
       '<div class="kart" id="oListe"></div>';
     $('pIcerik').innerHTML = h;
     Array.prototype.forEach.call(document.querySelectorAll('[data-o]'), function (b) {
@@ -502,9 +516,12 @@
       b.addEventListener('click', function () { ogrSirala = b.dataset.o; ogretmenlerCiz(); });
     });
     $('oAra').addEventListener('input', ogretmenListele);
+    $('oDonem').addEventListener('change', function () { oDonem = $('oDonem').value; ogretmenlerCiz(); });
     ogretmenListele();
   }
   function ogretmenListele() {
+    if (oDonem) return donemListele();
+    $('oBilgi').innerHTML = '';
     var q = kucuk($('oAra').value.trim());
     var l = P.ogretmenler.filter(function (x) { return !q || kucuk(x.ad).indexOf(q) >= 0; }).slice().sort(function (a, b) {
       if (ogrSirala === 'eksik') return (b.eksik - a.eksik) || (b.devam - a.devam) || a.ad.localeCompare(b.ad, 'tr');
@@ -521,6 +538,35 @@
       d.addEventListener('click', function () { ogretmenDetay(d.dataset.ad); });
     });
   }
+  function donemListele() {
+    var d = donemBul(oDonem) || { ad: oDonem }, ist = P.donemIst[oDonem] || {}, q = kucuk($('oAra').value.trim());
+    var takipte = !!d.takip, adlar = {};
+    Object.keys(ist).forEach(function (a) { adlar[a] = 1; });
+    if (d.grup) Object.keys(P.gruplar || {}).forEach(function (a) { if (P.gruplar[a].indexOf(d.grup) >= 0) adlar[a] = 1; });
+    var l = Object.keys(adlar).map(function (a) { var x = ist[a] || [0, 0, 0, 0, 0]; return { ad: a, not: x[0], yap: x[1], eks: x[2], dev: x[3], top: x[4] }; })
+      .filter(function (x) { return !q || kucuk(x.ad).indexOf(q) >= 0; })
+      .sort(function (a, b) {
+        if (ogrSirala === 'ad') return a.ad.localeCompare(b.ad, 'tr');
+        if (takipte && ogrSirala === 'eksik') return (b.eks - a.eks) || (b.dev - a.dev) || a.ad.localeCompare(b.ad, 'tr');
+        return (a.not - b.not) || a.ad.localeCompare(b.ad, 'tr');
+      });
+    var topNot = l.reduce(function (t, x) { return t + x.not; }, 0);
+    $('oBilgi').innerHTML = '<div class="kart" style="font-size:14px;line-height:1.5"><b>' + e(d.ad) + '</b><br>' +
+      (d.bas ? trTarih(d.bas) + ' – ' + trTarih(d.bit) + ' · ' : '') + topNot + ' görüşme notu' +
+      (takipte ? '' : '<br><span style="color:#8a6100">Bu dönem takibe dahil değil; eksik hesaplanmaz, yalnızca girilen not sayıları gösterilir.</span>') + '</div>';
+    $('oListe').innerHTML = l.map(function (x) {
+      var sag = takipte
+        ? (x.eks ? '<span class="rozet k">' + x.eks + ' eksik</span>' : '') + (x.dev ? '<span class="rozet s">' + x.dev + '</span>' : '') +
+          (!x.eks && !x.dev && x.top ? '<span class="rozet y">✓</span>' : '')
+        : '<span class="rozet ' + (x.not ? 'y' : 'k') + '">' + x.not + ' not</span>';
+      var alt = takipte ? x.yap + '/' + x.top + ' yapıldı · ' + x.not + ' not' : (x.not ? x.not + ' görüşme notu girdi' : 'Bu dönemde not girmedi');
+      return '<div class="satir tik" data-ad="' + e(x.ad) + '"><div><div class="ad">' + e(x.ad) + '</div><div class="alt">' + alt + '</div></div>' +
+        '<div style="white-space:nowrap">' + sag + ' ›</div></div>';
+    }).join('') || '<div class="bos">Bu dönem için kayıt yok.</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('#oListe [data-ad]'), function (el) {
+      el.addEventListener('click', function () { ogretmenDetay(el.dataset.ad); });
+    });
+  }
   function notKart(baslik, ust, konu, metin, takip, sonraki) {
     return '<div class="not-kart' + (takip === 'Evet' ? ' takip' : '') + '"><div class="ust">' + ust + '</div><div class="bas">' + baslik + '</div>' +
       '<div class="alt">' + e(konu) + (takip === 'Evet' ? ' · <b style="color:#c2185b">Takip gerekiyor</b>' : '') + '</div>' +
@@ -531,23 +577,25 @@
     $('pIcerik').innerHTML = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button><div class="kart bos">Yükleniyor…</div>';
     $('gGeri').addEventListener('click', ogretmenlerCiz);
     window.scrollTo(0, 0);
-    api('api=ogretmen&k=' + encodeURIComponent(K) + '&ad=' + encodeURIComponent(ad)).then(function (d) {
+    api('api=ogretmen&k=' + encodeURIComponent(K) + '&ad=' + encodeURIComponent(ad) + '&d=' + encodeURIComponent(oDonem)).then(function (d) {
       var i = d.ist || {};
       var h = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button>' +
-        '<div class="kart"><h3>' + e(d.ad) + '</h3><div class="kutular" style="margin:0">' +
+        '<div class="kart"><h3>' + e(d.ad) + '</h3>' + (d.donem ? '<div class="alt" style="margin:-4px 0 10px;font-weight:600;color:#262f6c">' + e(d.donem) + '</div>' : '') +
+        '<div class="kutular" style="margin:0">' +
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
         kutu(i.eksik || 0, 'Eksik arama', i.eksik ? 'kirmizi' : 'yesil') + kutu(i.devam || 0, 'Süren dönemde bekleyen', 'turuncu') + '</div></div>';
-      h += '<div class="kart"><h3>Bekleyen aramalar</h3>';
-      if (!d.bekleyen.length) h += '<div class="bos">Bekleyen ya da eksik arama yok.</div>';
+      h += '<div class="kart"><h3>' + (d.donem ? 'Bu dönemdeki aramalar' : 'Bekleyen aramalar') + '</h3>';
+      if (!d.bekleyen.length) h += '<div class="bos">' + (d.donem ? 'Bu dönem takip dışı ya da öğretmene atanmış arama yok.' : 'Bekleyen ya da eksik arama yok.') + '</div>';
       var grup = {};
       d.bekleyen.forEach(function (b) { (grup[b[0]] = grup[b[0]] || []).push(b); });
       Object.keys(grup).forEach(function (dn) {
         h += '<div class="alt" style="margin:8px 0 2px;font-weight:700;color:#262f6c">' + e(dn) + ' (bitiş ' + trTarih(grup[dn][0][1]) + ')</div>';
         grup[dn].forEach(function (b) {
-          h += '<div class="satir"><div>' + e(b[3]) + ' <span class="alt">(' + e(b[2]) + ')</span></div><span class="rozet ' + (b[4] === 'Eksik' ? 'k' : 's') + '">' + e(b[4]) + '</span></div>';
+          var rc = /apıldı/.test(b[4]) ? 'y' : (b[4] === 'Eksik' ? 'k' : (b[4] === 'Devam ediyor' ? 's' : ''));
+          h += '<div class="satir"><div>' + e(b[3]) + ' <span class="alt">(' + e(b[2]) + ')</span></div><span class="rozet ' + rc + '">' + e(b[4]) + '</span></div>';
         });
       });
-      h += '</div><div class="kart"><h3>Son görüşme notları</h3>';
+      h += '</div><div class="kart"><h3>' + (d.donem ? 'Bu dönemdeki görüşme notları (' + d.notlar.length + ')' : 'Son görüşme notları') + '</h3>';
       if (!d.notlar.length) h += '<div class="bos">Henüz not girilmedi.</div>';
       d.notlar.forEach(function (n) {
         h += notKart(e(n[3]) + ' <span style="font-weight:400;color:#666">(' + e(n[2]) + ')</span>', trTarih(n[0]) + ' · ' + e(n[1]) + ' · ' + e(n[4]) + ' · ' + e(n[5]), n[6], n[7], n[8], n[9]);
