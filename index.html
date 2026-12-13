@@ -89,6 +89,30 @@
   .tablo th { font-size: 12px; color: #555; font-weight: 700; }
   .sekmeler.gizli { display: none; }
   #modlar button { font-size: 13px; padding: 8px 2px; line-height: 1.2; }
+  #modlar.dort { display: grid; grid-template-columns: 1fr 1fr; }
+  #modlar button.gizli { display: none; }
+  .z-uye { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid #edf0f4; }
+  .z-uye .ad { font-weight: 600; font-size: 15px; flex: 1; }
+  .z-ik { display: flex; gap: 0; flex: none; }
+  .z-ik button { padding: 8px 10px; font-size: 13px; font-weight: 700; border: 2px solid #cfd8e3; background: #fff; color: #555; }
+  .z-ik button:first-child { border-radius: 9px 0 0 9px; } .z-ik button:last-child { border-radius: 0 9px 9px 0; border-left: 0; }
+  .z-ik button.ev { background: #1a7333; border-color: #1a7333; color: #fff; }
+  .z-ik button.ha { background: #c62828; border-color: #c62828; color: #fff; }
+  .z-madde { border: 2px solid #e3e8ef; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #fafbfd; }
+  .z-madde .ust { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #262f6c; font-size: 14px; margin-bottom: 6px; }
+  .z-madde textarea { min-height: 110px; margin-top: 6px; }
+  .z-karar { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 8px; }
+  .z-karar b { flex: none; padding-top: 13px; color: #262f6c; width: 22px; }
+  .z-karar textarea { min-height: 64px; }
+  .z-sil { background: none; border: 0; color: #c62828; font-weight: 700; font-size: 13px; padding: 4px; flex: none; }
+  .z-ekle { width: 100%; background: #fff; border: 2px dashed #9aa7c7; color: #262f6c; font-weight: 700; font-size: 15px; padding: 11px; border-radius: 10px; }
+  .z-onizle { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.15); margin-bottom: 12px; }
+  .z-onizle iframe { border: 0; width: 794px; transform-origin: 0 0; display: block; }
+  .z-alt { position: sticky; bottom: 0; background: #eef2f7; padding: 10px 0 14px; display: flex; gap: 8px; }
+  .z-alt button { flex: 1; padding: 15px 6px; font-size: 16px; font-weight: 800; border-radius: 12px; border: 2px solid #262f6c; background: #fff; color: #262f6c; }
+  .z-alt button.ana { background: #262f6c; color: #fff; }
+  .z-alt button.pembe { background: #ef5488; border-color: #ef5488; color: #fff; }
+  .z-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .gunler { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
   .gunler button { padding: 10px 0; font-size: 14px; font-weight: 700; border: 2px solid #cfd8e3; background: #fff; color: #262f6c; border-radius: 10px; }
   .gunler button.secili { background: #262f6c; color: #fff; border-color: #262f6c; }
@@ -159,7 +183,9 @@
     <button type="button" data-m="form" class="secili">Görüşme Notu</button>
     <button type="button" data-m="bulten">Haftalık Bülten</button>
     <button type="button" data-m="atolye" id="mAtolye" class="gizli">Ders İçi Öğrenci Değerlendirme</button>
+    <button type="button" data-m="zumre" id="mZumre" class="gizli">Zümre Tutanağı</button>
   </div>
+  <div id="zumreEkrani" class="gizli"></div>
   <div id="bultenEkrani" class="gizli"></div>
   <div id="atolyeEkrani" class="gizli"></div>
 
@@ -236,6 +262,10 @@
     $('baslik').classList.toggle('selam', !t);
     ustAyarla();
   }
+  function modlarDuzen() {   // dört sekme görünürse 2x2 dizilsin
+    var n = Array.prototype.filter.call(document.querySelectorAll('#modlar button'), function (b) { return !b.classList.contains('gizli'); }).length;
+    $('modlar').classList.toggle('dort', n === 4);
+  }
   function ustAyarla() {   // sekmeler başlık bandının hemen altında yapışsın
     var h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--ust', h.offsetHeight + 'px');
   }
@@ -247,7 +277,9 @@
     $('panel').classList.toggle('gizli', ad !== 'panel');
     $('bultenEkrani').classList.toggle('gizli', ad !== 'bulten');
     $('atolyeEkrani').classList.toggle('gizli', ad !== 'atolye');
-    $('modlar').classList.toggle('gizli', !(ad === 'form' || ad === 'bulten' || ad === 'atolye') || TUR === 'idare');
+    $('zumreEkrani').classList.toggle('gizli', ad !== 'zumre');
+    $('modlar').classList.toggle('gizli', !(ad === 'form' || ad === 'bulten' || ad === 'atolye' || ad === 'zumre') || TUR === 'idare' || TUR === 'zumre');
+    modlarDuzen();
     Array.prototype.forEach.call(document.querySelectorAll('#modlar button'), function (b) { b.classList.toggle('secili', b.dataset.m === ad); });
     $('yukleniyor').classList.add('gizli');
     window.scrollTo(0, 0);
@@ -317,7 +349,7 @@
     }).catch(function (h) { birak($('kBtn')); bant('kirmizi', guvenli(h.message)); });
   });
   $('mDegistir').addEventListener('click', function () { $('bant').className = 'bant'; ekran('degistirEkrani'); });
-  $('dGeri').addEventListener('click', function () { $('bant').className = 'bant'; ekran(TUR === 'idare' ? 'panel' : 'form'); });
+  $('dGeri').addEventListener('click', function () { $('bant').className = 'bant'; ekran(TUR === 'idare' ? 'panel' : (TUR === 'zumre' ? 'zumre' : 'form')); });
   $('dBtn').addEventListener('click', function () {
     var e1 = $('dEski').value, y1 = $('dYeni1').value, y2 = $('dYeni2').value;
     if (!e1) return bant('kirmizi', 'Mevcut şifrenizi girin.');
@@ -326,7 +358,7 @@
     bekle($('dBtn'), 'Değiştiriliyor…');
     api('', { islem: 'sifreDegistir', k: K, eski: e1, yeni: y1 }).then(function (c) {
       birak($('dBtn')); ['dEski', 'dYeni1', 'dYeni2'].forEach(function (id) { $(id).value = ''; });
-      anahtarSakla(c.k); ekran(TUR === 'idare' ? 'panel' : 'form'); bant('yesil', 'Şifreniz değiştirildi.');
+      anahtarSakla(c.k); ekran(TUR === 'idare' ? 'panel' : (TUR === 'zumre' ? 'zumre' : 'form')); bant('yesil', 'Şifreniz değiştirildi.');
     }).catch(function (h) { birak($('dBtn')); bant('kirmizi', guvenli(h.message)); });
   });
   $('mCikis').addEventListener('click', function () { anahtarSakla(''); V = null; girisGoster(); });
@@ -336,6 +368,11 @@
   function basla(veri) {
     V = veri; TUR = V.tur;
     if (TUR === 'idare') return panelBasla();
+    $('mZumre').classList.toggle('gizli', !(V.zumreler && V.zumreler.length));
+    if (TUR === 'zumre') {   // yalnızca zümre tutanağı kullanan hesap
+      baslikYaz('Zümre Tutanağı'); $('ogretmen').textContent = V.ad; ustAyarla();
+      ekran('zumre'); zumreYukle(); return;
+    }
     baslikYaz('');
     setTimeout(atolyeKontrol, 300);
     $('ogretmen').textContent = V.ad; ustAyarla();
@@ -559,7 +596,7 @@
       kutu(o.buHafta, 'Bu hafta girilen görüşme') + kutu(o.son7, 'Son 7 gün') +
       kutu(o.eksik, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.devam, 'Süren dönemde bekleyen', 'turuncu') +
       kutu(o.takip, 'Takip gerektiren not', 'turuncu') + kutu('%' + oran, 'Tamamlanma (başlamış dönemler)', 'yesil') + '</div>';
-    h += bultenKartHtml(P.bulten) + atolyeKartHtml(P.atolye);
+    h += zumreKartHtml(P.zumre) + bultenKartHtml(P.bulten) + atolyeKartHtml(P.atolye);
     h += '<div class="kart"><h3>Arama dönemleri</h3>';
     if (!P.donemler.length) h += '<div class="bos">Süren ya da yaklaşan arama dönemi yok.</div>';
     P.donemler.forEach(function (d) {
@@ -577,7 +614,7 @@
         '<div class="alt">' + e(g[1]) + ' · ' + e(g[6]) + ' · ' + e(g[5]) + '</div></div><div class="alt" style="white-space:nowrap">' + trTarih(g[0]) + '</div></div>';
     });
     $('pIcerik').innerHTML = h + '</div>';
-    bultenKartBagla(); atolyeKartBagla();
+    bultenKartBagla(); atolyeKartBagla(); zumreKartBagla();
   }
 
   var ogrSirala = 'eksik', oDonem = '';
@@ -788,6 +825,7 @@
       $('bant').className = 'bant';
       if (b.dataset.m === 'bulten') { baslikYaz('Haftalık Veli Bülteni'); ekran('bulten'); bultenYukle(''); }
       else if (b.dataset.m === 'atolye') { baslikYaz('Ders İçi Öğrenci Değerlendirme'); ekran('atolye'); atolyeYukle(A ? A.hafta : '', A ? A.gun : ''); }
+      else if (b.dataset.m === 'zumre') { baslikYaz('Zümre Tutanağı'); ekran('zumre'); zumreYukle(); }
       else { baslikYaz(''); ekran('form'); }
     });
   });
@@ -838,10 +876,232 @@
     }).then(function () { dugme.disabled = false; dugme.textContent = 'Kaydet'; });
   }
 
+
+  // ===================== ZÜMRE TUTANAĞI (zümre başkanı) =====================
+  var ZD = null, ZS = 0, ZT = null;
+  var Z_GUNDEM = ['Açılış ve yoklama', 'Bir önceki toplantıda alınan kararların değerlendirilmesi', 'Dilek ve temenniler'];
+  function zEl() { return $('zumreEkrani'); }
+  function zHata(h) {
+    if (/Oturum/.test(h.message)) { anahtarSakla(''); return girisGoster(h.message); }
+    zEl().innerHTML = '<div class="kart"><b>Bir sorun oluştu.</b><br>' + e(h.message) + '</div><button type="button" class="geri" id="zHataGeri">‹ Tutanaklar</button>';
+    $('zHataGeri').addEventListener('click', function () { zumreYukle(); });
+  }
+  function zumreYukle() {
+    zEl().innerHTML = '<div class="kart bos">Yükleniyor…</div>';
+    api('api=zumre&k=' + encodeURIComponent(K)).then(function (d) { ZD = d; if (ZS >= d.zumreler.length) ZS = 0; zumreListe(); }).catch(zHata);
+  }
+  function zSaat(z, tarih) {   // "Pazartesi 11:10, Cuma 10:20" -> seçilen günün saati
+    var gun = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][new Date(tarih + 'T12:00:00').getDay()];
+    var p = String(z.saatMetni || '').split(',').map(function (x) { return x.trim(); });
+    var u = p.filter(function (x) { return x.indexOf(gun) === 0; })[0] || p[0] || '';
+    var m = u.match(/(\d{1,2})[:.](\d{2})/);
+    return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+  }
+  function zumreListe() {
+    window.scrollTo(0, 0);
+    if (!ZD.zumreler.length) {
+      zEl().innerHTML = '<div class="kart"><h3>Zümre Tutanağı</h3><div class="bos">Zümre başkanı olarak kayıtlı olduğunuz bir zümre bulunamadı. Bir yanlışlık olduğunu düşünüyorsanız idareye bildirin.</div></div>' + zHesapHtml();
+      return zHesapBagla();
+    }
+    var z = ZD.zumreler[ZS];
+    var h = '<div class="kart"><h3 style="margin-top:0">' + e(z.ad) + ' Zümresi</h3>';
+    if (ZD.zumreler.length > 1) h += '<select id="zSec" style="margin-bottom:10px">' + ZD.zumreler.map(function (x, i) { return '<option value="' + i + '"' + (i === ZS ? ' selected' : '') + '>' + e(x.ad) + '</option>'; }).join('') + '</select>';
+    h += '<div class="alt" style="font-size:14px;line-height:1.6">Başkan: <b>' + e(z.baskan) + '</b><br>Üyeler: ' + (z.uyeler.length ? e(z.uyeler.join(', ')) : '—') +
+      (z.saatMetni ? '<br>Toplantı: ' + e(z.saatMetni) : '') + '</div>' +
+      '<button type="button" id="zYeni" style="width:100%;margin-top:12px;padding:15px;font-size:17px;font-weight:800;border:0;border-radius:12px;background:#262f6c;color:#fff">+ Yeni toplantı tutanağı</button></div>';
+    h += '<div class="kart"><h3 style="margin-top:0">Tutanaklar</h3>';
+    if (!z.tutanaklar.length) h += '<div class="bos">Henüz tutanak oluşturulmadı.</div>';
+    z.tutanaklar.forEach(function (t, i) {
+      var g = t.durum === 'Gönderildi';
+      h += '<div class="satir tik" data-i="' + i + '"><div><div class="ad">Toplantı No ' + e(t.no) + ' · ' + trTarih(t.tarih) + '</div>' +
+        '<div class="alt">' + (g ? 'Gönderildi: ' + e(t.gonderim) : 'Taslak – henüz gönderilmedi') + '</div></div>' +
+        '<div style="white-space:nowrap"><span class="rozet ' + (g ? 'y' : 's') + '">' + (g ? '✓ Gönderildi' : 'Taslak') + '</span> ›</div></div>';
+    });
+    zEl().innerHTML = h + '</div>' + zHesapHtml();
+    if ($('zSec')) $('zSec').addEventListener('change', function () { ZS = +$('zSec').value; zumreListe(); });
+    $('zYeni').addEventListener('click', function () { zumreForm(zYeniTutanak(z)); });
+    Array.prototype.forEach.call(zEl().querySelectorAll('[data-i]'), function (b) {
+      b.addEventListener('click', function () { zTutanakAc(z.tutanaklar[+b.dataset.i]); });
+    });
+    zHesapBagla();
+  }
+  function zHesapHtml() {
+    if (TUR !== 'zumre') return '';
+    return '<div class="secenek" style="margin-top:6px"><button type="button" id="zSifre">Şifremi değiştir</button><button type="button" id="zCikis">Çıkış yap</button></div>';
+  }
+  function zHesapBagla() {
+    if (!$('zSifre')) return;
+    $('zSifre').addEventListener('click', function () { ekran('degistirEkrani'); });
+    $('zCikis').addEventListener('click', function () { anahtarSakla(''); V = null; TUR = ''; baslikYaz(''); girisGoster(); });
+  }
+  function zYeniTutanak(z) {
+    var t = ZD.bugun;
+    var onceki = z.oncekiKararlar && z.oncekiKararlar.length
+      ? 'Bir önceki toplantıda alınan kararlar gözden geçirildi:\n' + z.oncekiKararlar.map(function (k, i) { return (i + 1) + '. ' + k; }).join('\n') + '\n' : '';
+    return { id: '', zumre: z.ad, no: z.sonrakiNo, tarih: t, saat: zSaat(z, t), yer: z.yer || '',
+             gundem: Z_GUNDEM.slice(), gorusmeler: ['Toplantı, zümre başkanı ' + z.baskan + ' başkanlığında açıldı ve yoklama yapıldı.', onceki, ''],
+             kararlar: [''], katilmayanlar: [], digerleri: [] };
+  }
+  function zTutanakAc(t) {
+    zEl().innerHTML = '<div class="kart bos">Tutanak açılıyor…</div>';
+    api('api=tutanak&k=' + encodeURIComponent(K) + '&id=' + encodeURIComponent(t.id)).then(function (d) {
+      var x = d.tutanak;
+      if (x.durum === 'Gönderildi') return zOnizle(d.html, x, true);
+      zumreForm({ id: x.id, zumre: x.zumre, no: x.no, tarih: x.tarih, saat: x.saat, yer: x.yer, gundem: x.gundem, gorusmeler: x.gorusmeler,
+                  kararlar: x.kararlar.length ? x.kararlar : [''], katilmayanlar: x.katilmayanlar,
+                  digerleri: x.katilanlar.filter(function (k) { return k.diger; }) });
+    }).catch(zHata);
+  }
+  function zZumre() { return ZD.zumreler.filter(function (z) { return z.ad === ZT.zumre; })[0] || ZD.zumreler[ZS]; }
+
+  // Ekrandaki değerleri ZT'ye aktarır
+  function zTopla() {
+    if (!$('zNo')) return;
+    ZT.no = $('zNo').value; ZT.tarih = $('zTarih').value; ZT.saat = $('zSaatK').value; ZT.yer = $('zYer').value;
+    ZT.gundem = ZT.gundem.map(function (g, i) { return $('zG' + i).value; });
+    ZT.gorusmeler = ZT.gundem.map(function (g, i) { return $('zGr' + i).value; });
+    ZT.kararlar = ZT.kararlar.map(function (k, i) { return $('zK' + i).value; });
+    ZT.digerleri = ZT.digerleri.map(function (d, i) { return { ad: $('zDa' + i).value, gorev: $('zDg' + i).value }; });
+    ZT.katilmayanlar = ZT.katilmayanlar.map(function (m) { var el = document.querySelector('[data-maz="' + m.ad + '"]'); return { ad: m.ad, mazeret: el ? el.value : m.mazeret }; });
+  }
+  function zumreForm(t) {
+    ZT = t; var z = zZumre(); var yok = {};
+    ZT.katilmayanlar.forEach(function (m) { yok[m.ad] = m.mazeret || ''; });
+    var uyeler = [z.baskan].concat(z.uyeler);
+    var h = '<button type="button" class="geri" id="zGeri">‹ Tutanaklar</button>' +
+      '<div class="kart"><h3 style="margin-top:0">' + e(z.ad) + ' Zümresi · Toplantı Bilgileri</h3>' +
+      '<div class="z-ikili"><div><label>Toplantı No</label><input id="zNo" type="number" min="1" inputmode="numeric" value="' + e(ZT.no) + '"></div>' +
+      '<div><label>Tarih</label><input id="zTarih" type="date" value="' + e(ZT.tarih) + '"></div>' +
+      '<div><label>Saat</label><input id="zSaatK" type="time" value="' + e(ZT.saat) + '"></div>' +
+      '<div><label>Yer</label><input id="zYer" type="text" placeholder="Ör. Öğretmenler odası" value="' + e(ZT.yer) + '"></div></div></div>';
+    h += '<div class="kart"><h3 style="margin-top:0">Yoklama</h3><p class="bilgi" style="font-size:14px">Toplantıya katılmayan öğretmen için <b>Yok</b>\'a dokunup mazeretini yazın.</p>';
+    uyeler.forEach(function (a) {
+      var gelmedi = a in yok;
+      h += '<div class="z-uye" style="flex-wrap:wrap"><div class="ad">' + e(a) + (a === z.baskan ? ' <span class="rozet">Başkan</span>' : '') + '</div>' +
+        '<div class="z-ik"><button type="button" data-var="' + e(a) + '" class="' + (gelmedi ? '' : 'ev') + '">Katıldı</button><button type="button" data-yok="' + e(a) + '" class="' + (gelmedi ? 'ha' : '') + '">Yok</button></div>' +
+        (gelmedi ? '<input data-maz="' + e(a) + '" type="text" placeholder="Mazereti (ör. raporlu, görevli)" value="' + e(yok[a]) + '" style="margin-top:6px;flex-basis:100%">' : '') + '</div>';
+    });
+    h += '<div style="margin-top:12px;font-weight:700;color:#262f6c">Diğer katılımcılar</div><p class="bilgi" style="font-size:13px">Zümre dışından katılan varsa (ör. müdür yardımcısı, rehber öğretmen) ekleyin.</p>';
+    ZT.digerleri.forEach(function (d, i) {
+      h += '<div class="z-karar"><input id="zDa' + i + '" placeholder="Adı Soyadı" value="' + e(d.ad) + '"><input id="zDg' + i + '" placeholder="Görevi" value="' + e(d.gorev) + '" style="max-width:38%"><button type="button" class="z-sil" data-dsil="' + i + '">Sil</button></div>';
+    });
+    h += '<button type="button" class="z-ekle" id="zDEkle">+ Katılımcı ekle</button></div>';
+    h += '<div class="kart"><h3 style="margin-top:0">Gündem ve Görüşmeler</h3><p class="bilgi" style="font-size:14px">Her gündem maddesinin altına o maddede neler konuşulduğunu yazın.</p>';
+    ZT.gundem.forEach(function (g, i) {
+      h += '<div class="z-madde"><div class="ust"><span>' + (i + 1) + '. Gündem maddesi</span>' + (ZT.gundem.length > 1 ? '<button type="button" class="z-sil" data-gsil="' + i + '">Sil</button>' : '') + '</div>' +
+        '<input id="zG' + i + '" placeholder="Gündem maddesi" value="' + e(g) + '">' +
+        '<textarea id="zGr' + i + '" placeholder="Bu maddede yapılan görüşmeler…">' + e(ZT.gorusmeler[i] || '') + '</textarea></div>';
+    });
+    h += '<button type="button" class="z-ekle" id="zGEkle">+ Gündem maddesi ekle</button></div>';
+    h += '<div class="kart"><h3 style="margin-top:0">Alınan Kararlar</h3>';
+    ZT.kararlar.forEach(function (k, i) {
+      h += '<div class="z-karar"><b>' + (i + 1) + '.</b><textarea id="zK' + i + '" placeholder="Karar…">' + e(k) + '</textarea>' + (ZT.kararlar.length > 1 ? '<button type="button" class="z-sil" data-ksil="' + i + '">Sil</button>' : '') + '</div>';
+    });
+    h += '<button type="button" class="z-ekle" id="zKEkle">+ Karar ekle</button></div>';
+    h += '<div class="z-alt"><button type="button" id="zTaslak">Taslağı kaydet</button><button type="button" class="ana" id="zOnizle">Önizle ve gönder ›</button></div>' +
+      '<div class="b-durum" id="zDurum" style="text-align:center"></div>';
+    var y = window.scrollY; zEl().innerHTML = h; window.scrollTo(0, y);
+    function yeniden(f) { return function () { zTopla(); f.apply(this, arguments); zumreForm(ZT); }; }
+    $('zGeri').addEventListener('click', function () { zumreYukle(); });
+    $('zTarih').addEventListener('change', function () { var s = zSaat(z, $('zTarih').value); if (s) $('zSaatK').value = s; });
+    Array.prototype.forEach.call(zEl().querySelectorAll('[data-var]'), function (b) {
+      b.addEventListener('click', yeniden(function () { ZT.katilmayanlar = ZT.katilmayanlar.filter(function (m) { return m.ad !== b.dataset.var; }); }));
+    });
+    Array.prototype.forEach.call(zEl().querySelectorAll('[data-yok]'), function (b) {
+      b.addEventListener('click', yeniden(function () { if (!ZT.katilmayanlar.some(function (m) { return m.ad === b.dataset.yok; })) ZT.katilmayanlar.push({ ad: b.dataset.yok, mazeret: '' }); }));
+    });
+    $('zDEkle').addEventListener('click', yeniden(function () { ZT.digerleri.push({ ad: '', gorev: '' }); }));
+    Array.prototype.forEach.call(zEl().querySelectorAll('[data-dsil]'), function (b) { b.addEventListener('click', yeniden(function () { ZT.digerleri.splice(+b.dataset.dsil, 1); })); });
+    $('zGEkle').addEventListener('click', yeniden(function () {   // "Dilek ve temenniler" hep sonda kalsın
+      var son = ZT.gundem.length - 1, d = /dilek/i.test(ZT.gundem[son] || '') ? son : ZT.gundem.length;
+      ZT.gundem.splice(d, 0, ''); ZT.gorusmeler.splice(d, 0, '');
+    }));
+    Array.prototype.forEach.call(zEl().querySelectorAll('[data-gsil]'), function (b) { b.addEventListener('click', yeniden(function () { ZT.gundem.splice(+b.dataset.gsil, 1); ZT.gorusmeler.splice(+b.dataset.gsil, 1); })); });
+    $('zKEkle').addEventListener('click', yeniden(function () { ZT.kararlar.push(''); }));
+    Array.prototype.forEach.call(zEl().querySelectorAll('[data-ksil]'), function (b) { b.addEventListener('click', yeniden(function () { ZT.kararlar.splice(+b.dataset.ksil, 1); })); });
+    $('zTaslak').addEventListener('click', function () { zKaydet(false); });
+    $('zOnizle').addEventListener('click', function () { zKaydet(true); });
+  }
+  function zKaydet(onizle) {
+    zTopla();
+    var dugme = $(onizle ? 'zOnizle' : 'zTaslak');
+    bekle(dugme, 'Kaydediliyor…');
+    api(null, { islem: 'tutanakKaydet', k: K, t: ZT }).then(function (c) {
+      ZT.id = c.id;
+      if (onizle) return zOnizle(c.html, ZT, false);
+      birak(dugme); $('zDurum').innerHTML = '<b style="color:#1a7333">✓ Taslak kaydedildi.</b> Daha sonra devam edebilirsiniz.';
+    }).catch(function (h) { birak(dugme); $('zDurum').innerHTML = '<b style="color:#c62828">Kaydedilmedi:</b> ' + e(h.message); });
+  }
+  // Tutanağın PDF ile aynı görünümü; telefona sığacak şekilde ölçeklenir
+  function zOnizlemeHtml(html) { return '<div class="z-onizle" id="zOnz"><iframe id="zIfr" title="Tutanak önizleme"></iframe></div>'; }
+  function zOlcekle(html) {
+    var f = $('zIfr'), kap = $('zOnz'); if (!f) return;
+    f.srcdoc = html;
+    f.onload = function () {
+      var o = kap.clientWidth / 794, y = f.contentDocument.body.scrollHeight + 20;
+      f.style.height = y + 'px'; f.style.transform = 'scale(' + o + ')'; kap.style.height = Math.ceil(y * o) + 'px';
+    };
+  }
+  function zOnizle(html, t, gonderilmis) {
+    window.scrollTo(0, 0);
+    var h = '<button type="button" class="geri" id="zGeri">' + (gonderilmis ? '‹ Tutanaklar' : '‹ Düzenlemeye dön') + '</button>' +
+      (gonderilmis ? '<div class="kart" style="padding:10px 14px"><b style="color:#1a7333">✓ Bu tutanak gönderildi.</b><div class="alt" style="font-size:13px;color:#666">Gönderilmiş tutanak değiştirilemez. Düzeltme gerekirse idareye bildirin.</div></div>'
+                   : '<div class="kart" style="padding:10px 14px"><b>Önizleme</b><div class="alt" style="font-size:13px;color:#666">Tutanak PDF olarak bu görünümde gidecek. Kontrol edip onaylayın.</div></div>') +
+      zOnizlemeHtml() +
+      (gonderilmis ? '' : '<div class="kart" style="padding:10px 14px;font-size:14px;line-height:1.5">Onayladığınızda tutanak PDF olarak <b>zümredeki tüm öğretmenlere</b> ve <b>okul idaresine</b> e-postayla gönderilir. Gönderildikten sonra değiştirilemez.</div>' +
+        '<div class="z-alt"><button type="button" class="pembe" id="zGonder">ONAYLA VE GÖNDER</button></div><div class="b-durum" id="zDurum" style="text-align:center"></div>');
+    zEl().innerHTML = h; zOlcekle(html);
+    $('zGeri').addEventListener('click', function () { if (gonderilmis) zumreYukle(); else zumreForm(ZT); });
+    if (gonderilmis) return;
+    $('zGonder').addEventListener('click', function () {
+      var d = $('zGonder'); bekle(d, 'Gönderiliyor…'); $('zDurum').textContent = '';
+      api(null, { islem: 'tutanakGonder', k: K, id: t.id }).then(function (c) {
+        window.scrollTo(0, 0);
+        zEl().innerHTML = '<div class="kart" style="text-align:center;padding:24px 16px"><div style="font-size:42px">✅</div>' +
+          '<h3 style="margin:6px 0;color:#1a7333">Tutanak gönderildi</h3><p class="bilgi">PDF tutanak ' + (c.alici || 0) + ' kişiye e-postayla gönderildi ve Drive arşivine kaydedildi.</p>' +
+          (c.epostasiz && c.epostasiz.length ? '<p class="bilgi" style="color:#8a6100">E-posta adresi kayıtlı olmadığı için gönderilemeyen: <b>' + e(c.epostasiz.join(', ')) + '</b>. İdareye bildirin.</p>' : '') +
+          '<button type="button" id="zBitti" style="margin-top:10px;width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;background:#262f6c;color:#fff">Tutanaklara dön</button></div>';
+        $('zBitti').addEventListener('click', function () { zumreYukle(); });
+      }).catch(function (h) { birak(d); $('zDurum').innerHTML = '<b style="color:#c62828">Gönderilemedi:</b> ' + e(h.message) + (/doldurun/.test(h.message) ? '<br><a href="#" id="zDuzelt">Düzenlemeye dön</a>' : '');
+        if ($('zDuzelt')) $('zDuzelt').addEventListener('click', function (ev) { ev.preventDefault(); zumreForm(ZT); }); });
+    });
+  }
+
+  // İdare paneli – zümre tutanakları kartı
+  function zumreKartHtml(z) {
+    if (!z || !z.length) return '';
+    var g = z.filter(function (x) { return x.durum === 'gonderildi'; }).length;
+    var h = '<div class="kart" id="zumreKart"><h3>Zümre tutanakları · bu hafta</h3><div class="alt"><b>' + g + ' / ' + z.length + '</b> zümre bu hafta tutanak gönderdi</div>' +
+      '<div class="cubuk"><i style="width:' + Math.round(g * 100 / z.length) + '%"></i></div>';
+    z.forEach(function (x, i) {
+      var r = x.durum === 'gonderildi' ? '<span class="rozet y">✓ ' + trTarih(x.tarih).slice(0, 5) + '</span>' : (x.durum === 'taslak' ? '<span class="rozet s">Taslak</span>' : '<span class="rozet k">Yok</span>');
+      h += '<div class="satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><div class="ad">' + e(x.ad) + '</div>' +
+        '<div class="alt">' + e(x.baskan) + '</div></div>' + r + '</div>' +
+        (x.tutanaklar.length ? '<details><summary class="alt" style="color:#262f6c">Tutanaklar (' + x.tutanaklar.length + ')</summary>' +
+          x.tutanaklar.map(function (t) { return '<button type="button" class="geri" style="display:block;padding:6px 0;font-size:14px" data-tid="' + e(t.id) + '">📄 No ' + e(t.no) + ' · ' + trTarih(t.tarih) + '</button>'; }).join('') + '</details>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function zumreKartBagla() {
+    Array.prototype.forEach.call(document.querySelectorAll('#zumreKart [data-tid]'), function (b) {
+      b.addEventListener('click', function () {
+        window.scrollTo(0, 0);
+        $('pIcerik').innerHTML = '<button type="button" class="geri" id="ztGeri">‹ Özet</button><div class="kart bos">Tutanak açılıyor…</div>';
+        $('ztGeri').addEventListener('click', function () { ozetCiz(); });
+        api('api=tutanak&k=' + encodeURIComponent(K) + '&id=' + encodeURIComponent(b.dataset.tid)).then(function (d) {
+          $('pIcerik').innerHTML = '<button type="button" class="geri" id="ztGeri">‹ Özet</button>' + zOnizlemeHtml() +
+            (d.tutanak.pdf ? '<a href="' + e(d.tutanak.pdf) + '" target="_blank" rel="noopener" style="display:block;text-align:center;font-weight:700;color:#262f6c;margin-bottom:14px">PDF dosyasını Drive\'da aç</a>' : '');
+          $('ztGeri').addEventListener('click', function () { ozetCiz(); });
+          zOlcekle(d.html);
+        }).catch(function (h) { $('pIcerik').innerHTML += '<div class="kart">' + e(h.message) + '</div>'; });
+      });
+    });
+  }
+
   // ===================== ATÖLYE PUANI (öğretmen) =====================
   var A = null, AD = null;
   function atolyeKontrol() {   // öğretmenin puanlanan dersi yoksa sekmeyi gizle
-    api('api=atolye&k=' + encodeURIComponent(K)).then(function (d) { A = d; $('mAtolye').classList.toggle('gizli', !d.dersVar); }).catch(function () {});
+    api('api=atolye&k=' + encodeURIComponent(K)).then(function (d) { A = d; $('mAtolye').classList.toggle('gizli', !d.dersVar); modlarDuzen(); }).catch(function () {});
   }
   function atolyeYukle(hafta, gun) {
     $('atolyeEkrani').innerHTML = '<div class="kart bos">Yükleniyor…</div>';
