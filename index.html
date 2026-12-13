@@ -934,12 +934,16 @@
     $('zSifre').addEventListener('click', function () { ekran('degistirEkrani'); });
     $('zCikis').addEventListener('click', function () { anahtarSakla(''); V = null; TUR = ''; baslikYaz(''); girisGoster(); });
   }
+  function zAdSoyad(a) {   // "AHMET FARUK ÇABLI" -> "Ahmet Faruk ÇABLI"
+    var p = String(a).trim().split(/\s+/); if (p.length < 2) return a;
+    return p.slice(0, -1).map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' ') + ' ' + p[p.length - 1];
+  }
   function zYeniTutanak(z) {
     var t = ZD.bugun;
     var onceki = z.oncekiKararlar && z.oncekiKararlar.length
       ? 'Bir önceki toplantıda alınan kararlar gözden geçirildi:\n' + z.oncekiKararlar.map(function (k, i) { return (i + 1) + '. ' + k; }).join('\n') + '\n' : '';
     return { id: '', zumre: z.ad, no: z.sonrakiNo, tarih: t, saat: zSaat(z, t), yer: z.yer || '',
-             gundem: Z_GUNDEM.slice(), gorusmeler: ['Toplantı, zümre başkanı ' + z.baskan + ' başkanlığında açıldı ve yoklama yapıldı.', onceki, ''],
+             gundem: Z_GUNDEM.slice(), gorusmeler: ['Toplantı, zümre başkanı ' + zAdSoyad(z.baskan) + ' başkanlığında açıldı ve yoklama yapıldı.', onceki, ''],
              kararlar: [''], katilmayanlar: [], digerleri: [] };
   }
   function zTutanakAc(t) {
