@@ -1058,8 +1058,8 @@
       api(null, { islem: 'tutanakGonder', k: K, id: t.id }).then(function (c) {
         window.scrollTo(0, 0);
         zEl().innerHTML = '<div class="kart" style="text-align:center;padding:24px 16px"><div style="font-size:42px">✅</div>' +
-          '<h3 style="margin:6px 0;color:#1a7333">Tutanak gönderildi</h3><p class="bilgi">PDF tutanak ' + (c.alici || 0) + ' kişiye e-postayla gönderildi ve Drive arşivine kaydedildi.</p>' +
-          (c.epostasiz && c.epostasiz.length ? '<p class="bilgi" style="color:#8a6100">E-posta adresi kayıtlı olmadığı için gönderilemeyen: <b>' + e(c.epostasiz.join(', ')) + '</b>. İdareye bildirin.</p>' : '') +
+          '<h3 style="margin:6px 0;color:#1a7333">Tutanak gönderildi</h3><p class="bilgi">PDF tutanak ' + (c.alici || 0) + ' kişiye e-postayla gönderildi' + (c.pdf ? ' ve Drive arşivine kaydedildi' : '') + '.</p>' +
+          (c.arsivHata ? '<p class="bilgi" style="color:#8a6100">' + e(c.arsivHata) + ' İdare bunu tamamlayacak.</p>' : '') + (c.epostasiz && c.epostasiz.length ? '<p class="bilgi" style="color:#8a6100">E-posta adresi kayıtlı olmadığı için gönderilemeyen: <b>' + e(c.epostasiz.join(', ')) + '</b>. İdareye bildirin.</p>' : '') +
           '<button type="button" id="zBitti" style="margin-top:10px;width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;background:#262f6c;color:#fff">Tutanaklara dön</button></div>';
         $('zBitti').addEventListener('click', function () { zumreYukle(); });
       }).catch(function (h) { birak(d); $('zDurum').innerHTML = '<b style="color:#c62828">Gönderilemedi:</b> ' + e(h.message) + (/doldurun/.test(h.message) ? '<br><a href="#" id="zDuzelt">Düzenlemeye dön</a>' : '');
@@ -1090,7 +1090,7 @@
         $('ztGeri').addEventListener('click', function () { ozetCiz(); });
         api('api=tutanak&k=' + encodeURIComponent(K) + '&id=' + encodeURIComponent(b.dataset.tid)).then(function (d) {
           $('pIcerik').innerHTML = '<button type="button" class="geri" id="ztGeri">‹ Özet</button>' + zOnizlemeHtml() +
-            (d.tutanak.pdf ? '<a href="' + e(d.tutanak.pdf) + '" target="_blank" rel="noopener" style="display:block;text-align:center;font-weight:700;color:#262f6c;margin-bottom:14px">PDF dosyasını Drive\'da aç</a>' : '');
+            (/^https?:/.test(d.tutanak.pdf || '') ? '<a href="' + e(d.tutanak.pdf) + '" target="_blank" rel="noopener" style="display:block;text-align:center;font-weight:700;color:#262f6c;margin-bottom:14px">PDF dosyasını Drive\'da aç</a>' : '');
           $('ztGeri').addEventListener('click', function () { ozetCiz(); });
           zOlcekle(d.html);
         }).catch(function (h) { $('pIcerik').innerHTML += '<div class="kart">' + e(h.message) + '</div>'; });
