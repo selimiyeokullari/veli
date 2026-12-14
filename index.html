@@ -1124,6 +1124,13 @@
     });
     return r;
   }
+  // Grafikler için sınav türü grupları (4-7. sınıflarda HAYDİ/BDU ile Okulistik ayrı çizilir)
+  function grafikGruplari() {
+    var S = O.sinavlar || [], m = {}, sira = [];
+    S.forEach(function (x, i) { var g = sinavGrubu(x.ad); if (!m[g]) { m[g] = []; sira.push(g); } m[g].push(i); });
+    if (sira.length < 2) return [{ k: '', baslik: '', idx: S.map(function (x, i) { return i; }) }];
+    return sira.map(function (g) { return { k: g, baslik: g === 'Deneme' ? 'Diğer sınavlar' : g + ' sınavları', idx: m[g] }; });
+  }
   function secSinav() { var x = OORT ? ortSinav(OORT) : null; if (!x) OORT = ''; return x || O.sinavlar[OSINAV]; }
   function secSonuc(o) { return OORT ? ortSonuc(o, OORT) : o.s[OSINAV]; }
   function cizgi(seriler, adet) {   // seriler: [{renk, d:[y|null], etiket}] — x ekseni sınav sırası
@@ -1175,24 +1182,29 @@
     if (!n) { $(OHEDEF).innerHTML = h + '<div class="kart bos">Bu şube için bu derse ait deneme sonucu yok.</div>'; if (!idare) olcmeBagla(); return; }
     if (OSINAV < 0 || OSINAV >= n) OSINAV = n - 1;
     // Sınıf ortalamaları
-    if (O.tam) {
-      h += '<div class="kart"><h3>Sınıf ortalaması</h3>' + cizgi([{ renk: '#262f6c', d: S.map(function (x) { return x.puan; }) }], n) +
+    var GG = grafikGruplari();
+    if (O.tam) GG.forEach(function (G) {
+      var SG = G.idx.map(function (i) { return S[i]; });
+      h += '<div class="kart"><h3>Sınıf ortalaması' + (G.k ? ' · ' + e(G.baslik) : '') + '</h3>' + cizgi([{ renk: '#262f6c', d: SG.map(function (x) { return x.puan; }) }], SG.length) +
         '<table class="tablo"><tr><th>Sınav</th><th>Ort. puan</th><th>Ort. net</th><th>Öğrenci</th></tr>';
-      S.slice().reverse().forEach(function (x) {
+      SG.slice().reverse().forEach(function (x) {
         h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(x.puan) + '</b></td><td>' + ns(x.net, x.soru && x.soru._t) + '</td><td>' + x.n + '</td></tr>' +
           '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + O.dersler.filter(function (d) { return x.dersler[d[0]]; }).map(function (d) { return e(d[1]) + ': ' + ns(x.dersler[d[0]][2], x.soru && x.soru[d[0]]); }).join(' · ') + '</td></tr>';
       });
       h += '</table></div>';
-    } else {
-      O.dersler.forEach(function (d) {
-        h += '<div class="kart"><h3>' + e(d[1]) + ' — sınıf ortalaması</h3>' + cizgi([{ renk: '#262f6c', d: S.map(function (x) { return x.dersler[d[0]] ? x.dersler[d[0]][2] : null; }) }], n) +
+    });
+    else {
+      O.dersler.forEach(function (d) { GG.forEach(function (G) {
+        var SG = G.idx.map(function (i) { return S[i]; }).filter(function (x) { return x.dersler[d[0]]; });
+        if (!SG.length) return;
+        h += '<div class="kart"><h3>' + e(d[1]) + ' — sınıf ortalaması' + (G.k ? ' · ' + e(G.baslik) : '') + '</h3>' + cizgi([{ renk: '#262f6c', d: SG.map(function (x) { return x.dersler[d[0]] ? x.dersler[d[0]][2] : null; }) }], SG.length) +
           '<table class="tablo"><tr><th>Sınav</th><th>Ort. doğru</th><th>Ort. yanlış</th><th>Ort. net</th><th>Öğr.</th></tr>';
-        S.slice().reverse().forEach(function (x) {
+        SG.slice().reverse().forEach(function (x) {
           var v = x.dersler[d[0]];
           h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td>' + (v ? '<td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b></td>' : '<td colspan="3">—</td>') + '<td>' + x.n + '</td></tr>';
         });
         h += '</table></div>';
-      });
+      }); });
     }
     // Öğrenciler (seçilen sınava göre)
     var x = secSinav(), ilk = O.dersler[0] ? O.dersler[0][0] : '', gruplar = ortGruplari();
@@ -1227,13 +1239,15 @@
     var hedef = $(OHEDEF), ust = hedef.getBoundingClientRect().top + window.scrollY - 140;
     var h = '<button type="button" class="geri" id="oGeri">‹ ' + e(O.sube) + ' öğrencileri</button><div class="kart"><h3>' + e(o.ad) + ' <span style="font-weight:400;color:#666">(' + e(O.sube) + ')</span></h3>' +
       '<div class="alt">' + Object.keys(o.s).length + ' sınav sonucu' + (O.tam ? '' : ' · yalnızca ' + e(O.dersler.map(function (d) { return d[1]; }).join(', '))) + '</div></div>';
-    if (O.tam) {
-      h += '<div class="kart"><h3>Puan gelişimi</h3>' + cizgi([
-        { renk: '#ef5488', etiket: 'Öğrenci', d: S.map(function (x, j) { return o.s[j] ? o.s[j].p : null; }) },
-        { renk: '#262f6c', etiket: 'Sınıf ortalaması', kesik: true, d: S.map(function (x) { return x.puan; }) }], n) +
+    var GG = grafikGruplari();
+    if (O.tam) GG.forEach(function (G) {
+      if (!G.idx.some(function (j) { return o.s[j]; })) return;
+      h += '<div class="kart"><h3>Puan gelişimi' + (G.k ? ' · ' + e(G.baslik) : '') + '</h3>' + cizgi([
+        { renk: '#ef5488', etiket: 'Öğrenci', d: G.idx.map(function (j) { return o.s[j] ? o.s[j].p : null; }) },
+        { renk: '#262f6c', etiket: 'Sınıf ortalaması', kesik: true, d: G.idx.map(function (j) { return S[j].puan; }) }], G.idx.length) +
         '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / seviye sırası</th></tr>';
       var onceki = null, satirlar = [];
-      S.forEach(function (x, j) {
+      G.idx.forEach(function (j) { var x = S[j];
         var r = o.s[j]; if (!r) return;
         var fark = (onceki && r.p != null && onceki.p != null) ? r.p - onceki.p : null; onceki = r;
         satirlar.unshift('<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(r.p) + '</b>' +
@@ -1243,19 +1257,22 @@
             var v = r.d[d[0]], so = x.dersler[d[0]]; return e(d[1]) + ': <b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b>' + (so ? ' (ort. ' + sayi(so[2], 2) + ')' : ''); }).join(' · ') + '</td></tr>');
       });
       h += satirlar.join('') + '</table></div>';
-    } else {
-      O.dersler.forEach(function (d) {
-        h += '<div class="kart"><h3>' + e(d[1]) + ' neti</h3>' + cizgi([
-          { renk: '#ef5488', etiket: 'Öğrenci', d: S.map(function (x, j) { return o.s[j] && o.s[j].d[d[0]] ? o.s[j].d[d[0]][2] : null; }) },
-          { renk: '#262f6c', etiket: 'Sınıf ortalaması', kesik: true, d: S.map(function (x) { return x.dersler[d[0]] ? x.dersler[d[0]][2] : null; }) }], n) +
+    });
+    else {
+      O.dersler.forEach(function (d) { GG.forEach(function (G) {
+        var ix = G.idx.filter(function (j) { return S[j].dersler[d[0]]; });
+        if (!ix.some(function (j) { return o.s[j] && o.s[j].d[d[0]]; })) return;
+        h += '<div class="kart"><h3>' + e(d[1]) + ' neti' + (G.k ? ' · ' + e(G.baslik) : '') + '</h3>' + cizgi([
+          { renk: '#ef5488', etiket: 'Öğrenci', d: ix.map(function (j) { return o.s[j] && o.s[j].d[d[0]] ? o.s[j].d[d[0]][2] : null; }) },
+          { renk: '#262f6c', etiket: 'Sınıf ortalaması', kesik: true, d: ix.map(function (j) { return S[j].dersler[d[0]][2]; }) }], ix.length) +
           '<table class="tablo"><tr><th>Sınav</th><th>Doğru</th><th>Yanlış</th><th>Net</th><th>Sınıf ort.</th></tr>';
-        S.slice().reverse().forEach(function (x) {
-          var j = S.indexOf(x), v = o.s[j] && o.s[j].d[d[0]], so = x.dersler[d[0]];
+        ix.slice().reverse().forEach(function (j) {
+          var x = S[j], v = o.s[j] && o.s[j].d[d[0]], so = x.dersler[d[0]];
           if (!v) return;
           h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b></td><td>' + (so ? sayi(so[2], 2) : '—') + '</td></tr>';
         });
         h += '</table></div>';
-      });
+      }); });
     }
     hedef.innerHTML = h;
     window.scrollTo(0, OHEDEF === 'olcmeEkrani' ? 0 : Math.max(ust, 0));
