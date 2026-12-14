@@ -310,7 +310,6 @@
   .y-hmetin b { font-size: 13.5px; line-height: 1.2; }
   .y-hmetin i { font-style: normal; font-size: 12px; color: #1a7333; font-weight: 600; }
   .y-hmetin i.uyari { color: #b8325f; }
-
 </style>
 </head>
 <body>
@@ -1800,6 +1799,8 @@
     eskiBasla(veri);
     if (TUR === 'idare') document.body.classList.add('idareModu');
   };
+  // Önceki açılıştan kalan bilgiyle panel bu katmandan önce açıldıysa düzeni şimdi uygula
+  if (TUR === 'idare' && AKTIF === 'panel') document.body.classList.add('idareModu');
 
   // ---- Görüşme formu: adım göstergesi, kart başlıkları, seçim düğmeleri ----
   var kartlar = document.querySelectorAll('#form > .kart');
@@ -1916,7 +1917,6 @@
   document.title = 'Selimiye · Veli Görüşme';
 })();
 </script>
-
 <script>
 /* ================= YENİ TASARIM: Ana Sayfa (yalnızca okuma) ================= */
 (function () {
@@ -2060,7 +2060,6 @@
   }
 })();
 </script>
-
 <script>
 /* ================= YENİ TASARIM: İdare Özet — hızlı işlemler ve alt sayfalar ================= */
 (function () {
@@ -2128,6 +2127,5 @@
   };
 })();
 </script>
-
 </body>
 </html>
