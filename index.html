@@ -751,7 +751,7 @@
   function panelYukle(zorla) {
     var eski = zorla ? null : P, tik = PTIK;
     if (eski) sekmeGoster(pSekme); else $('pIcerik').innerHTML = '<div class="kart bos">Veriler yükleniyor…</div>';
-    api('api=panel&k=' + encodeURIComponent(K)).then(function (d) {
+    api('api=panel&k=' + encodeURIComponent(K) + (zorla ? '&z=1' : '')).then(function (d) {
       if (!eski) { P = d; return sekmeGoster(pSekme); }
       var degisti = JSON.stringify(eski) !== JSON.stringify(d); P = d;
       if (degisti && tik === PTIK && AKTIF === 'panel' && !KIRLI) sekmeGoster(pSekme);
