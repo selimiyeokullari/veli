@@ -286,6 +286,16 @@
   .y-dsatir b { font-weight: 800; white-space: nowrap; }
   .y-dsatir.zayif i { background: #a87726 !important; } .y-dsatir.zayif b { color: #a87726; }
   .y-dsatir .y-bar-iz { height: 8px; }
+  /* ---- Demo öğretmen modu ---- */
+  .y-demo-serit { position: sticky; top: 0; z-index: 40; background: var(--pem); color: #fff; font-size: 13px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .y-demo-serit button { background: #fff; color: var(--pem); border: 0; border-radius: 14px; padding: 6px 12px; font-weight: 800; font-size: 13px; flex: none; }
+  body.demoModu header { top: 34px; }
+  #yDemoListe { margin: -2px 0 10px; }
+  #yDemoListe input { margin-bottom: 8px; }
+  .y-demo-liste { max-height: 42vh; overflow-y: auto; border: 1px solid #eef0f6; border-radius: 14px; }
+  .y-demo-liste button { margin: 0; border-radius: 0; border: 0; border-bottom: 1px solid #f0f1f6; background: #fff; padding: 11px 14px; }
+  .y-demo-liste button b { display: block; font-size: 15px; } .y-demo-liste button span { font-size: 12px; color: var(--soluk); font-weight: 500; }
+  .y-sayfa { max-height: 92vh; overflow-y: auto; }
 
 </style>
 </head>
@@ -1661,7 +1671,8 @@
 <script>
 /* ================= YENİ TASARIM (deneme) — yalnızca görünüm; veriler ve işlevler aynı ================= */
 (function () {
-  var IZINLI = ['YEŞİM ÖRNEK', 'AHMET FAZIL KÖKSAL'];   // deneme kullanıcıları
+  var IZINLI = ['YEŞİM ÖRNEK', 'AHMET FAZIL KÖKSAL'];   // deneme kullanıcıları (idareciler her zaman girebilir)
+  var AYRAC = '::demo::', DEMO = K.indexOf(AYRAC) > 0 ? decodeURIComponent(K.split(AYRAC)[1] || '') : '';
   function buyuk(s) { return String(s || '').toLocaleUpperCase('tr').replace(/\s+/g, ' ').trim(); }
   var IK = {
     form: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>',
@@ -1695,13 +1706,19 @@
   var perde = document.createElement('div'); perde.className = 'y-perde gizli';
   perde.innerHTML = '<div class="y-sayfa"><div class="y-profil"><div class="y-avatar" id="yAvatar"></div><div><b id="yAd"></b><span id="yRol"></span></div></div>' +
     '<button type="button" id="yYenile">↻ Verileri yenile</button><button type="button" id="ySifre">Şifremi değiştir</button>' +
+    '<button type="button" id="yDemo" class="gizli">🎓 Demo öğretmen moduna geç</button><div id="yDemoListe" class="gizli"></div>' +
+    '<button type="button" id="yDemoCik" class="gizli">↩ Demodan çık (kendi hesabıma dön)</button>' +
     '<button type="button" id="yKlasik">Klasik görünüme geç</button><button type="button" id="yCikis" class="kirmizi">Çıkış yap</button>' +
     '<button type="button" class="kapat" id="yKapat">Kapat</button></div>';
   document.body.appendChild(perde);
   function profilAc() {
     var ad = (V && V.ad) || '';
     $('yAd').textContent = ad;
-    $('yRol').textContent = TUR === 'idare' ? 'İdare' : TUR === 'rehber' ? 'Rehber öğretmen' : 'Öğretmen';
+    $('yRol').textContent = DEMO ? 'Demo öğretmen modu · yalnızca görüntüleme' : TUR === 'idare' ? 'İdare' : TUR === 'rehber' ? 'Rehber öğretmen' : 'Öğretmen';
+    $('yDemo').classList.toggle('gizli', TUR !== 'idare' || !!DEMO);
+    $('yDemoCik').classList.toggle('gizli', !DEMO);
+    $('ySifre').classList.toggle('gizli', !!DEMO); $('yCikis').classList.toggle('gizli', !!DEMO);
+    $('yDemoListe').classList.add('gizli');
     $('yAvatar').textContent = ad.split(/\s+/).filter(Boolean).map(function (p) { return p.charAt(0); }).slice(0, 1).concat(ad.split(/\s+/).filter(Boolean).slice(-1).map(function (p) { return p.charAt(0); })).join('').toLocaleUpperCase('tr');
     perde.classList.remove('gizli');
   }
@@ -1712,6 +1729,40 @@
   $('ySifre').addEventListener('click', function () { kapat(); (TUR === 'idare' ? $('pDegistir') : $('mDegistir')).click(); });
   $('yCikis').addEventListener('click', function () { kapat(); (TUR === 'idare' ? $('pCikis') : $('mCikis')).click(); document.body.classList.remove('idareModu'); });
   $('yKlasik').addEventListener('click', function () { location.href = './'; });
+
+  // ---- Demo öğretmen modu: idareci bir öğretmenin ekranlarını gerçek verilerle, kayıt yapmadan inceler ----
+  $('yDemo').addEventListener('click', function () {
+    var l = $('yDemoListe'); l.classList.remove('gizli'); l.innerHTML = '<div class="bos">Öğretmen listesi yükleniyor…</div>';
+    api('api=demoListe&k=' + encodeURIComponent(K)).then(function (liste) {
+      l.innerHTML = '<input type="search" id="yDemoAra" placeholder="Öğretmen ara…"><div class="y-demo-liste">' + liste.map(function (x) {
+        return '<button type="button" data-ad="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.tur) + (x.kademe ? ' · kademe idarecisi' : '') + '</span></button>';
+      }).join('') + '</div>';
+      $('yDemoAra').addEventListener('input', function () {
+        var q = buyuk($('yDemoAra').value);
+        Array.prototype.forEach.call(l.querySelectorAll('[data-ad]'), function (b) { b.style.display = buyuk(b.dataset.ad).indexOf(q) >= 0 ? '' : 'none'; });
+      });
+      Array.prototype.forEach.call(l.querySelectorAll('[data-ad]'), function (b) {
+        b.addEventListener('click', function () {
+          try { localStorage.setItem('yDemoAsil', K); localStorage.removeItem('veliV'); localStorage.removeItem('yAna'); } catch (x) {}
+          anahtarSakla(K + AYRAC + encodeURIComponent(b.dataset.ad));
+          location.replace(location.pathname);
+        });
+      });
+    }).catch(function (h) { l.innerHTML = '<div class="bos">' + e(h.message) + '</div>'; });
+  });
+  function demodanCik() {
+    var asil = ''; try { asil = localStorage.getItem('yDemoAsil') || ''; localStorage.removeItem('yDemoAsil'); localStorage.removeItem('veliV'); localStorage.removeItem('yAna'); } catch (x) {}
+    if (!asil && K.indexOf(AYRAC) > 0) asil = K.split(AYRAC)[0];
+    anahtarSakla(asil); location.replace(location.pathname);
+  }
+  $('yDemoCik').addEventListener('click', demodanCik);
+  if (DEMO) {
+    var serit = document.createElement('div'); serit.className = 'y-demo-serit';
+    serit.innerHTML = '<span><b>DEMO</b> · ' + e(DEMO) + ' olarak görüntülüyorsunuz · kayıt yapılmaz</span><button type="button">Çık</button>';
+    document.body.insertBefore(serit, document.body.firstChild);
+    serit.querySelector('button').addEventListener('click', demodanCik);
+    document.body.classList.add('demoModu');
+  }
 
   // ---- Ekran geçişlerinde gövde sınıfları ----
   var eskiEkran = ekran;
@@ -1727,7 +1778,7 @@
   // ---- Yalnızca deneme kullanıcıları: diğerleri klasik görünüme yönlendirilir ----
   var eskiBasla = basla;
   basla = function (veri) {
-    if (veri && IZINLI.indexOf(buyuk(veri.ad)) < 0) { location.replace('./' + location.search); return; }
+    if (veri && veri.tur !== 'idare' && !DEMO && IZINLI.indexOf(buyuk(veri.ad)) < 0) { location.replace('./' + location.search); return; }
     eskiBasla(veri);
     if (TUR === 'idare') document.body.classList.add('idareModu');
   };
