@@ -94,6 +94,7 @@
   .sekmeler.gizli { display: none; }
   #sekmeler button { font-size: 12.5px; padding: 10px 1px; min-width: 0; }
   .satir.sec { background: #f3f5fb; }
+  .soru { font-weight: 400; color: #777; font-size: .85em; }
   .lejant { display: flex; gap: 14px; font-size: 12px; color: #555; margin: 0 0 8px; }
   .lejant i { display: inline-block; width: 12px; height: 3px; vertical-align: middle; margin-right: 5px; }
   #modlar button { font-size: 13px; padding: 8px 2px; line-height: 1.2; }
@@ -845,8 +846,8 @@
       var onceki = a[i + 1], fark = (onceki && x.puan != null && onceki.puan != null) ? x.puan - onceki.puan : null;
       h += '<tr><td><b>' + e(x.sinav) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(x.puan) + '</b>' +
         (fark == null ? '' : '<br><span style="font-size:12px;color:' + (fark >= 0 ? '#1a7333' : '#c62828') + '">' + (fark >= 0 ? '▲ ' : '▼ ') + sayi(Math.abs(fark)) + '</span>') +
-        '</td><td>' + sayi(x.net, 2) + '</td><td>' + e(x.sinifSira || '—') + ' / ' + e(x.seviyeSira || '—') + '</td></tr>' +
-        (x.netler.length ? '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + x.netler.map(function (n) { return e(n[0]) + ': ' + sayi(n[1], 2); }).join(' · ') + '</td></tr>' : '');
+        '</td><td>' + ns(x.net, x.soru) + '</td><td>' + e(x.sinifSira || '—') + ' / ' + e(x.seviyeSira || '—') + '</td></tr>' +
+        (x.netler.length ? '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + x.netler.map(function (n) { return e(n[0]) + ': ' + ns(n[1], n[2]); }).join(' · ') + '</td></tr>' : '');
     });
     return h + '</table></div>';
   }
@@ -896,6 +897,7 @@
     if (seriler.length > 1) h += '<div class="lejant">' + seriler.map(function (s) { return '<span><i style="background:' + s.renk + '"></i>' + e(s.etiket) + '</span>'; }).join('') + '</div>';
     return h;
   }
+  function ns(v, n, d) { return v == null ? '—' : sayi(v, d == null ? 2 : d) + (n ? '<span class="soru">/' + n + '</span>' : ''); }
   function olcmeYukle(sube) {
     var a = sube || (O ? O.sube : ''), hazir = OS[a || '_'] || null, g = GORUNUM;
     OHEDEF = 'olcmeEkrani';
@@ -926,8 +928,8 @@
       h += '<div class="kart"><h3>Sınıf ortalaması</h3>' + cizgi([{ renk: '#262f6c', d: S.map(function (x) { return x.puan; }) }], n) +
         '<table class="tablo"><tr><th>Sınav</th><th>Ort. puan</th><th>Ort. net</th><th>Öğrenci</th></tr>';
       S.slice().reverse().forEach(function (x) {
-        h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(x.puan) + '</b></td><td>' + sayi(x.net, 2) + '</td><td>' + x.n + '</td></tr>' +
-          '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + O.dersler.filter(function (d) { return x.dersler[d[0]]; }).map(function (d) { return e(d[1]) + ': ' + sayi(x.dersler[d[0]][2], 2); }).join(' · ') + '</td></tr>';
+        h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(x.puan) + '</b></td><td>' + ns(x.net, x.soru && x.soru._t) + '</td><td>' + x.n + '</td></tr>' +
+          '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + O.dersler.filter(function (d) { return x.dersler[d[0]]; }).map(function (d) { return e(d[1]) + ': ' + ns(x.dersler[d[0]][2], x.soru && x.soru[d[0]]); }).join(' · ') + '</td></tr>';
       });
       h += '</table></div>';
     } else {
@@ -936,7 +938,7 @@
           '<table class="tablo"><tr><th>Sınav</th><th>Ort. doğru</th><th>Ort. yanlış</th><th>Ort. net</th><th>Öğr.</th></tr>';
         S.slice().reverse().forEach(function (x) {
           var v = x.dersler[d[0]];
-          h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td>' + (v ? '<td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + sayi(v[2], 2) + '</b></td>' : '<td colspan="3">—</td>') + '<td>' + x.n + '</td></tr>';
+          h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td>' + (v ? '<td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b></td>' : '<td colspan="3">—</td>') + '<td>' + x.n + '</td></tr>';
         });
         h += '</table></div>';
       });
@@ -952,10 +954,10 @@
     liste.forEach(function (l) {
       var r = l.o.s[OSINAV], alt;
       if (!r) alt = 'Bu sınava katılmadı';
-      else if (O.tam) alt = 'Net ' + sayi(r.g, 2) + (r.ss ? ' · Sınıf sırası ' + e(r.ss) : '');
-      else alt = O.dersler.filter(function (d) { return r.d[d[0]]; }).map(function (d) { var v = r.d[d[0]]; return (O.dersler.length > 1 ? e(d[1]) + ': ' : '') + 'D ' + sayi(v[0]) + ' · Y ' + sayi(v[1]) + (O.dersler.length > 1 ? ' · Net ' + sayi(v[2], 2) : ''); }).join(' | ');
+      else if (O.tam) alt = 'Net ' + ns(r.g, x.soru && x.soru._t) + (r.ss ? ' · Sınıf sırası ' + e(r.ss) : '');
+      else alt = O.dersler.filter(function (d) { return r.d[d[0]]; }).map(function (d) { var v = r.d[d[0]]; return (O.dersler.length > 1 ? e(d[1]) + ': ' : '') + 'D ' + sayi(v[0]) + ' · Y ' + sayi(v[1]) + (O.dersler.length > 1 ? ' · Net ' + ns(v[2], x.soru && x.soru[d[0]]) : ''); }).join(' | ');
       h += '<div class="satir tik" data-o="' + l.i + '"><div><div class="ad">' + e(l.o.ad) + '</div><div class="alt">' + alt + '</div></div>' +
-        (l.v == null ? '' : '<span class="rozet">' + sayi(l.v, O.tam ? 1 : 2) + '</span>') + '</div>';
+        (l.v == null ? '' : '<span class="rozet">' + (O.tam ? sayi(l.v, 1) : ns(l.v, x.soru && x.soru[ilk])) + '</span>') + '</div>';
     });
     $(OHEDEF).innerHTML = h + '</div>';
     if (!idare) olcmeBagla();
@@ -983,9 +985,9 @@
         var fark = (onceki && r.p != null && onceki.p != null) ? r.p - onceki.p : null; onceki = r;
         satirlar.unshift('<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(r.p) + '</b>' +
           (fark == null ? '' : '<br><span style="font-size:12px;color:' + (fark >= 0 ? '#1a7333' : '#c62828') + '">' + (fark >= 0 ? '▲ ' : '▼ ') + sayi(Math.abs(fark)) + '</span>') +
-          '<br><span class="alt">ort. ' + sayi(x.puan) + '</span></td><td>' + sayi(r.g, 2) + '</td><td>' + e(r.ss || '—') + ' / ' + e(r.sv || '—') + '</td></tr>' +
+          '<br><span class="alt">ort. ' + sayi(x.puan) + '</span></td><td>' + ns(r.g, x.soru && x.soru._t) + '</td><td>' + e(r.ss || '—') + ' / ' + e(r.sv || '—') + '</td></tr>' +
           '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + O.dersler.filter(function (d) { return r.d[d[0]]; }).map(function (d) {
-            var v = r.d[d[0]], so = x.dersler[d[0]]; return e(d[1]) + ': <b>' + sayi(v[2], 2) + '</b>' + (so ? ' (ort. ' + sayi(so[2], 2) + ')' : ''); }).join(' · ') + '</td></tr>');
+            var v = r.d[d[0]], so = x.dersler[d[0]]; return e(d[1]) + ': <b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b>' + (so ? ' (ort. ' + sayi(so[2], 2) + ')' : ''); }).join(' · ') + '</td></tr>');
       });
       h += satirlar.join('') + '</table></div>';
     } else {
@@ -997,7 +999,7 @@
         S.slice().reverse().forEach(function (x) {
           var j = S.indexOf(x), v = o.s[j] && o.s[j].d[d[0]], so = x.dersler[d[0]];
           if (!v) return;
-          h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + sayi(v[2], 2) + '</b></td><td>' + (so ? sayi(so[2], 2) : '—') + '</td></tr>';
+          h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b></td><td>' + (so ? sayi(so[2], 2) : '—') + '</td></tr>';
         });
         h += '</table></div>';
       });
@@ -1015,7 +1017,7 @@
   function oiGorunum(R, ders) {   // idare: seçilen derse göre süzülmüş görünüm (branş görünümüyle aynı)
     if (!ders) return R;
     var kalan = [], yeni = {};
-    R.sinavlar.forEach(function (x, i) { if (x.dersler[ders]) { yeni[i] = kalan.length; kalan.push({ ad: x.ad, tarih: x.tarih, n: 0, dersler: {} }); kalan[kalan.length - 1].dersler[ders] = x.dersler[ders]; } });
+    R.sinavlar.forEach(function (x, i) { if (x.dersler[ders]) { yeni[i] = kalan.length; kalan.push({ ad: x.ad, tarih: x.tarih, n: 0, dersler: {}, soru: x.soru || {} }); kalan[kalan.length - 1].dersler[ders] = x.dersler[ders]; } });
     var ogr = R.ogrenciler.map(function (o) {
       var s2 = {};
       Object.keys(o.s).forEach(function (i) { var v = o.s[i].d[ders]; if (v && yeni[i] != null) { var d = {}; d[ders] = v; s2[yeni[i]] = { d: d }; kalan[yeni[i]].n++; } });
@@ -1069,7 +1071,7 @@
         }
         h += '<div class="satir tik' + (x.sube === OI.sube ? ' sec' : '') + '" data-sube="' + e(x.sube) + '"><div style="min-width:0"><div class="ad">' + e(x.sube) + ' <span style="font-weight:400;color:#555;font-size:13px">' + e(x.ogretmenler.join(', ') || '—') + '</span></div>' +
           '<div class="alt">' + e(son[0]) + ' · ' + son[3] + ' öğrenci' + (fark == null ? '' : ' · <span style="color:' + (fark >= 0 ? '#1a7333' : '#c62828') + '">' + (fark >= 0 ? '▲ ' : '▼ ') + sayi(Math.abs(fark), 2) + '</span>') + '</div></div>' +
-          spark + '<span class="rozet">' + sayi(son[2], 2) + '</span></div>';
+          spark + '<span class="rozet">' + ns(son[2], son[4]) + '</span></div>';
       });
       $('oiKarsi').innerHTML = h + '</div>';
       Array.prototype.forEach.call(document.querySelectorAll('#oiKarsi [data-sube]'), function (r) {
