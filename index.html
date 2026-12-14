@@ -2088,10 +2088,10 @@
     // Hızlı işlemler
     var q = [['form', 'not', 'Görüşme Notu Ekle', 'mavi']];
     if (V && V.rgVar) q.push(['rg', 'not', 'Öğretmen Görüşmesi Ekle', 'pembe']);
+    if (!$('mAtolye').classList.contains('gizli')) q.push(['atolye', 'puan', 'Ders İçi Puanlama', 'turuncu']);
+    if (!$('mBulten').classList.contains('gizli')) q.push(['bulten', 'bulten', 'Haftalık Bülten', 'yesil']);
     if (!$('mZumre').classList.contains('gizli')) q.push(['zumre', 'tutanak', 'Zümre Tutanağı Oluştur', 'pembe']);
     if (!$('mOlcme').classList.contains('gizli')) q.push(['olcme', 'sinav', 'Sınav Sonuçları', 'mavi']);
-    if (!$('mBulten').classList.contains('gizli')) q.push(['bulten', 'bulten', 'Haftalık Bülten', 'yesil']);
-    if (!$('mAtolye').classList.contains('gizli')) q.push(['atolye', 'puan', 'Ders İçi Puanlama', 'turuncu']);
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli">' + q.map(function (x) {
       return '<button type="button" data-git="' + x[0] + '"><span class="y-hik ' + x[3] + '">' + ik(x[1]) + '</span>' + e(x[2]) + '</button>';
     }).join('') + '</div>';
