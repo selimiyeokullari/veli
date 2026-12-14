@@ -1029,18 +1029,21 @@
     else { l = og._tam || []; kim = 'Mentör / sınıf öğretmeni'; }
     return '<div class="kart"><h3>' + e(O.sube) + (ders ? ' · ' + e(dersAdi(ders)) : ' · Tüm dersler') + '</h3><div class="alt">' + e(kim) + ': <b>' + e(l.join(', ') || '—') + '</b></div></div>';
   }
-  function olcmeIdareCiz() {
+  function oiAktif() { return TUR === 'idare' ? (AKTIF === 'panel' && pSekme === 'olcme') : AKTIF === 'olcme'; }
+  var OIKAP = 'pIcerik';
+  function olcmeIdareCiz(kap) {
+    OIKAP = kap || 'pIcerik';
     var h = '<div class="kart"><label for="oiDers">Ders</label><select id="oiDers"><option value="">Tüm dersler</option>' +
       DERS_LISTE.map(function (d) { return '<option value="' + e(d[0]) + '"' + (d[0] === OI.ders ? ' selected' : '') + '>' + e(d[1]) + '</option>'; }).join('') +
       '</select><label for="oiSube" style="margin-top:10px">Şube</label><select id="oiSube"><option value="">Şube seçin…</option></select>' +
       '<p class="bilgi" style="margin:8px 0 0">Ders seçince o dersin tüm şubelerdeki ortalamalarını ve öğretmenlerini karşılaştırabilirsiniz. Şube seçince sınıfın ve öğrencilerin grafikleri açılır.</p></div>' +
       '<div id="oiKarsi"></div><div id="oIcerik"></div>';
-    $('pIcerik').innerHTML = h;
+    $(OIKAP).innerHTML = (OIKAP === 'olcmeEkrani' ? '<p class="bilgi" style="margin:0 0 10px">Kademenizdeki tüm şubelerin deneme sonuçlarını görüyorsunuz.</p>' : '') + h;
     $('oiDers').addEventListener('change', function () { OI.ders = $('oiDers').value; OSINAV = -1; oiKarsilastir(); oiSubeAc(); });
     $('oiSube').addEventListener('change', function () { OI.sube = $('oiSube').value; OSINAV = -1; oiKarsilastir(); oiSubeAc(); });
     var liste = OI.R._ ? OI.R._.subeler : null;
     if (liste) oiSubeleriDoldur(liste);
-    else api('api=olcme&k=' + encodeURIComponent(K)).then(function (d) { OI.R._ = d; OI.R[d.sube] = d; if (pSekme === 'olcme') oiSubeleriDoldur(d.subeler); })
+    else api('api=olcme&k=' + encodeURIComponent(K)).then(function (d) { OI.R._ = d; OI.R[d.sube] = d; if (oiAktif()) oiSubeleriDoldur(d.subeler); })
       .catch(function (x) { $('oIcerik').innerHTML = '<div class="kart">' + e(x.message) + '</div>'; });
     oiKarsilastir(); oiSubeAc();
   }
@@ -1082,7 +1085,7 @@
     if (!OI.sube) { hedef.innerHTML = ''; return; }
     var s = OI.sube, hazir = OI.R[s];
     function ac(R) {
-      if (pSekme !== 'olcme' || OI.sube !== s || !$('oIcerik')) return;
+      if (!oiAktif() || OI.sube !== s || !$('oIcerik')) return;
       OHEDEF = 'oIcerik'; O = oiGorunum(R, OI.ders); olcmeCiz();
       if (!hazir) $('oIcerik').scrollIntoView({ behavior: 'smooth' });
     }
@@ -1100,7 +1103,7 @@
       if (b.dataset.m === 'bulten') { baslikYaz('Haftalık Veli Bülteni'); ekran('bulten'); bultenYukle(''); }
       else if (b.dataset.m === 'atolye') { baslikYaz('Ders İçi Öğrenci Değerlendirme'); ekran('atolye'); atolyeYukle(A ? A.hafta : '', A ? A.gun : ''); }
       else if (b.dataset.m === 'zumre') { baslikYaz('Zümre Tutanağı'); ekran('zumre'); zumreYukle(); }
-      else if (b.dataset.m === 'olcme') { baslikYaz('Ölçme Değerlendirme'); ekran('olcme'); olcmeYukle(''); }
+      else if (b.dataset.m === 'olcme') { baslikYaz('Ölçme Değerlendirme'); ekran('olcme'); if (TUR === 'rehber') olcmeIdareCiz('olcmeEkrani'); else olcmeYukle(''); }
       else if (b.dataset.m === 'kademe') { baslikYaz('Kademe Paneli'); ekran('panel'); pSekme = 'ozet'; panelYukle(); }
       else { baslikYaz(''); ekran('form'); }
     });
