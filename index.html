@@ -352,6 +352,19 @@
   header > #yTarih { grid-column: 1 / 3; grid-row: 3; }
   #yLogo { float: none; grid-column: 2; grid-row: 1 / 3; align-self: center; width: 46px; height: 46px; margin: 0; display: block; }
   body.acilis header #yLogo { order: -1; width: 104px; height: 104px; margin: 0 0 22px; }
+  /* Geçmiş görüşmelerim */
+  .gg-seg { display: flex; gap: 6px; background: #e9ecf5; padding: 4px; border-radius: 14px; margin: 0 0 12px; }
+  .gg-seg.gizli { display: none; }
+  .gg-seg button { flex: 1; border: 0; background: transparent; padding: 10px 6px; border-radius: 11px; font-size: 14px; font-weight: 700; color: #5b6285; }
+  .gg-seg button.secili { background: #fff; color: var(--lac); box-shadow: 0 1px 4px rgba(38,47,108,.15); }
+  #ggEkrani { padding-bottom: 90px; }
+  #ggEkrani input[type=search] { width: 100%; box-sizing: border-box; }
+  .gg-cip { margin-top: 10px; } .gg-cip button { padding: 7px 13px; font-size: 13px; }
+  .gg-ogr { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .gg-ogr b { display: block; font-size: 17px; color: var(--lac); } .gg-ogr span { font-size: 13px; color: #6b7190; }
+  .gg-ogr button { border: 1.5px solid #e3e6ef; background: #fff; border-radius: 16px; padding: 7px 12px; font-weight: 700; color: var(--lac); font-size: 13px; }
+  .gg-kayit { border-left: 4px solid var(--lac); } .gg-kayit.takip { border-left-color: #ef5488; }
+  .gg-kayit a { color: var(--lac); text-decoration: none; border-bottom: 1px dashed #9aa0c3; }
 </style>
 </head>
 <body>
@@ -2385,6 +2398,121 @@
       d.disabled = false; d.textContent = '✔ ' + (T.satir ? 'Değişiklikleri kaydet' : 'Kaydet');
       bant('kirmizi', e(h.message)); window.scrollTo(0, 0);
     });
+  }
+})();
+</script>
+<script>
+/* ================= Öğretmenin geçmiş görüşmeleri (veli + öğrenci, yalnızca kendi kayıtları) ================= */
+(function () {
+  var seg = document.createElement('div'); seg.id = 'ggSeg'; seg.className = 'gg-seg gizli';
+  seg.innerHTML = '<button type="button" data-g="form" class="secili">Yeni görüşme</button><button type="button" data-g="gg">Geçmiş görüşmelerim</button>';
+  var kap = document.createElement('div'); kap.id = 'ggEkrani'; kap.className = 'gizli';
+  $('form').parentNode.insertBefore(seg, $('form'));
+  $('form').parentNode.insertBefore(kap, $('form').nextSibling);
+
+  var D = null, F = { q: '', sube: '', tur: '', ogr: '' }, ACIK = {};
+  function anahtar() { return 'yGm_' + K; }
+
+  var oncekiEkran = ekran;
+  ekran = function (ad) {
+    var gg = ad === 'gg';
+    oncekiEkran(gg ? 'form' : ad);
+    kap.classList.toggle('gizli', !gg);
+    var goster = (gg || ad === 'form') && TUR !== 'idare';
+    seg.classList.toggle('gizli', !goster);
+    seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('secili', b.dataset.g === (gg ? 'gg' : 'form')); });
+    if (gg) { $('form').classList.add('gizli'); AKTIF = 'gg'; }
+  };
+  seg.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.g === 'gg') ac(); else { ekran('form'); window.scrollTo(0, 0); }
+    });
+  });
+
+  function ac(ogr) {
+    ekran('gg'); baslikYaz('Geçmiş Görüşmelerim');
+    if (ogr) { F = { q: '', sube: '', tur: '', ogr: ogr }; }
+    if (!D) { try { var o = JSON.parse(localStorage.getItem(anahtar()) || 'null'); if (o) D = o; } catch (x) {} }
+    if (D) ciz(); else kap.innerHTML = '<div class="kart bos">Görüşmeleriniz yükleniyor…</div>';
+    api('api=gecmisim&k=' + encodeURIComponent(K)).then(function (d) {
+      var degisti = JSON.stringify(d) !== JSON.stringify(D); D = d;
+      try { localStorage.setItem(anahtar(), JSON.stringify(d)); } catch (x) {}
+      if (AKTIF === 'gg' && degisti) ciz();
+    }).catch(function (h) {
+      if (!D && AKTIF === 'gg') kap.innerHTML = '<div class="kart"><b>Görüşmeler yüklenemedi.</b><br>' + e(h.message) + '</div>';
+    });
+    window.scrollTo(0, 0);
+  }
+  window.gecmisAc = ac;
+
+  function ogrMu(x) { return /öğrenci/i.test(x.kisi) || /Öğrenci birebir/.test(x.donem); }
+  function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
+
+  function ciz() {
+    var L = D.kayitlar || [];
+    var subeler = []; L.forEach(function (x) { if (x.sube && subeler.indexOf(x.sube) < 0) subeler.push(x.sube); }); subeler.sort();
+    var q = kucuk(F.q);
+    var S = L.filter(function (x) {
+      if (F.ogr && x.ogr !== F.ogr) return false;
+      if (F.sube && x.sube !== F.sube) return false;
+      if (F.tur === 'veli' && ogrMu(x)) return false;
+      if (F.tur === 'ogr' && !ogrMu(x)) return false;
+      if (q && (kucuk(x.ogr) + ' ' + kucuk(x.konu) + ' ' + kucuk(x.not) + ' ' + kucuk(x.veli)).indexOf(q) < 0) return false;
+      return true;
+    });
+    var veliS = L.filter(function (x) { return !ogrMu(x); }).length, takipS = L.filter(function (x) { return x.takip === 'Evet'; }).length;
+    var h = '<div class="y-tiles"><div class="y-tile"><b>' + L.length + '</b><span>Toplam görüşme</span></div>' +
+      '<div class="y-tile"><b>' + veliS + ' / ' + (L.length - veliS) + '</b><span>Veli / öğrenci</span></div>' +
+      '<div class="y-tile"><b class="' + (takipS ? 'k' : '') + '">' + takipS + '</b><span>Takip gereken</span></div></div>';
+    if (F.ogr) {
+      h += '<div class="kart gg-ogr"><div><b>' + e(F.ogr) + '</b><span>' + S.length + ' görüşme</span></div><button type="button" id="ggOgrKapat">✕ Tüm öğrenciler</button></div>';
+    } else {
+      h += '<div class="kart"><input type="search" id="ggAra" placeholder="Öğrenci adı, konu ya da not içinde ara…" value="' + e(F.q) + '" autocomplete="off">' +
+        '<div class="y-cipler gg-cip" data-f="tur"><button type="button" data-v="" class="' + (F.tur ? '' : 'secili') + '">Tümü</button>' +
+        '<button type="button" data-v="veli" class="' + (F.tur === 'veli' ? 'secili' : '') + '">Veli</button>' +
+        '<button type="button" data-v="ogr" class="' + (F.tur === 'ogr' ? 'secili' : '') + '">Öğrenci</button></div>' +
+        (subeler.length > 1 ? '<div class="y-cipler gg-cip" data-f="sube"><button type="button" data-v="" class="' + (F.sube ? '' : 'secili') + '">Tüm şubeler</button>' +
+          subeler.map(function (s) { return '<button type="button" data-v="' + e(s) + '" class="' + (F.sube === s ? 'secili' : '') + '">' + e(s) + '</button>'; }).join('') + '</div>' : '') +
+        '</div>';
+    }
+    h += '<div id="ggListe"></div>';
+    h += '<p class="rg-alt" style="text-align:center;margin:10px 0 0">Yalnızca sizin girdiğiniz görüşmeler görünür. Yeni kaydettiğiniz not 1-2 dakika içinde listeye eklenir.</p>';
+    kap.innerHTML = h;
+    var ara = $('ggAra');
+    if (ara) ara.addEventListener('input', function () { F.q = ara.value; liste(); });
+    kap.querySelectorAll('.gg-cip').forEach(function (c) {
+      c.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { F[c.dataset.f] = b.dataset.v; ciz(); }); });
+    });
+    var kapat = $('ggOgrKapat'); if (kapat) kapat.addEventListener('click', function () { F.ogr = ''; ciz(); });
+    liste();
+  }
+  function liste() {
+    var L = D.kayitlar || [], q = kucuk(F.q), h = '';
+    var S = L.filter(function (x) {
+      if (F.ogr && x.ogr !== F.ogr) return false;
+      if (F.sube && x.sube !== F.sube) return false;
+      if (F.tur === 'veli' && ogrMu(x)) return false;
+      if (F.tur === 'ogr' && !ogrMu(x)) return false;
+      if (q && (kucuk(x.ogr) + ' ' + kucuk(x.konu) + ' ' + kucuk(x.not) + ' ' + kucuk(x.veli)).indexOf(q) < 0) return false;
+      return true;
+    });
+    if (!L.length) h += '<div class="kart bos">Henüz görüşme notu girmediniz.</div>';
+    else if (!S.length) h += '<div class="kart bos">Bu seçime uyan görüşme yok.</div>';
+    S.slice(0, 150).forEach(function (x, i) {
+      var id = x.tarih + '|' + x.ogr + '|' + i, uzun = x.not.length > 180, acik = ACIK[id];
+      h += '<div class="kart gg-kayit' + (x.takip === 'Evet' ? ' takip' : '') + '">' +
+        '<div class="rg-ust"><div><b>' + (F.ogr ? '' : '<a href="#" data-ogr="' + e(x.ogr) + '">' + e(x.ogr) + '</a> · ') + e(x.sube) + '</b>' +
+        '<span class="rg-alt">' + trTarih(x.tarih) + ' · ' + e(x.kisi) + (x.veli ? ' (' + e(x.veli) + ')' : '') + ' · ' + e(x.sekil) + '</span></div>' +
+        '<span class="rozet ' + (ogrMu(x) ? 's' : 'y') + '">' + (ogrMu(x) ? 'Öğrenci' : 'Veli') + '</span></div>' +
+        '<div class="rg-alt" style="margin:2px 0 6px">' + e(x.donem) + (x.konu ? ' · <b>' + e(x.konu) + '</b>' : '') + '</div>' +
+        '<div class="rg-not">' + e(acik || !uzun ? x.not : x.not.slice(0, 180) + '…') + '</div>' +
+        (x.takip === 'Evet' ? '<div class="y-sonraki"><b>Takip:</b> ' + e(x.sonraki || '—') + '</div>' : '') +
+        (uzun ? '<div class="rg-dugmeler"><button type="button" data-ac="' + e(id) + '">' + (acik ? 'Kısalt' : 'Tamamını gör') + '</button></div>' : '') + '</div>';
+    });
+    if (S.length > 150) h += '<div class="kart bos">İlk 150 görüşme gösteriliyor. Aramayı daraltarak eskilere ulaşabilirsiniz.</div>';
+    var y = $('ggListe'); y.innerHTML = h;
+    y.querySelectorAll('[data-ogr]').forEach(function (a) { a.addEventListener('click', function (ev) { ev.preventDefault(); F.ogr = a.dataset.ogr; ciz(); window.scrollTo(0, 0); }); });
+    y.querySelectorAll('[data-ac]').forEach(function (b) { b.addEventListener('click', function () { ACIK[b.dataset.ac] = !ACIK[b.dataset.ac]; liste(); }); });
   }
 })();
 </script>
