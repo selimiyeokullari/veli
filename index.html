@@ -365,6 +365,14 @@
   .gg-ogr button { border: 1.5px solid #e3e6ef; background: #fff; border-radius: 16px; padding: 7px 12px; font-weight: 700; color: var(--lac); font-size: 13px; }
   .gg-kayit { border-left: 4px solid var(--lac); } .gg-kayit.takip { border-left-color: #ef5488; }
   .gg-kayit a { color: var(--lac); text-decoration: none; border-bottom: 1px dashed #9aa0c3; }
+  .rg-subebas { margin: 12px 0 2px; font-size: 12px; font-weight: 800; letter-spacing: .5px; color: #8a90b0; }
+  .rg-radyolar { display: flex; flex-direction: column; gap: 8px; }
+  .rg-radyo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid #e3e6ef; background: #fff; color: #222; }
+  .rg-radyo i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #b8bdd6; box-sizing: border-box; }
+  .rg-radyo span { flex: 1; } .rg-radyo b { display: block; font-size: 15px; } .rg-radyo small { color: #6b7190; font-size: 12px; }
+  .rg-radyo em { font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: var(--lac); padding: 4px 10px; border-radius: 12px; }
+  .rg-radyo.secili { border-color: var(--lac); background: #eef0fa; }
+  .rg-radyo.secili i { border: 7px solid var(--lac); }
 </style>
 </head>
 <body>
@@ -2257,14 +2265,16 @@
   // ---------- Liste: bu hafta + geçmiş ----------
   function ciz() {
     if (!D) return;
-    var tamam = D.subeler.filter(function (s) { return s.buHafta; }).length, h = '';
+    var OG = D.ogretmenler || [], tamam = OG.filter(function (o) { return o.buHafta; }).length, h = '';
     h += '<div class="kart"><div class="rg-ust"><div><h3 style="margin:0">Bu hafta</h3><span class="rg-alt">' + kisa(D.hafta[0]) + ' – ' + kisa(D.hafta[1]) + '</span></div>' +
-      '<span class="rozet ' + (tamam === D.subeler.length ? 'y' : 'k') + '">' + tamam + '/' + D.subeler.length + ' şube</span></div>';
-    if (!D.subeler.length) h += '<div class="bos">Kademenizde sınıf/mentör öğretmeni tanımlı şube bulunamadı.</div>';
-    D.subeler.forEach(function (s) {
-      h += '<div class="rg-sube" data-sube="' + e(s.sube) + '"><div><b>' + e(s.sube) + '</b><span>' + s.ogretmenler.map(function (o) { return e(baslikAd(o[0])); }).join(', ') +
-        (s.son && !s.buHafta ? ' · son: ' + kisa(s.son) : '') + '</span></div>' +
-        (s.buHafta ? '<i class="rg-durum ok">✓ Görüşüldü</i>' : '<i class="rg-durum">+ Not ekle</i>') + '</div>';
+      '<span class="rozet ' + (tamam === OG.length ? 'y' : 'k') + '">' + tamam + '/' + OG.length + ' öğretmen</span></div>';
+    if (!OG.length) h += '<div class="bos">Kademenizde sınıf/mentör öğretmeni tanımlı şube bulunamadı.</div>';
+    var oncekiSube = '';
+    OG.forEach(function (o) {
+      if (o.sube !== oncekiSube) { h += '<div class="rg-subebas">' + e(o.sube) + '</div>'; oncekiSube = o.sube; }
+      h += '<div class="rg-sube" data-ogr-ad="' + e(o.ad) + '" data-sube="' + e(o.sube) + '"><div><b>' + e(baslikAd(o.ad)) + '</b><span>' + e(o.gorev) +
+        (o.son && !o.buHafta ? ' · son görüşme: ' + kisa(o.son) : (o.son ? '' : ' · henüz görüşme yok')) + '</span></div>' +
+        (o.buHafta ? '<i class="rg-durum ok">✓ Görüşüldü</i>' : '<i class="rg-durum">+ Not ekle</i>') + '</div>';
     });
     h += '</div><button type="button" id="rgYeni" class="rg-ana-btn">+ Yeni görüşme notu</button>';
 
@@ -2287,14 +2297,14 @@
         '<button type="button" data-duz="' + x.satir + '">Düzenle</button></div></div>';
     });
     kap.innerHTML = h;
-    kap.querySelectorAll('[data-sube]').forEach(function (b) { b.addEventListener('click', function () { formAc({ sube: b.dataset.sube }); }); });
+    kap.querySelectorAll('.rg-sube[data-sube]').forEach(function (b) { b.addEventListener('click', function () { formAc({ sube: b.dataset.sube, ogretmenler: [b.dataset.ogrAd] }); }); });
     $('rgYeni').addEventListener('click', function () { formAc({ sube: FILTRE || '' }); });
     kap.querySelectorAll('[data-f]').forEach(function (b) { b.addEventListener('click', function () { FILTRE = b.dataset.f; ciz(); }); });
     kap.querySelectorAll('[data-ac]').forEach(function (b) { b.addEventListener('click', function () { ACIK[b.dataset.ac] = !ACIK[b.dataset.ac]; ciz(); }); });
     kap.querySelectorAll('[data-duz]').forEach(function (b) {
       b.addEventListener('click', function () {
         var x = D.kayitlar.filter(function (k) { return String(k.satir) === b.dataset.duz; })[0]; if (!x) return;
-        formAc({ satir: x.satir, tarih: x.tarih, sube: x.sube, ogretmenler: x.ogretmenler.split(' | '), sekil: x.sekil, konular: x.konular.split(' | '),
+        formAc({ satir: x.satir, tarih: x.tarih, sube: x.sube, ogretmenler: x.ogretmenler.split(' | ').slice(0, 1), sekil: x.sekil, konular: x.konular.split(' | '),
                  ogrenciler: x.ogrenciler ? x.ogrenciler.split(' | ') : [], not: x.not, karar: x.karar, takip: x.takip, sonraki: x.sonraki });
       });
     });
@@ -2304,10 +2314,10 @@
   function taslakSakla() { if (TASLAK && !TASLAK.satir) try { localStorage.setItem('yRgTaslak', JSON.stringify({ k: K, t: TASLAK })); } catch (x) {} }
   function taslakSil() { try { localStorage.removeItem('yRgTaslak'); } catch (x) {} }
   function taslakOku() { try { var o = JSON.parse(localStorage.getItem('yRgTaslak') || 'null'); return o && o.k === K ? o.t : null; } catch (x) { return null; } }
-  function subeOgretmenleri(s) { var x = (D ? D.subeler : []).filter(function (y) { return y.sube === s; })[0]; return x ? x.ogretmenler.map(function (o) { return o[0]; }) : []; }
+  function subeOgretmenleri(s) { var x = (D ? D.subeler : []).filter(function (y) { return y.sube === s; })[0]; return x && x.ogretmenler.length === 1 ? [x.ogretmenler[0][0]] : []; }
   function formAc(t) {
     var eski = !t.satir ? taslakOku() : null;
-    if (eski && (!t.sube || eski.sube === t.sube) && (eski.not || eski.karar)) TASLAK = eski;
+    if (eski && (!t.sube || eski.sube === t.sube) && (!t.ogretmenler || !t.ogretmenler[0] || (eski.ogretmenler || [])[0] === t.ogretmenler[0]) && (eski.not || eski.karar)) TASLAK = eski;
     else TASLAK = { satir: t.satir || 0, tarih: t.tarih || (D ? D.bugun : ''), sube: t.sube || '', ogretmenler: t.ogretmenler || subeOgretmenleri(t.sube || ''),
       sekil: t.sekil || 'Yüz yüze', konular: t.konular || [], ogrenciler: t.ogrenciler || [], not: t.not || '', karar: t.karar || '', takip: t.takip || '', sonraki: t.sonraki || '' };
     ISLEM = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -2328,7 +2338,10 @@
       D.subeler.map(function (s) { return '<option' + (s.sube === T.sube ? ' selected' : '') + '>' + e(s.sube) + '</option>'; }).join('') + '</select><div class="hata-yazi">Şube seçin.</div></div>';
     if (T.sube) {
       var ogrt = (D.subeler.filter(function (s) { return s.sube === T.sube; })[0] || { ogretmenler: [] }).ogretmenler;
-      h += '<div class="alan" id="rg-a-ogretmenler"><label>Görüşülen öğretmen</label>' + cipler('ogretmenler', ogrt.map(function (o) { return [o[0], baslikAd(o[0]) + ' (' + o[1] + ')']; }), T.ogretmenler, true) + '<div class="hata-yazi">En az bir öğretmen seçin.</div></div>';
+      h += '<div class="alan" id="rg-a-ogretmenler"><label>Görüşülen öğretmen <small>(her görüşme tek öğretmenle)</small></label><div class="rg-radyolar">' +
+        ogrt.map(function (o) { var on = T.ogretmenler[0] === o[0];
+          return '<button type="button" class="rg-radyo' + (on ? ' secili' : '') + '" data-ogrt="' + e(o[0]) + '"><i></i><span><b>' + e(baslikAd(o[0])) + '</b><small>' + e(o[1]) + '</small></span>' + (on ? '<em>Seçildi</em>' : '') + '</button>'; }).join('') +
+        '</div><div class="hata-yazi">Görüştüğünüz öğretmeni seçin.</div></div>';
     }
     h += '<div class="alan" id="rg-a-sekil"><label>Görüşme şekli</label>' + cipler('sekil', D.sekiller, T.sekil, false) + '<div class="hata-yazi">Seçim yapın.</div></div></div>';
     h += '<div class="kart"><h3>Gündem</h3><div class="alan" id="rg-a-konular"><label>Konuşulan konular <small>(birden fazla seçilebilir)</small></label>' + cipler('konular', D.konular, T.konular, true) + '<div class="hata-yazi">En az bir konu seçin.</div></div>';
@@ -2363,6 +2376,9 @@
     });
     [['rgNot', 'not'], ['rgKarar', 'karar'], ['rgSonraki', 'sonraki']].forEach(function (x) {
       $(x[0]).addEventListener('input', function () { T[x[1]] = this.value; degis(); var a = $('rg-a-' + x[1]); if (a) a.classList.remove('hata'); });
+    });
+    kap.querySelectorAll('[data-ogrt]').forEach(function (b) {
+      b.addEventListener('click', function () { T.ogretmenler = [b.dataset.ogrt]; degis(); formCiz(); });
     });
     kap.querySelectorAll('[data-sil]').forEach(function (b) { b.addEventListener('click', function () { T.ogrenciler = T.ogrenciler.filter(function (o) { return o !== b.dataset.sil; }); degis(); formCiz(); }); });
     var ara = $('rgOgrAra');
