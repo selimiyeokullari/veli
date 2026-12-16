@@ -435,6 +435,11 @@
   .yk span { display: block; margin-top: 10px; font-size: 13px; color: #8a8fa8; font-style: normal; }
   @keyframes ykZipla { 0%, 100% { transform: translateY(0) scale(1.1, .86); } 12%, 88% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-26px) scale(1, 1); } }
   @keyframes ykGolge { 0%, 100% { transform: scale(1); opacity: .32; } 50% { transform: scale(.55); opacity: .14; } }
+
+.y-tile.y-lgs { background: linear-gradient(135deg, #262f6c, #3a4590); color: #fff; }
+.y-tile.y-lgs span { color: rgba(255,255,255,.8); }
+.y-tile.y-lgs b { color: #fff; } .y-tile.y-lgs b small { color: rgba(255,255,255,.8); }
+.y-tile.y-lgs .y-etiket { background: #ef5488; color: #fff; }
 </style>
 </head>
 <body>
@@ -2293,6 +2298,10 @@
 
     // Kutucuklar
     var t = [];
+    if (d.lgs) {
+      var lg = Math.round((new Date(d.lgs + 'T12:00:00') - new Date(d.bugun + 'T12:00:00')) / 864e5);
+      if (lg >= 0) t.push('<div class="y-tile y-lgs"><span>LGS’ye kalan</span><b>' + (lg === 0 ? 'Bugün' : lg + ' <small>gün</small>') + '</b><i class="y-etiket">13 Haziran 2027 Pazar</i></div>');
+    }
     t.push('<div class="y-tile"><span>Bu ay görüşme</span><b>' + d.gorusme.buAy + '</b>' + (d.gorusme.gecenAy ? '<i class="y-etiket ' + (fark >= 0 ? 'yesil' : 'gri') + '">' + (fark >= 0 ? '+' : '') + fark + ' geçen aya göre</i>' : '') + '</div>');
     t.push('<div class="y-tile"><span>Takip gereken</span><b class="' + (d.takipSay ? 'turuncu' : '') + '">' + d.takipSay + '</b><i class="y-etiket gri">son 30 gün</i></div>');
     if (d.sinav) {
@@ -2300,8 +2309,7 @@
       if (s.tam && s.puan != null) t.push('<div class="y-tile"><span>Sınıf ortalaması · ' + e(s.sube) + '</span><b>' + sayi(s.puan) + ' <small>puan</small></b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
       else if (s.dersler.length) t.push('<div class="y-tile"><span>' + e(s.dersler[0][1]) + ' ort. · ' + e(s.sube) + '</span><b>' + ns(s.dersler[0][2], s.soru[s.dersler[0][0]]) + '</b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
     }
-    if (d.zumre) t.push('<div class="y-tile"><span>Sonraki zümre</span><b class="kucuk">' + e(goreli(d.zumre.tarih, d.bugun)) + '</b><i class="y-etiket gri">' + e(d.zumre.saat) + (d.zumre.yer ? ' · ' + e(d.zumre.yer) : '') + '</i></div>');
-    else if (d.arama) t.push('<div class="y-tile"><span>Arama dönemi bitişi</span><b class="kucuk">' + e(kisaTarih(d.arama.bitis)) + '</b><i class="y-etiket gri">' + d.arama.kalan + ' arama bekliyor</i></div>');
+    if (!d.lgs && d.arama) t.push('<div class="y-tile"><span>Arama dönemi bitişi</span><b class="kucuk">' + e(kisaTarih(d.arama.bitis)) + '</b><i class="y-etiket gri">' + d.arama.kalan + ' arama bekliyor</i></div>');
     h += '<div class="y-tiles iki">' + t.join('') + '</div>';
 
     // Takip gerekenler
