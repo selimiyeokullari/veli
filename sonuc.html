@@ -95,6 +95,16 @@
   @keyframes ykZipla { 0%, 100% { transform: translateY(0) scale(1.1, .86); } 12%, 88% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-26px) scale(1, 1); } }
   @keyframes ykGolge { 0%, 100% { transform: scale(1); opacity: .32; } 50% { transform: scale(.55); opacity: .14; } }
   .gecen em.yok { color: #c62828; font-weight: 700; }
+  #lgsAlan > .kart { margin-bottom: 14px; }
+  .lgs { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, #262f6c, #3a4590); color: #fff; border: 0; position: relative; overflow: hidden; }
+  .lgs::after { content: ''; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(239,84,136,.18); }
+  .lgs-sol { flex: none; text-align: center; min-width: 74px; padding-right: 14px; border-right: 1px solid rgba(255,255,255,.18); }
+  .lgs-sol small { display: block; font-size: 12px; font-weight: 700; opacity: .8; letter-spacing: .3px; }
+  .lgs-sol b { display: block; font-size: 38px; line-height: 1.05; font-weight: 800; color: #fff; }
+  .lgs-sol span { display: block; font-size: 12px; opacity: .8; }
+  .lgs-sag { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .lgs-sag b { display: block; font-size: 15px; } .lgs-sag span { display: block; font-size: 13px; opacity: .85; margin-top: 2px; }
+  .lgs-cubuk { height: 6px; background: rgba(255,255,255,.18); border-radius: 4px; margin-top: 10px; overflow: hidden; } .lgs-cubuk i { display: block; height: 100%; background: #ef5488; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -135,6 +145,7 @@
   <!-- Sonuçlar -->
   <section id="sonuc" class="gizli">
     <div id="cocuklar" class="cipler gizli"></div>
+    <div id="lgsAlan"></div>
     <div class="sekmeler" id="sekmeler"><button data-s="son" class="secili">Son Deneme</button><button data-s="gelisim">Gelişim</button><button data-s="tum">Tümü</button><button data-s="takvim">Takvim</button></div>
     <div id="icerik"><div class="yukleniyor">Sonuçlar yükleniyor…</div></div>
     <p class="not">Sonuçlar denemeler sisteme girildikçe otomatik güncellenir. Sorularınız için öğrencinizin mentör öğretmeniyle görüşebilirsiniz.</p>
@@ -223,7 +234,7 @@
   }
   function cocukCiz() {
     var c = $('cocuklar'), sec = COCUKLAR.filter(function (x) { return x.ad === SECILI; })[0] || COCUKLAR[0];
-    if (sec) { $('altBaslik').textContent = adBas(sec.ad) + ' · ' + sec.sube + ' · Deneme Sonuçları'; }
+    if (sec) { $('altBaslik').textContent = adBas(sec.ad) + ' · ' + sec.sube; }
     c.classList.toggle('gizli', COCUKLAR.length < 2);
     if (DEMO) {
       c.innerHTML = '<select id="demoSec">' + COCUKLAR.map(function (x) { return '<option value="' + e(x.ad) + '"' + (x.ad === SECILI ? ' selected' : '') + '>' + e(adBas(x.ad)) + ' · ' + e(x.sube) + '</option>'; }).join('') + '</select>';
@@ -239,9 +250,10 @@
   function ciz() { acilisBitir();
     if (!D) return;
     var L = D.denemeler || [];
+    $('lgsAlan').innerHTML = lgsKart() + yaklasanKart();
     if (SEKME === 'takvim') { $('icerik').innerHTML = takvimCiz(L); baglantilar(); return; }
-    if (!L.length) { $('icerik').innerHTML = yaklasanKart() + '<div class="kart">Henüz sisteme girilmiş deneme sonucu yok.</div>'; baglantilar(); return; }
-    $('icerik').innerHTML = SEKME === 'son' ? yaklasanKart() + sonCiz(L) : SEKME === 'gelisim' ? gelisimCiz(L) : tumCiz(L);
+    if (!L.length) { $('icerik').innerHTML = '<div class="kart">Henüz sisteme girilmiş deneme sonucu yok.</div>'; baglantilar(); return; }
+    $('icerik').innerHTML = SEKME === 'son' ? sonCiz(L) : SEKME === 'gelisim' ? gelisimCiz(L) : tumCiz(L);
     baglantilar();
   }
   function dersler(x) { return Object.keys(x.d || {}); }
@@ -282,6 +294,17 @@
   function gunAdi(t) { return GUNLER[new Date(t + 'T12:00:00').getDay()]; }
   function kalanYazi(n) { return n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : n + ' gün kaldı'; }
   function yaklasanlar() { return (D.takvim || []).filter(function (x) { return gunFark(x.tarih) >= 0; }); }
+  var LGS_TARIH = '2027-06-13';   // MEB 2027 Sınav Uygulama Takvimi: LGS merkezî sınavı
+  function lgsKart() {
+    var sb = D && D.ogrenci ? String(D.ogrenci.sube || '') : '';
+    if (sb.charAt(0) !== '8') return '';
+    var n = gunFark(LGS_TARIH); if (n < 0) return '';
+    var hf = Math.floor(n / 7), gn = n % 7;
+    if (n === 0) return '<div class="kart lgs"><div class="lgs-sol"><small>LGS</small><b>Bugün</b></div><div class="lgs-sag"><b>Başarılar dileriz!</b><span>' + tarih(LGS_TARIH) + ' ' + gunAdi(LGS_TARIH) + '</span></div></div>';
+    return '<div class="kart lgs"><div class="lgs-sol"><small>LGS’ye</small><b>' + n + '</b><span>gün</span></div>' +
+      '<div class="lgs-sag"><b>' + tarih(LGS_TARIH) + ' ' + gunAdi(LGS_TARIH) + '</b><span>' + (hf ? hf + ' hafta' + (gn ? ' ' + gn + ' gün' : '') + ' kaldı' : n + ' gün kaldı') + '</span>' +
+      '<div class="lgs-cubuk"><i style="width:' + Math.max(3, Math.min(100, Math.round((1 - n / 270) * 100))) + '%"></i></div></div></div>';
+  }
   function yaklasanKart() {
     var y = yaklasanlar()[0]; if (!y) return '';
     var n = gunFark(y.tarih);
