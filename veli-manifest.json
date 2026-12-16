@@ -1,0 +1,13 @@
+{
+ "name": "Selimiye Okulları",
+ "short_name": "Selimiye Okulları",
+ "id": "sonuc.html",
+ "start_url": "sonuc.html",
+ "scope": "sonuc.html",
+ "display": "standalone",
+ "background_color": "#262f6c",
+ "theme_color": "#262f6c",
+ "icons": [
+  { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+ ]
+}
