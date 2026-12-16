@@ -428,6 +428,13 @@
   #anaEkrani .y-hizli.kisa .y-hik { width: 36px; height: 36px; border-radius: 11px; }
   #anaEkrani .y-hizli.kisa .y-hik svg { width: 19px; height: 19px; }
   #anaEkrani .y-hizli + .y-tiles { margin-top: 14px; }
+  .yk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 18px 0 8px; }
+  .yk-z { transform-origin: 50% 100%; animation: ykZipla 1s ease-in-out infinite; }
+  .yk-z img { display: block; width: 48px; height: 48px; float: none; margin: 0; }
+  .yk-g { display: block; width: 40px; height: 7px; margin-top: 6px; border-radius: 50%; background: #262f6c; opacity: .3; animation: ykGolge 1s ease-in-out infinite; }
+  .yk span { display: block; margin-top: 10px; font-size: 13px; color: #8a8fa8; font-style: normal; }
+  @keyframes ykZipla { 0%, 100% { transform: translateY(0) scale(1.1, .86); } 12%, 88% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-26px) scale(1, 1); } }
+  @keyframes ykGolge { 0%, 100% { transform: scale(1); opacity: .32; } 50% { transform: scale(.55); opacity: .14; } }
 </style>
 </head>
 <body>
@@ -2158,6 +2165,27 @@
       if (ilk && ilk.nextSibling) hedef.insertBefore(kart, ilk.nextSibling); else hedef.appendChild(kart);
     } catch (x) { if (window.console) console.log(x); }
   };
+  // Yükleme animasyonu: "… yükleniyor…" yazılarını zıplayan okul ikonuyla gösterir
+  (function () {
+    var lg = document.querySelector('#yLogo, header img'), LOGO = lg ? lg.getAttribute('src') : '';
+    if (!LOGO || !window.MutationObserver) return;
+    var RE = /(yükleniyor|hazırlanıyor)…?\.?$/i;
+    function sus(el) {
+      if (el.getAttribute('data-yk') || el.children.length) return;
+      var t = (el.textContent || '').trim(); if (!RE.test(t)) return;
+      el.setAttribute('data-yk', '1');
+      var d = document.createElement('div'); d.textContent = t;
+      el.innerHTML = '<div class="yk"><div class="yk-z"><img src="' + LOGO + '" alt=""></div><i class="yk-g"></i><span>' + d.innerHTML + '</span></div>';
+    }
+    function tara(n) {
+      if (n.nodeType !== 1) return;
+      if (n.matches && n.matches('.bos, .yukleniyor')) sus(n);
+      Array.prototype.forEach.call(n.querySelectorAll ? n.querySelectorAll('.bos, .yukleniyor') : [], sus);
+    }
+    new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, tara); }); })
+      .observe(document.body, { childList: true, subtree: true });
+    tara(document.body);
+  })();
   document.title = 'Selimiye Okulları';
 })();
 </script>
