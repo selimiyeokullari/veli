@@ -838,7 +838,7 @@
   function e(s) { return guvenli(String(s == null ? '' : s)); }
   function kucuk(s) { return String(s).toLocaleLowerCase('tr'); }
   function panelBasla() {
-    baslikYaz('İdare Paneli');
+    baslikYaz(V.unvan || 'İdare Paneli');
     $('ogretmen').textContent = V.ad; ustAyarla();
     ekran('panel'); panelYukle();
   }
