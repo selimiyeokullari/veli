@@ -406,6 +406,9 @@
   .ap-tablo i { font-style: normal; text-align: center; color: #4a5070; font-size: 12px; } .ap-tablo b { text-align: right; color: #262f6c; font-size: 14px; }
   .ap-tablo .ap-bas { border-top: 0; font-weight: 800; color: #8a8fa8; font-size: 11px; text-transform: uppercase; }
   .ap-tablo .ap-bas b { font-size: 11px; color: #262f6c; }
+  .kutu.tik { cursor: pointer; position: relative; }
+  .kutu.tik::after { content: '›'; position: absolute; right: 14px; top: 10px; font-size: 24px; font-weight: 400; color: #b3b7cc; }
+  .kutu.tik:active { transform: scale(.98); }
 </style>
 </head>
 <body>
@@ -2706,14 +2709,35 @@
     return h;
   }
   document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'paHafta' && $('apIc')) { apYukle(ev.target.value); } });
-  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları' };
+  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar' };
+  function eksikHtml() {
+    var og = (P.ogretmenler || []).filter(function (x) { return x.eksik > 0; }).sort(function (a, b) { return b.eksik - a.eksik || a.ad.localeCompare(b.ad, 'tr'); });
+    var dn = (P.donemler || []).filter(function (d) { return d.eksik > 0; });
+    var h = '<div class="kart"><h3>Öğretmenlere göre</h3><p class="bilgi" style="margin:-4px 0 8px">Süresi dolduğu hâlde görüşme notu girilmemiş takvim aramaları. Öğretmene dokununca eksik öğrenciler açılır.</p>';
+    if (!og.length) h += '<div class="bos" style="color:#1a7333">Süresi dolmuş dönemlerde eksik arama yok.</div>';
+    og.forEach(function (x) {
+      h += '<div class="satir tik" data-ead="' + e(x.ad) + '"><div><div class="ad">' + e(x.ad) + '</div><div class="alt">' + (x.zYap || 0) + '/' + (x.zorunlu || 0) + ' arama yapıldı' + (x.devam ? ' · ' + x.devam + ' süren dönemde bekliyor' : '') + '</div></div>' +
+        '<div style="white-space:nowrap"><span class="rozet k">' + x.eksik + ' eksik</span> ›</div></div>';
+    });
+    h += '</div>';
+    if (dn.length) {
+      h += '<div class="kart"><h3>Arama dönemlerine göre</h3>';
+      dn.forEach(function (d) {
+        h += '<div class="satir"><div><div class="ad">' + e(d.donem) + '</div><div class="alt">' + trTarih(d.bas) + ' – ' + trTarih(d.bit) + ' · ' + d.yapildi + '/' + d.toplam + ' yapıldı</div></div><span class="rozet k">' + d.eksik + ' eksik</span></div>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
   function altSayfa(k) {
     var h = '<button type="button" class="geri" id="ozGeri">‹ Özet</button><h2 class="y-bolum" style="margin-top:0">' + BASLIK[k] + '</h2>';
     if (k === 'zumre') h += zumreKartHtml(P.zumre);
     else if (k === 'bulten') h += bultenKartHtml(P.bulten);
     else if (k === 'atolye') h += atolyeKartHtml(P.atolye) + '<div class="kart" id="apKart"><h3>Öğrenci Puanları</h3><div id="apIc"><div class="bos">Yükleniyor…</div></div></div>';
+    else if (k === 'eksik') h += eksikHtml();
     else h += aramaHtml();
     $('pIcerik').innerHTML = h;
+    if (k === 'eksik') Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-ead]'), function (el) { el.addEventListener('click', function () { ogretmenDetay(el.getAttribute('data-ead')); }); });
     if (k === 'zumre') zumreKartBagla(); else if (k === 'bulten') bultenKartBagla(); else if (k === 'atolye') { atolyeKartBagla(); apYukle(P.atolye && P.atolye.hafta); }
     $('ozGeri').addEventListener('click', function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
   }
@@ -2742,6 +2766,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-oz]'), function (b) {
       b.addEventListener('click', function () { OZ = b.dataset.oz; altSayfa(OZ); window.scrollTo(0, 0); });
     });
+    var kt = document.querySelectorAll('#pIcerik .kutular .kutu');
+    if (kt[2]) { kt[2].classList.add('tik'); kt[2].addEventListener('click', function () { OZ = 'eksik'; altSayfa(OZ); window.scrollTo(0, 0); }); }
+    if (kt[4]) { kt[4].classList.add('tik'); kt[4].addEventListener('click', function () { $('bant').className = 'bant'; sekmeGoster('takip'); }); }
   };
 })();
 </script>
