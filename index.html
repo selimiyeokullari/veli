@@ -440,6 +440,7 @@
 .y-tile.y-lgs span { color: rgba(255,255,255,.8); }
 .y-tile.y-lgs b { color: #fff; } .y-tile.y-lgs b small { color: rgba(255,255,255,.8); }
 .y-tile.y-lgs .y-etiket { background: #ef5488; color: #fff; }
+.y-tiles.iki .y-tile.genis { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -2310,6 +2311,7 @@
       else if (s.dersler.length) t.push('<div class="y-tile"><span>' + e(s.dersler[0][1]) + ' ort. · ' + e(s.sube) + '</span><b>' + ns(s.dersler[0][2], s.soru[s.dersler[0][0]]) + '</b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
     }
     if (!d.lgs && d.arama) t.push('<div class="y-tile"><span>Arama dönemi bitişi</span><b class="kucuk">' + e(kisaTarih(d.arama.bitis)) + '</b><i class="y-etiket gri">' + d.arama.kalan + ' arama bekliyor</i></div>');
+    if (t.length % 2 && t[0].indexOf('y-lgs') > 0) t[0] = t[0].replace('y-tile y-lgs', 'y-tile y-lgs genis');
     h += '<div class="y-tiles iki">' + t.join('') + '</div>';
 
     // Takip gerekenler
