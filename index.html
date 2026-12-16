@@ -413,6 +413,21 @@
   .kutu small { display: block; font-size: 11.5px; color: #8a8fa8; margin-top: 2px; line-height: 1.3; }
   .satir.gl-sec { background: #f1f2fb; border-radius: 10px; padding-left: 8px; padding-right: 8px; }
   .y-hizli + .y-tiles { margin-top: 18px; }
+
+  /* Ana sayfa: ilk ekranda Eksik İşlerim + Yaklaşan + Hızlı İşlemler sığsın */
+  #anaEkrani .y-bolum { font-size: 15.5px; margin: 12px 4px 6px; }
+  #anaEkrani .y-bolum:first-child { margin-top: 2px; }
+  #anaEkrani .y-liste { padding: 2px 12px; }
+  #anaEkrani .y-satir { padding: 8px 0; gap: 10px; }
+  #anaEkrani .y-satir b { font-size: 14px; line-height: 1.3; }
+  #anaEkrani .y-satir span { font-size: 12px; margin-top: 1px; line-height: 1.35; }
+  #anaEkrani .y-satir em { font-size: 18px; }
+  #anaEkrani .y-nokta { width: 8px; height: 8px; }
+  #anaEkrani .y-hizli.kisa { gap: 8px; }
+  #anaEkrani .y-hizli.kisa button { padding: 9px 3px 8px; gap: 5px; border-radius: 14px; font-size: 11px; line-height: 1.18; justify-content: flex-start; }
+  #anaEkrani .y-hizli.kisa .y-hik { width: 36px; height: 36px; border-radius: 11px; }
+  #anaEkrani .y-hizli.kisa .y-hik svg { width: 19px; height: 19px; }
+  #anaEkrani .y-hizli + .y-tiles { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -2240,8 +2255,9 @@
     if (!$('mBulten').classList.contains('gizli')) q.push(['bulten', 'bulten', 'Haftalık Bülten', 'yesil']);
     if (!$('mZumre').classList.contains('gizli')) q.push(['zumre', 'tutanak', 'Zümre Tutanağı Oluştur', 'pembe']);
     if (!$('mOlcme').classList.contains('gizli')) q.push(['olcme', 'sinav', 'Sınav Sonuçları', 'mavi']);
-    h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli">' + q.map(function (x) {
-      return '<button type="button" data-git="' + x[0] + '"><span class="y-hik ' + x[3] + '">' + ik(x[1]) + '</span>' + e(x[2]) + '</button>';
+    var sut = q.length <= 5 ? q.length : 3;
+    h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli kisa" style="grid-template-columns:repeat(' + sut + ',1fr)">' + q.map(function (x) {
+      return '<button type="button" data-git="' + x[0] + '" title="' + e(x[2]) + '"><span class="y-hik ' + x[3] + '">' + ik(x[1]) + '</span>' + e(x[2]) + '</button>';
     }).join('') + '</div>';
 
     // Kutucuklar
