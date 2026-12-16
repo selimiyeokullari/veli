@@ -1140,7 +1140,8 @@
     }
     h += '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / seviye sırası</th></tr>';
     D.slice().reverse().forEach(function (x, i, a) {
-      var onceki = a[i + 1], fark = (onceki && x.puan != null && onceki.puan != null) ? x.puan - onceki.puan : null;
+      if (x.katilmadi) { h += '<tr><td><b>' + e(x.sinav) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td colspan="3" style="color:#c62828;font-weight:700">Sınava katılmadı</td></tr>'; return; }
+      var onceki = a.slice(i + 1).filter(function (y) { return !y.katilmadi; })[0], fark = (onceki && x.puan != null && onceki.puan != null) ? x.puan - onceki.puan : null;
       h += '<tr><td><b>' + e(x.sinav) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(x.puan) + '</b>' +
         (fark == null ? '' : '<br><span style="font-size:12px;color:' + (fark >= 0 ? '#1a7333' : '#c62828') + '">' + (fark >= 0 ? '▲ ' : '▼ ') + sayi(Math.abs(fark)) + '</span>') +
         '</td><td>' + ns(x.net, x.soru) + '</td><td>' + e(x.sinifSira || '—') + ' / ' + e(x.seviyeSira || '—') + '</td></tr>' +
@@ -1360,7 +1361,8 @@
         '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / seviye sırası</th></tr>';
       var onceki = null, satirlar = [];
       G.idx.forEach(function (j) { var x = S[j];
-        var r = o.s[j]; if (!r) return;
+        var r = o.s[j];
+        if (!r) { satirlar.unshift('<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td colspan="3" style="color:#c62828;font-weight:700">Sınava katılmadı</td></tr>'); return; }
         var fark = (onceki && r.p != null && onceki.p != null) ? r.p - onceki.p : null; onceki = r;
         satirlar.unshift('<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(r.p) + '</b>' +
           (fark == null ? '' : '<br><span style="font-size:12px;color:' + (fark >= 0 ? '#1a7333' : '#c62828') + '">' + (fark >= 0 ? '▲ ' : '▼ ') + sayi(Math.abs(fark)) + '</span>') +
@@ -1380,6 +1382,7 @@
           '<table class="tablo"><tr><th>Sınav</th><th>Doğru</th><th>Yanlış</th><th>Net</th><th>Sınıf ort.</th></tr>';
         ix.slice().reverse().forEach(function (j) {
           var x = S[j], v = o.s[j] && o.s[j].d[d[0]], so = x.dersler[d[0]];
+          if (!o.s[j]) { h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td colspan="4" style="color:#c62828;font-weight:700">Sınava katılmadı</td></tr>'; return; }
           if (!v) return;
           h += '<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td>' + sayi(v[0]) + '</td><td>' + sayi(v[1]) + '</td><td><b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b></td><td>' + (so ? sayi(so[2], 2) : '—') + '</td></tr>';
         });

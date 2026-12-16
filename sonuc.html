@@ -94,6 +94,7 @@
   .yk span { display: block; margin-top: 10px; font-size: 13px; color: #8a8fa8; font-style: normal; }
   @keyframes ykZipla { 0%, 100% { transform: translateY(0) scale(1.1, .86); } 12%, 88% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-26px) scale(1, 1); } }
   @keyframes ykGolge { 0%, 100% { transform: scale(1); opacity: .32; } 50% { transform: scale(.55); opacity: .14; } }
+  .gecen em.yok { color: #c62828; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -303,8 +304,9 @@
       h += '<div class="baslik" style="margin-top:18px">Yapılan denemeler</div><div class="kart">';
       G.forEach(function (g) {
         var x = (g.ad && sonuclu[g.ad]) || L.filter(function (d) { return d.tarih === g.tarih; })[0];
-        h += '<div class="gecen"><div><b>' + e(g.ad || (x ? x.ad : 'Deneme sınavı')) + '</b><span>' + tarih(g.tarih) + (g.yayin ? ' · ' + e(g.yayin) : '') + '</span></div>' +
-          (x ? '<em class="ok2">✓ ' + sayi(x.puan) + ' puan</em>' : '<em>Sonuç bekleniyor</em>') + '</div>';
+        var yk = !x && (D.yuklenen || []).filter(function (u) { return (g.ad && u.ad === g.ad) || u.tarih === g.tarih; })[0];
+        h += '<div class="gecen"><div><b>' + e(g.ad || (x ? x.ad : yk ? yk.ad : 'Deneme sınavı')) + '</b><span>' + tarih(g.tarih) + (g.yayin ? ' · ' + e(g.yayin) : '') + '</span></div>' +
+          (x ? '<em class="ok2">✓ ' + sayi(x.puan) + ' puan</em>' : yk ? '<em class="yok">Sınava katılmadı</em>' : '<em>Sonuç bekleniyor</em>') + '</div>';
       });
       h += '</div>';
     }
