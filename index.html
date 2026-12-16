@@ -1816,14 +1816,29 @@
     if (!a) return '';
     var y = a.toplam ? Math.round(a.tamam * 100 / a.toplam) : 0;
     var h = '<div class="kart" id="atolyeKart"><h3>Ders İçi Öğrenci Değerlendirme</h3><select id="paHafta" style="margin-bottom:8px">' +
-      a.haftalar.map(function (x) { return '<option' + (x === a.hafta ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('') + '</select>' +
-      '<div class="alt"><b>' + a.tamam + ' / ' + a.toplam + '</b> ders tamam (' + e(a.sonGun) + ' dahil, %' + y + ')</div><div class="cubuk"><i style="width:' + y + '%"></i></div>';
+      a.haftalar.map(function (x) { return '<option' + (x === a.hafta ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('') + '</select>';
+    var guncel = a.guncel && a.gun;
+    if (guncel) {
+      var gy = a.gun.toplam ? Math.round(a.gun.tamam * 100 / a.gun.toplam) : 0;
+      h += '<div class="alt" style="font-size:14px"><b>Bugün (' + e(a.gun.ad) + '):</b> ' + (a.gun.toplam ? a.gun.tamam + ' / ' + a.gun.toplam + ' ders tamam, <b>%' + gy + '</b>' : 'bugün takip edilen ders yok') + '</div>' +
+        (a.gun.toplam ? '<div class="cubuk"><i style="width:' + gy + '%"></i></div>' : '') +
+        '<div class="alt" style="margin-top:8px;font-size:14px;color:' + (a.oncekiEksik ? '#c62828' : '#1a7333') + '"><b>Önceki günler:</b> ' +
+        (a.oncekiEksik ? a.oncekiEksik + ' ders eksik' : 'eksik yok') + '</div>' +
+        '<div class="alt" style="margin-top:4px">Haftanın toplamı: ' + a.tamam + ' / ' + a.toplam + ' ders (%' + y + ')</div>';
+    } else {
+      h += '<div class="alt"><b>' + a.tamam + ' / ' + a.toplam + '</b> ders tamam (' + e(a.sonGun) + ' dahil, %' + y + ')</div><div class="cubuk"><i style="width:' + y + '%"></i></div>';
+    }
     var eks = a.ogretmenler.filter(function (o) { return o.eksik.length; });
     if (!eks.length) h += '<div class="bos" style="color:#1a7333">Bugüne kadarki tüm derslerde puan girildi.</div>';
     eks.forEach(function (o) {
-      h += '<div class="satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div class="ad">' + e(o.ad) + '</div>' +
-        '<span class="rozet k">' + o.eksik.length + ' ders</span></div><details><summary class="alt" style="color:#262f6c">Eksik dersler</summary><div class="alt">' +
-        o.eksik.map(e).join('<br>') + '</div></details></div>';
+      var be = o.bugunEksik || [], oe = o.oncekiEksik || o.eksik, roz = '';
+      if (guncel) {
+        if (be.length) roz += '<span class="rozet s">bugün ' + be.length + '</span> ';
+        if (oe.length) roz += '<span class="rozet k">önceki ' + oe.length + '</span>';
+      } else roz = '<span class="rozet k">' + o.eksik.length + ' ders</span>';
+      var liste = guncel ? (be.length ? '<b>Bugün</b><br>' + be.map(e).join('<br>') : '') + (be.length && oe.length ? '<br>' : '') + (oe.length ? '<b>Önceki günler</b><br>' + oe.map(e).join('<br>') : '') : o.eksik.map(e).join('<br>');
+      h += '<div class="satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div class="ad">' + e(o.ad) + '</div><span style="white-space:nowrap">' + roz + '</span></div>' +
+        '<details><summary class="alt" style="color:#262f6c">Eksik dersler</summary><div class="alt">' + liste + '</div></details></div>';
     });
     return h + '</div>';
   }
@@ -2618,7 +2633,13 @@
     var q = [];
     if (P.zumre && P.zumre.length) { var g = P.zumre.filter(function (x) { return x.durum === 'gonderildi'; }).length; q.push(['zumre', 'pembe', g + '/' + P.zumre.length + ' bu hafta', g < P.zumre.length]); }
     if (P.bulten) q.push(['bulten', 'yesil', '%' + (P.bulten.toplam ? Math.round(P.bulten.dolu * 100 / P.bulten.toplam) : 0) + ' tamam', P.bulten.dolu < P.bulten.toplam]);
-    if (P.atolye) q.push(['atolye', 'turuncu', '%' + (P.atolye.toplam ? Math.round(P.atolye.tamam * 100 / P.atolye.toplam) : 0) + ' tamam', P.atolye.tamam < P.atolye.toplam]);
+    if (P.atolye) {
+      var A = P.atolye;
+      if (A.guncel && A.gun) {
+        var gy = A.gun.toplam ? Math.round(A.gun.tamam * 100 / A.gun.toplam) : 100;
+        q.push(['atolye', 'turuncu', (A.gun.toplam ? 'Bugün %' + gy : 'Bugün ders yok') + (A.oncekiEksik ? ' · ' + A.oncekiEksik + ' önceki eksik' : ''), A.gun.tamam < A.gun.toplam || A.oncekiEksik > 0]);
+      } else q.push(['atolye', 'turuncu', '%' + (A.toplam ? Math.round(A.tamam * 100 / A.toplam) : 0) + ' tamam', A.tamam < A.toplam]);
+    }
     q.push(['arama', 'mavi', o.eksik ? o.eksik + ' eksik arama' : '%' + oran + ' tamam', o.eksik > 0]);
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli dort">' + q.map(function (x) {
       return '<button type="button" data-oz="' + x[0] + '"><span class="y-hik ' + x[1] + '">' + ik(x[0]) + '</span><span class="y-hmetin"><b>' + BASLIK[x[0]] + '</b><i class="' + (x[3] ? 'uyari' : '') + '">' + e(x[2]) + '</i></span></button>';
