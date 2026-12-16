@@ -70,6 +70,9 @@
   .gecen { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--cizgi); } .gecen:first-child { border-top: 0; padding-top: 0; }
   .gecen b { display: block; font-size: 15px; } .gecen span { font-size: 13px; color: var(--gri); }
   .gecen em { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--gri); } .gecen em.ok2 { color: var(--yesil); }
+  .demo-serit { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #ef5488; color: #fff; font-size: 13px; padding: 9px 14px; }
+  .demo-serit button { border: 0; background: rgba(255,255,255,.25); color: #fff; font-weight: 700; padding: 6px 12px; border-radius: 12px; }
+  #demoSec { width: 100%; font-size: 15px; font-weight: 700; color: var(--lac); padding: 11px 12px; border: 1.5px solid var(--cizgi); border-radius: 12px; background: #fff; }
   .yukleniyor { text-align: center; color: var(--gri); padding: 30px 0; }
 </style>
 </head>
@@ -119,7 +122,7 @@
 <script>
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbyoOxbqF26EuhAOt4Kx2xpgqOvzh0eahx5cKwjs5pQYjsoxeQWB97q0i2ncu2RZ58y1WA/exec';
-  var K = '', COCUKLAR = [], SECILI = '', D = null, SEKME = 'son', DERS = '', ACIK = {};
+  var K = '', COCUKLAR = [], SECILI = '', D = null, SEKME = 'son', DERS = '', ACIK = {}, DEMO = false;
   var AD = { 'Türkçe': 'Türkçe', 'Mat': 'Matematik', 'Fen': 'Fen Bilimleri', 'Sosyal / İnkılap': 'T.C. İnkılap Tarihi', 'Din K.': 'Din Kültürü', 'İngilizce': 'İngilizce' };
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function $(id) { return document.getElementById(id); }
@@ -137,7 +140,7 @@
   }
   function bant(tur, m) { var b = $('bant'); if (!m) { b.className = 'bant gizli'; return; } b.className = 'bant ' + tur; b.textContent = m; window.scrollTo(0, 0); }
   function goster(id) { ['giris', 'kod', 'sonuc'].forEach(function (x) { $(x).classList.toggle('gizli', x !== id); }); }
-  function sakla() { try { localStorage.setItem('veliOturum', JSON.stringify({ k: K, c: COCUKLAR, s: SECILI })); } catch (x) {} }
+  function sakla() { if (DEMO) return; try { localStorage.setItem('veliOturum', JSON.stringify({ k: K, c: COCUKLAR, s: SECILI })); } catch (x) {} }
   function bekle(d, yazi) { d.disabled = true; d.dataset.y = d.textContent; d.textContent = yazi; }
   function birak(d) { d.disabled = false; if (d.dataset.y) d.textContent = d.dataset.y; }
 
@@ -181,14 +184,14 @@
   // ---------- Sonuçlar ----------
   function acSonuc() {
     goster('sonuc'); cocukCiz();
-    try { var o = JSON.parse(localStorage.getItem('veliVeri') || 'null'); if (o && o.k === K && o.s === SECILI) { D = o.d; ciz(); } } catch (x) {}
+    try { var o = JSON.parse(localStorage.getItem(DEMO ? 'veliDemoVeri' : 'veliVeri') || 'null'); if (o && o.k === K && o.s === SECILI) { D = o.d; ciz(); } } catch (x) {}
     if (!D) $('icerik').innerHTML = '<div class="yukleniyor">Sonuçlar yükleniyor…</div>';
     api('api=veliSonuc&k=' + encodeURIComponent(K) + '&o=' + encodeURIComponent(SECILI)).then(function (d) {
       D = d; COCUKLAR = d.cocuklar; SECILI = d.ogrenci.ad; sakla(); cocukCiz();
-      try { localStorage.setItem('veliVeri', JSON.stringify({ k: K, s: SECILI, d: d })); } catch (x) {}
+      try { localStorage.setItem(DEMO ? 'veliDemoVeri' : 'veliVeri', JSON.stringify({ k: K, s: SECILI, d: d })); } catch (x) {}
       ciz();
     }).catch(function (h) {
-      if (/Oturum/.test(h.message)) { $('cikis').click(); bant('k', h.message); return; }
+      if (/Oturum/.test(h.message) && !DEMO) { $('cikis').click(); bant('k', h.message); return; }
       if (!D) $('icerik').innerHTML = '<div class="kart">' + e(h.message) + '</div>';
     });
   }
@@ -196,6 +199,11 @@
     var c = $('cocuklar'), sec = COCUKLAR.filter(function (x) { return x.ad === SECILI; })[0] || COCUKLAR[0];
     if (sec) { $('baslik').textContent = adBas(sec.ad); $('altBaslik').textContent = sec.sube + ' · Deneme Sonuçları'; }
     c.classList.toggle('gizli', COCUKLAR.length < 2);
+    if (DEMO) {
+      c.innerHTML = '<select id="demoSec">' + COCUKLAR.map(function (x) { return '<option value="' + e(x.ad) + '"' + (x.ad === SECILI ? ' selected' : '') + '>' + e(adBas(x.ad)) + ' · ' + e(x.sube) + '</option>'; }).join('') + '</select>';
+      $('demoSec').addEventListener('change', function () { SECILI = this.value; D = null; DERS = ''; ACIK = {}; history.replaceState(null, '', '?demo=1&o=' + encodeURIComponent(SECILI)); acSonuc(); });
+      return;
+    }
     c.innerHTML = COCUKLAR.map(function (x) { return '<button data-c="' + e(x.ad) + '" class="' + (x.ad === SECILI ? 'secili' : '') + '">' + e(adBas(x.ad)) + '</button>'; }).join('');
     c.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.c === SECILI) return; SECILI = b.dataset.c; D = null; DERS = ''; sakla(); acSonuc(); }); });
   }
@@ -328,8 +336,21 @@
   }
 
   // ---------- Açılış ----------
-  try { var o = JSON.parse(localStorage.getItem('veliOturum') || 'null'); if (o && o.k) { K = o.k; COCUKLAR = o.c || []; SECILI = o.s || ''; } } catch (x) {}
-  if (K) acSonuc(); else goster('giris');
+  var P = new URLSearchParams(location.search);
+  if (P.get('demo') === '1') {
+    DEMO = true; SECILI = P.get('o') || '';
+    try { K = localStorage.getItem('veliK') || ''; } catch (x) {}
+    var serit = document.createElement('div'); serit.className = 'demo-serit';
+    serit.innerHTML = '<span><b>DEMO VELİ GÖRÜNÜMÜ</b> · yalnızca görüntüleme</span><button type="button">Kapat</button>';
+    document.body.insertBefore(serit, document.body.firstChild);
+    serit.querySelector('button').addEventListener('click', function () { window.close(); setTimeout(function () { location.href = './'; }, 200); });
+    $('cikis').classList.add('gizli');
+    if (!K) { goster('sonuc'); $('sekmeler').classList.add('gizli'); $('icerik').innerHTML = '<div class="kart">Demo görünüm için önce öğretmen uygulamasında idare hesabınızla giriş yapın.</div>'; }
+    else acSonuc();
+  } else {
+    try { var o = JSON.parse(localStorage.getItem('veliOturum') || 'null'); if (o && o.k) { K = o.k; COCUKLAR = o.c || []; SECILI = o.s || ''; } } catch (x) {}
+    if (K) acSonuc(); else goster('giris');
+  }
 })();
 </script>
 </body>

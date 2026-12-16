@@ -295,7 +295,8 @@
   .y-demo-serit { position: sticky; top: 0; z-index: 40; background: var(--pem); color: #fff; font-size: 13px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .y-demo-serit button { background: #fff; color: var(--pem); border: 0; border-radius: 14px; padding: 6px 12px; font-weight: 800; font-size: 13px; flex: none; }
   body.demoModu header { top: 34px; }
-  #yDemoListe { margin: -2px 0 10px; }
+  #yDemoListe, #yVeliListe { margin: -2px 0 10px; }
+  #yVeliListe input { margin-bottom: 8px; }
   #yDemoListe input { margin-bottom: 8px; }
   .y-demo-liste { max-height: 42vh; overflow-y: auto; border: 1px solid #eef0f6; border-radius: 14px; }
   .y-demo-liste button { margin: 0; border-radius: 0; border: 0; border-bottom: 1px solid #f0f1f6; background: #fff; padding: 11px 14px; }
@@ -1870,6 +1871,7 @@
   perde.innerHTML = '<div class="y-sayfa"><div class="y-profil"><div class="y-avatar" id="yAvatar"></div><div><b id="yAd"></b><span id="yRol"></span></div></div>' +
     '<button type="button" id="yYenile">↻ Verileri yenile</button><button type="button" id="ySifre">Şifremi değiştir</button>' +
     '<button type="button" id="yDemo" class="gizli">🎓 Demo öğretmen moduna geç</button><div id="yDemoListe" class="gizli"></div>' +
+    '<button type="button" id="yVeliDemo" class="gizli">👪 Veli sayfasını demo görüntüle</button><div id="yVeliListe" class="gizli"></div>' +
     '<button type="button" id="yDemoCik" class="gizli">↩ Demodan çık (kendi hesabıma dön)</button>' +
     '<button type="button" id="yCikis" class="kirmizi">Çıkış yap</button>' +
     '<button type="button" class="kapat" id="yKapat">Kapat</button></div>';
@@ -1882,6 +1884,7 @@
     $('yDemoCik').classList.toggle('gizli', !DEMO);
     $('ySifre').classList.toggle('gizli', !!DEMO); $('yCikis').classList.toggle('gizli', !!DEMO);
     $('yDemoListe').classList.add('gizli');
+    $('yVeliDemo').classList.toggle('gizli', TUR !== 'idare' || !!DEMO); $('yVeliListe').classList.add('gizli');
     $('yAvatar').textContent = ad.split(/\s+/).filter(Boolean).map(function (p) { return p.charAt(0); }).slice(0, 1).concat(ad.split(/\s+/).filter(Boolean).slice(-1).map(function (p) { return p.charAt(0); })).join('').toLocaleUpperCase('tr');
     perde.classList.remove('gizli');
   }
@@ -1909,6 +1912,23 @@
           anahtarSakla(K + AYRAC + encodeURIComponent(b.dataset.ad));
           location.replace(location.pathname);
         });
+      });
+    }).catch(function (h) { l.innerHTML = '<div class="bos">' + e(h.message) + '</div>'; });
+  });
+  // ---- Demo veli görünümü: veli sayfasını seçilen öğrencinin velisi gibi açar (yalnızca görüntüleme) ----
+  $('yVeliDemo').addEventListener('click', function () {
+    var l = $('yVeliListe'); l.classList.remove('gizli'); l.innerHTML = '<div class="bos">Öğrenci listesi yükleniyor…</div>';
+    api('api=veliDemoListe&k=' + encodeURIComponent(K)).then(function (liste) {
+      if (!liste.length) { l.innerHTML = '<div class="bos">Veli Hesapları listesinde öğrenci yok.</div>'; return; }
+      l.innerHTML = '<input type="search" id="yVeliAra" placeholder="Öğrenci ara…"><div class="y-demo-liste">' + liste.map(function (x) {
+        return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.eposta ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
+      }).join('') + '</div>';
+      $('yVeliAra').addEventListener('input', function () {
+        var q = buyuk($('yVeliAra').value);
+        Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) { b.style.display = buyuk(b.dataset.ogr).indexOf(q) >= 0 ? '' : 'none'; });
+      });
+      Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) {
+        b.addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&o=' + encodeURIComponent(b.dataset.ogr), '_blank'); });
       });
     }).catch(function (h) { l.innerHTML = '<div class="bos">' + e(h.message) + '</div>'; });
   });
