@@ -374,6 +374,12 @@
   .rg-radyo em { font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: var(--lac); padding: 4px 10px; border-radius: 12px; }
   .rg-radyo.secili { border-color: var(--lac); background: #eef0fa; }
   .rg-radyo.secili i { border: 7px solid var(--lac); }
+
+  #yAcilis { position: fixed; inset: 0; z-index: 200; background: #262f6c; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; transition: opacity .35s ease; }
+  #yAcilis img { width: 104px; height: 104px; margin-bottom: 22px; }
+  #yAcilis h1 { margin: 0; font-family: 'Dancing Script', 'Segoe Script', cursive; font-weight: 700; font-size: 44px; line-height: 1.12; letter-spacing: .3px; color: #fff; }
+  #yAcilis div { font-size: 14px; opacity: .7; margin-top: 18px; letter-spacing: .3px; }
+  #yAcilis.bitti { opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -1948,7 +1954,12 @@
 
   // ---- Açılış ekranı: ilk ekran gelene kadar karşılama yazısı ortada ----
   var ACILIS_T0 = Date.now();
-  function acilisBitir() { var kalan = 800 - (Date.now() - ACILIS_T0); setTimeout(function () { document.body.classList.remove('acilis'); }, Math.max(0, kalan)); }
+  var yAc = document.createElement('div'); yAc.id = 'yAcilis';
+  var yLg = document.getElementById('yLogo');
+  yAc.innerHTML = (yLg ? '<img src="' + yLg.getAttribute('src') + '" alt="">' : '') + '<h1>İyi ki bizimlesiniz..</h1><div>Yükleniyor…</div>';
+  document.body.appendChild(yAc);
+  function acilisBitir() { var kalan = 1000 - (Date.now() - ACILIS_T0); setTimeout(function () { document.body.classList.remove('acilis'); yAc.classList.add('bitti'); setTimeout(function () { if (yAc.parentNode) yAc.parentNode.removeChild(yAc); }, 400); }, Math.max(0, kalan)); }
+  setTimeout(acilisBitir, 8000);
   document.body.classList.add('acilis');
   if (AKTIF) acilisBitir();
   // ---- Ekran geçişlerinde gövde sınıfları ----
