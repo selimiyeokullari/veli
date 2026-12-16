@@ -260,7 +260,7 @@
     var y = yaklasanlar()[0]; if (!y) return '';
     var n = gunFark(y.tarih);
     return '<div class="kart yaklasan" data-git="takvim"><div class="yk-tarih"><b>' + new Date(y.tarih + 'T12:00:00').getDate() + '</b><span>' + AYLAR[+y.tarih.slice(5, 7) - 1].slice(0, 3) + '</span></div>' +
-      '<div class="yk-bilgi"><small>Yaklaşan deneme</small><b>' + e(y.ad) + '</b><span>' + gunAdi(y.tarih) + (y.saat ? ' · ' + e(y.saat) : '') + (y.yayin ? ' · ' + e(y.yayin) : '') + '</span></div>' +
+      '<div class="yk-bilgi"><small>Yaklaşan deneme</small><b>' + e(y.ad || 'Deneme sınavı') + '</b><span>' + gunAdi(y.tarih) + (y.saat ? ' · ' + e(y.saat) : '') + (y.yayin ? ' · ' + e(y.yayin) : '') + '</span></div>' +
       '<em class="' + (n <= 2 ? 'yakin' : '') + '">' + kalanYazi(n) + '</em></div>';
   }
   function takvimCiz(L) {
@@ -271,14 +271,14 @@
     Y.forEach(function (y) {
       var n = gunFark(y.tarih);
       h += '<div class="kart takvim-s"><div class="yk-tarih"><b>' + new Date(y.tarih + 'T12:00:00').getDate() + '</b><span>' + AYLAR[+y.tarih.slice(5, 7) - 1].slice(0, 3) + '</span></div>' +
-        '<div class="yk-bilgi"><b>' + e(y.ad) + '</b><span>' + gunAdi(y.tarih) + (y.saat ? ' · ' + e(y.saat) : '') + (y.yayin ? ' · ' + e(y.yayin) : '') + '</span>' + (y.not ? '<p>' + e(y.not) + '</p>' : '') + '</div>' +
+        '<div class="yk-bilgi"><b>' + e(y.ad || 'Deneme sınavı') + '</b><span>' + gunAdi(y.tarih) + (y.saat ? ' · ' + e(y.saat) : '') + (y.yayin ? ' · ' + e(y.yayin) : '') + '</span>' + (y.not ? '<p>' + e(y.not) + '</p>' : '') + '</div>' +
         '<em class="' + (n <= 2 ? 'yakin' : '') + '">' + kalanYazi(n) + '</em></div>';
     });
     if (G.length) {
       h += '<div class="baslik" style="margin-top:18px">Yapılan denemeler</div><div class="kart">';
       G.forEach(function (g) {
-        var x = sonuclu[g.ad];
-        h += '<div class="gecen"><div><b>' + e(g.ad) + '</b><span>' + tarih(g.tarih) + (g.yayin ? ' · ' + e(g.yayin) : '') + '</span></div>' +
+        var x = (g.ad && sonuclu[g.ad]) || L.filter(function (d) { return d.tarih === g.tarih; })[0];
+        h += '<div class="gecen"><div><b>' + e(g.ad || (x ? x.ad : 'Deneme sınavı')) + '</b><span>' + tarih(g.tarih) + (g.yayin ? ' · ' + e(g.yayin) : '') + '</span></div>' +
           (x ? '<em class="ok2">✓ ' + sayi(x.puan) + ' puan</em>' : '<em>Sonuç bekleniyor</em>') + '</div>';
       });
       h += '</div>';
