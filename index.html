@@ -441,6 +441,12 @@
 .y-tile.y-lgs b { color: #fff; } .y-tile.y-lgs b small { color: rgba(255,255,255,.8); }
 .y-tile.y-lgs .y-etiket { background: #ef5488; color: #fff; }
 .y-tiles.iki .y-tile.genis { grid-column: 1 / -1; }
+
+.gg-duz { border-top: 1px solid #e3e6ef; margin-top: 10px; padding-top: 10px; }
+.gg-duz .alan { margin-bottom: 10px; }
+.gg-duz-d { display: flex; gap: 8px; }
+.gg-duz-d button { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid #cfd8e3; background: #fff; font-weight: 700; font-size: 15px; }
+.gg-duz-d button.ana { background: #262f6c; color: #fff; border-color: #262f6c; }
 </style>
 </head>
 <body>
@@ -2562,7 +2568,7 @@
   $('form').parentNode.insertBefore(seg, $('form'));
   $('form').parentNode.insertBefore(kap, $('form').nextSibling);
 
-  var D = null, F = { q: '', sube: '', tur: '', ogr: '' }, ACIK = {};
+  var D = null, F = { q: '', sube: '', tur: '', ogr: '' }, ACIK = {}, DUZ = null;
   function anahtar() { return 'yGm_' + K; }
 
   var oncekiEkran = ekran;
@@ -2589,7 +2595,7 @@
     api('api=gecmisim&k=' + encodeURIComponent(K)).then(function (d) {
       var degisti = JSON.stringify(d) !== JSON.stringify(D); D = d;
       try { localStorage.setItem(anahtar(), JSON.stringify(d)); } catch (x) {}
-      if (AKTIF === 'gg' && degisti) ciz();
+      if (AKTIF === 'gg' && degisti && !DUZ) ciz();
     }).catch(function (h) {
       if (!D && AKTIF === 'gg') kap.innerHTML = '<div class="kart"><b>Görüşmeler yüklenemedi.</b><br>' + e(h.message) + '</div>';
     });
@@ -2640,6 +2646,7 @@
   }
   function liste() {
     var L = D.kayitlar || [], q = kucuk(F.q), h = '';
+    if (DUZ && L.indexOf(DUZ) < 0) DUZ = null;
     var S = L.filter(function (x) {
       if (F.ogr && x.ogr !== F.ogr) return false;
       if (F.sube && x.sube !== F.sube) return false;
@@ -2659,12 +2666,56 @@
         '<div class="rg-alt" style="margin:2px 0 6px">' + e(x.donem) + (x.konu ? ' · <b>' + e(x.konu) + '</b>' : '') + '</div>' +
         '<div class="rg-not">' + e(acik || !uzun ? x.not : x.not.slice(0, 180) + '…') + '</div>' +
         (x.takip === 'Evet' ? '<div class="y-sonraki"><b>Takip:</b> ' + e(x.sonraki || '—') + '</div>' : '') +
-        (uzun ? '<div class="rg-dugmeler"><button type="button" data-ac="' + e(id) + '">' + (acik ? 'Kısalt' : 'Tamamını gör') + '</button></div>' : '') + '</div>';
+        (DUZ === x ? duzenHtml(x) : '<div class="rg-dugmeler">' + (uzun ? '<button type="button" data-ac="' + e(id) + '">' + (acik ? 'Kısalt' : 'Tamamını gör') + '</button>' : '') +
+          (x.satir ? '<button type="button" data-duz="' + L.indexOf(x) + '">✎ Düzenle</button>' : '') + '</div>') + '</div>';
     });
     if (S.length > 150) h += '<div class="kart bos">İlk 150 görüşme gösteriliyor. Aramayı daraltarak eskilere ulaşabilirsiniz.</div>';
     var y = $('ggListe'); y.innerHTML = h;
     y.querySelectorAll('[data-ogr]').forEach(function (a) { a.addEventListener('click', function (ev) { ev.preventDefault(); F.ogr = a.dataset.ogr; ciz(); window.scrollTo(0, 0); }); });
     y.querySelectorAll('[data-ac]').forEach(function (b) { b.addEventListener('click', function () { ACIK[b.dataset.ac] = !ACIK[b.dataset.ac]; liste(); }); });
+    if (DUZ && $('gdKaydet')) { duzenBagla(); KIRLI = true; }
+    y.querySelectorAll('[data-duz]').forEach(function (b) { b.addEventListener('click', function () { DUZ = L[+b.dataset.duz]; liste(); }); });
+  }
+
+  // ---------- Düzenleme ----------
+  function secenekler(id, deger) {   // formdaki listeden seçenekler; eski değer listede yoksa onu da ekle
+    var v = [], el = $(id);
+    if (el) Array.prototype.forEach.call(el.options, function (o) { if (o.value) v.push(o.value); });
+    if (deger && v.indexOf(deger) < 0) v.unshift(deger);
+    return v.map(function (x) { return '<option' + (x === deger ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('');
+  }
+  function duzenHtml(x) {
+    return '<div class="gg-duz"><div class="alan"><label>Görüşme şekli</label><select id="gdSekil">' + secenekler('sekil', x.sekil) + '</select></div>' +
+      '<div class="alan"><label>Konu</label><select id="gdKonu">' + secenekler('konu', x.konu) + '</select></div>' +
+      '<div class="alan"><label>Görüşme notu</label><textarea id="gdNot" style="min-height:140px">' + e(x.not) + '</textarea></div>' +
+      '<div class="alan"><label>Takip gerekiyor mu?</label><div class="secenek" id="gdTakip">' +
+        ['Evet', 'Hayır'].map(function (t) { return '<button type="button" data-v="' + t + '" class="' + (x.takip === t ? 'secili' : '') + '">' + (t === 'Hayır' && x.takip === 'Evet' ? 'Hayır (takibi kapat)' : t) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="alan' + (x.takip === 'Evet' ? '' : ' gizli') + '" id="gdSonrakiA"><label>Sonraki adım / takip notu</label><textarea id="gdSonraki" style="min-height:80px">' + e(x.sonraki) + '</textarea></div>' +
+      '<div class="gg-duz-d"><button type="button" id="gdVazgec">Vazgeç</button><button type="button" id="gdKaydet" class="ana">Kaydet</button></div><div id="gdDurum" class="b-durum"></div></div>';
+  }
+  function duzenBagla() {
+    var tk = DUZ.takip;
+    $('gdTakip').querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        tk = b.dataset.v; $('gdTakip').querySelectorAll('button').forEach(function (c) { c.classList.toggle('secili', c === b); });
+        $('gdSonrakiA').classList.toggle('gizli', tk !== 'Evet');
+      });
+    });
+    $('gdVazgec').addEventListener('click', function () { DUZ = null; KIRLI = false; liste(); });
+    $('gdKaydet').addEventListener('click', function () {
+      var x = DUZ, n = { ogr: x.ogr, sekil: $('gdSekil').value, konu: $('gdKonu').value, not: $('gdNot').value.trim(), takip: tk, sonraki: $('gdSonraki').value.trim() };
+      if (!n.not) return durum('Görüşme notu boş olamaz.');
+      if (n.takip !== 'Evet' && n.takip !== 'Hayır') return durum('Takip gerekiyor mu sorusunu yanıtlayın.');
+      if (n.takip === 'Evet' && !n.sonraki) return durum('Takip gerekiyorsa sonraki adımı yazın.');
+      var d = $('gdKaydet'); d.disabled = true; d.textContent = 'Kaydediliyor…';
+      api(null, { islem: 'gorusmeDuzenle', k: K, satir: x.satir, n: n }).then(function () {
+        x.sekil = n.sekil; x.konu = n.konu; x.not = n.not; x.takip = n.takip; x.sonraki = n.takip === 'Evet' ? n.sonraki : '';
+        try { localStorage.setItem(anahtar(), JSON.stringify(D)); } catch (z) {}
+        DUZ = null; KIRLI = false; ciz();
+        if (typeof bildir === 'function') bildir('✓ Görüşme notu güncellendi');
+      }).catch(function (h) { d.disabled = false; d.textContent = 'Kaydet'; durum(h.message); });
+    });
+    function durum(m) { $('gdDurum').innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ:</b> ' + e(m); }
   }
 })();
 </script>
