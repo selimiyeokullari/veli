@@ -1835,7 +1835,7 @@
     }).join('') + '</select><div class="gunler">' + A.gunler.map(function (g) {
       return '<button type="button" data-g="' + e(g) + '" class="' + (g === A.gun ? 'secili' : '') + '">' + GUN_KISA[g] + '</button>';
     }).join('') + '</div></div><div class="kart"><h3 style="margin:0 0 6px;color:#262f6c">' + e(A.gun) + ' dersleriniz</h3>';
-    if (!A.dersler.length) h += '<div class="bos">' + (A.dersVar ? 'Bu gün puanlanacak dersiniz yok.' : 'Size atanmış Ders İçi Öğrenci Değerlendirme dersi bulunmuyor.') + '</div>';
+    if (!A.dersler.length) h += '<div class="bos">' + (A.dersYok ? e(A.dersYok) + ' nedeniyle bu gün ders yapılmadı; puan girilmeyecek.' : A.dersVar ? 'Bu gün puanlanacak dersiniz yok.' : 'Size atanmış Ders İçi Öğrenci Değerlendirme dersi bulunmuyor.') + '</div>';
     A.dersler.forEach(function (d, i) {
       var c = d.girilen >= d.mevcut && d.mevcut ? 'y' : (d.girilen ? 's' : 'k');
       h += '<div class="satir tik" data-i="' + i + '"><div><div class="ad">' + e(d.sinif) + ' · ' + d.saat + '. ders · ' + e(d.ders) + '</div>' +
@@ -1898,7 +1898,7 @@
     var guncel = a.guncel && a.gun;
     if (guncel) {
       var gy = a.gun.toplam ? Math.round(a.gun.tamam * 100 / a.gun.toplam) : 0;
-      h += '<div class="alt" style="font-size:14px"><b>Bugün (' + e(a.gun.ad) + '):</b> ' + (a.gun.toplam ? a.gun.tamam + ' / ' + a.gun.toplam + ' ders tamam, <b>%' + gy + '</b>' : 'bugün takip edilen ders yok') + '</div>' +
+      h += '<div class="alt" style="font-size:14px"><b>Bugün (' + e(a.gun.ad) + '):</b> ' + (a.gun.toplam ? a.gun.tamam + ' / ' + a.gun.toplam + ' ders tamam, <b>%' + gy + '</b>' : a.gun.yok ? e(a.gun.yok) + ' – bugün ders yapılmadı' : 'bugün takip edilen ders yok') + '</div>' +
         (a.gun.toplam ? '<div class="cubuk"><i style="width:' + gy + '%"></i></div>' : '') +
         '<div class="alt" style="margin-top:8px;font-size:14px;color:' + (a.oncekiEksik ? '#c62828' : '#1a7333') + '"><b>Önceki günler:</b> ' +
         (a.oncekiEksik ? a.oncekiEksik + ' ders eksik' : 'eksik yok') + '</div>' +
@@ -2858,6 +2858,8 @@
   function apGunHtml(S, g) {
     var idx = []; S.dersler.forEach(function (dd, i) { if (dd.gun === g) idx.push(i); });
     var gunAd = AP.veri.gunler[g];
+    var yok = (AP.veri.yokGunler || [])[g];
+    if (yok) return '<div class="bos">' + e(gunAd) + ': ' + e(yok) + ' nedeniyle ders yapılmadı; ortalamalara dahil edilmedi.</div>';
     if (!idx.length) return '<div class="bos">' + e(S.sinif) + ' için ' + e(gunAd) + ' günü puanlanan ders yok.</div>';
     var hepsi = []; S.ogrenciler.forEach(function (o) { idx.forEach(function (i) { hepsi.push(o.p[i]); }); });
     var go = apOrt(hepsi), h = '<div class="ap-ozet"><span>' + e(gunAd) + ' · sınıf ortalaması</span><b class="' + apRenk(go) + '">' + (go == null ? '—' : apSayi(go)) + '</b></div>';
@@ -2984,7 +2986,7 @@
       var A = P.atolye;
       if (A.guncel && A.gun) {
         var gy = A.gun.toplam ? Math.round(A.gun.tamam * 100 / A.gun.toplam) : 100;
-        q.push(['atolye', 'turuncu', (A.gun.toplam ? 'Bugün %' + gy : 'Bugün ders yok') + (A.oncekiEksik ? ' · ' + A.oncekiEksik + ' önceki eksik' : ''), A.gun.tamam < A.gun.toplam || A.oncekiEksik > 0]);
+        q.push(['atolye', 'turuncu', (A.gun.toplam ? 'Bugün %' + gy : A.gun.yok ? 'Bugün ' + A.gun.yok.toLocaleLowerCase('tr') + ' – ders yok' : 'Bugün ders yok') + (A.oncekiEksik ? ' · ' + A.oncekiEksik + ' önceki eksik' : ''), A.gun.tamam < A.gun.toplam || A.oncekiEksik > 0]);
       } else q.push(['atolye', 'turuncu', '%' + (A.toplam ? Math.round(A.tamam * 100 / A.toplam) : 0) + ' tamam', A.tamam < A.toplam]);
     }
     q.push(['arama', 'mavi', o.eksik ? o.eksik + ' eksik arama' : '%' + oran + ' tamam', o.eksik > 0]);
