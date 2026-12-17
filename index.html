@@ -447,6 +447,14 @@
 .gg-duz-d { display: flex; gap: 8px; }
 .gg-duz-d button { flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid #cfd8e3; background: #fff; font-weight: 700; font-size: 15px; }
 .gg-duz-d button.ana { background: #262f6c; color: #fff; border-color: #262f6c; }
+
+.y-tile.tik, .y-takip.tik { cursor: pointer; position: relative; }
+.y-tile.tik::after { content: '›'; position: absolute; right: 14px; top: 10px; font-size: 20px; color: #b4bacb; }
+.y-tile.y-lgs.tik::after { color: rgba(255,255,255,.6); }
+.y-tile.tik:active, .y-takip.tik:active { transform: scale(.98); }
+.y-geri { border: 0; background: none; color: var(--lac); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+.y-tile b.kirmizi { color: #c62828; }
+#anaEkrani .y-satir[data-ar] em { font-size: 13px; font-weight: 700; color: #262f6c; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2280,7 +2288,7 @@
     // Eksik işlerim
     if (d.eksik.length) {
       h += '<h2 class="y-bolum">Eksik İşlerim</h2><div class="kart y-liste">' + d.eksik.map(function (x) {
-        var hedef = x.tur === 'bulten' ? 'bulten' : x.tur === 'atolye' ? 'atolye' : 'form';
+        var hedef = x.tur === 'bulten' ? 'bulten' : x.tur === 'atolye' ? 'atolye' : x.tur === 'arama' ? 'aramalar' : 'form';
         return '<div class="y-satir tik" data-git="' + hedef + '"><i class="y-nokta pembe"></i><div><b>' + e(x.metin) + '</b>' + (x.alt ? '<span>' + e(x.alt) + '</span>' : '') + '</div><em>›</em></div>';
       }).join('') + '</div>';
     }
@@ -2288,7 +2296,7 @@
     // Yaklaşan
     var y = [];
     if (d.zumre) y.push('<div class="y-satir"><i class="y-nokta pembe"></i><div><b>' + e(d.zumre.ad) + ' Zümre Toplantısı</b><span>' + e(goreli(d.zumre.tarih, d.bugun)) + ' · ' + e(d.zumre.saat) + (d.zumre.yer ? ' · ' + e(d.zumre.yer) : '') + '</span></div></div>');
-    if (d.arama) y.push('<div class="y-satir"><i class="y-nokta lacivert"></i><div><b>Arama dönemi bitişi</b><span>' + e(kisaTarih(d.arama.bitis)) + ' ' + GUN[new Date(d.arama.bitis + 'T12:00:00').getDay()] + ' · ' + d.arama.kalan + ' arama bekliyor</span></div></div>');
+    if (d.arama) y.push('<div class="y-satir tik" data-git="aramalar"><i class="y-nokta lacivert"></i><div><b>Arama dönemi bitişi</b><span>' + e(kisaTarih(d.arama.bitis)) + ' ' + GUN[new Date(d.arama.bitis + 'T12:00:00').getDay()] + ' · ' + d.arama.kalan + ' arama bekliyor</span></div><em>›</em></div>');
     if (y.length) h += '<h2 class="y-bolum">Yaklaşan</h2><div class="kart y-liste">' + y.join('') + '</div>';
 
     // Hızlı işlemler
@@ -2309,14 +2317,14 @@
       var lg = Math.round((new Date(d.lgs + 'T12:00:00') - new Date(d.bugun + 'T12:00:00')) / 864e5);
       if (lg >= 0) t.push('<div class="y-tile y-lgs"><span>LGS’ye kalan</span><b>' + (lg === 0 ? 'Bugün' : lg + ' <small>gün</small>') + '</b><i class="y-etiket">13 Haziran 2027 Pazar</i></div>');
     }
-    t.push('<div class="y-tile"><span>Bu ay görüşme</span><b>' + d.gorusme.buAy + '</b>' + (d.gorusme.gecenAy ? '<i class="y-etiket ' + (fark >= 0 ? 'yesil' : 'gri') + '">' + (fark >= 0 ? '+' : '') + fark + ' geçen aya göre</i>' : '') + '</div>');
-    t.push('<div class="y-tile"><span>Takip gereken</span><b class="' + (d.takipSay ? 'turuncu' : '') + '">' + d.takipSay + '</b><i class="y-etiket gri">son 30 gün</i></div>');
+    t.push('<div class="y-tile tik" data-git="gg-ay"><span>Bu ay görüşme</span><b>' + d.gorusme.buAy + '</b>' + (d.gorusme.gecenAy ? '<i class="y-etiket ' + (fark >= 0 ? 'yesil' : 'gri') + '">' + (fark >= 0 ? '+' : '') + fark + ' geçen aya göre</i>' : '') + '</div>');
+    t.push('<div class="y-tile tik" data-git="gg-takip"><span>Takip gereken</span><b class="' + (d.takipSay ? 'turuncu' : '') + '">' + d.takipSay + '</b><i class="y-etiket gri">son 30 gün</i></div>');
     if (d.sinav) {
       var s = d.sinav;
-      if (s.tam && s.puan != null) t.push('<div class="y-tile"><span>Sınıf ortalaması · ' + e(s.sube) + '</span><b>' + sayi(s.puan) + ' <small>puan</small></b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
-      else if (s.dersler.length) t.push('<div class="y-tile"><span>' + e(s.dersler[0][1]) + ' ort. · ' + e(s.sube) + '</span><b>' + ns(s.dersler[0][2], s.soru[s.dersler[0][0]]) + '</b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
+      if (s.tam && s.puan != null) t.push('<div class="y-tile tik" data-git="olcme"><span>Sınıf ortalaması · ' + e(s.sube) + '</span><b>' + sayi(s.puan) + ' <small>puan</small></b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
+      else if (s.dersler.length) t.push('<div class="y-tile tik" data-git="olcme"><span>' + e(s.dersler[0][1]) + ' ort. · ' + e(s.sube) + '</span><b>' + ns(s.dersler[0][2], s.soru[s.dersler[0][0]]) + '</b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
     }
-    if (!d.lgs && d.arama) t.push('<div class="y-tile"><span>Arama dönemi bitişi</span><b class="kucuk">' + e(kisaTarih(d.arama.bitis)) + '</b><i class="y-etiket gri">' + d.arama.kalan + ' arama bekliyor</i></div>');
+    if (!d.lgs && d.arama) t.push('<div class="y-tile tik" data-git="aramalar"><span>Arama dönemi bitişi</span><b class="kucuk">' + e(kisaTarih(d.arama.bitis)) + '</b><i class="y-etiket gri">' + d.arama.kalan + ' arama bekliyor</i></div>');
     if (t.length % 2 && t[0].indexOf('y-lgs') > 0) t[0] = t[0].replace('y-tile y-lgs', 'y-tile y-lgs genis');
     h += '<div class="y-tiles iki">' + t.join('') + '</div>';
 
@@ -2324,7 +2332,7 @@
     h += '<h2 class="y-bolum">Takip Gerekenler <small>son 30 gün</small></h2>';
     if (!d.takip.length) h += '<div class="kart bos">Takip gerektiren görüşme notunuz yok.</div>';
     d.takip.forEach(function (x) {
-      h += '<div class="kart y-takip"><div class="y-takip-ust"><b>' + e(x.ogrenci) + '</b>' + (x.konu ? '<span class="y-konu">' + e(x.konu) + '</span>' : '') + '</div>' +
+      h += '<div class="kart y-takip tik" data-git="gg-takip"><div class="y-takip-ust"><b>' + e(x.ogrenci) + '</b>' + (x.konu ? '<span class="y-konu">' + e(x.konu) + '</span>' : '') + '</div>' +
         '<div class="y-alt">' + e(x.kisi) + (x.veli ? ': ' + e(x.veli) : '') + ' · ' + e(x.sube) + ' · ' + trTarih(x.tarih) + '</div>' +
         (x.sonraki ? '<div class="y-sonraki">' + e(x.sonraki) + '</div>' : '') + '</div>';
     });
@@ -2348,8 +2356,60 @@
 
     $('anaEkrani').innerHTML = h;
     Array.prototype.forEach.call(document.querySelectorAll('#anaEkrani [data-git]'), function (b) {
-      b.addEventListener('click', function () { git(b.dataset.git); });
+      b.addEventListener('click', function () {
+        var g = b.dataset.git;
+        if (g === 'gg-ay' && window.gecmisAc) gecmisAc({ ay: d.bugun.slice(0, 7) });
+        else if (g === 'gg-takip' && window.gecmisAc) gecmisAc({ takip: gunEkle(d.bugun, -30) });
+        else if (g === 'aramalar') aramalarCiz(d);
+        else git(g);
+      });
     });
+  }
+  function gunEkle(g, n) { var t = new Date(g + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+
+  // ---------- Bekleyen / eksik veli aramaları ----------
+  function aramalarCiz(d) {
+    var A = d.aramalar || [], h = '<button type="button" class="y-geri" id="arGeri">‹ Ana sayfa</button>';
+    var devam = A.filter(function (x) { return x[4] === 'Devam ediyor'; }).length, eks = A.length - devam;
+    h += '<div class="y-tiles iki"><div class="y-tile"><span>Süren dönemde bekleyen</span><b class="turuncu">' + devam + '</b>' + (d.arama ? '<i class="y-etiket gri">bitiş ' + e(kisaTarih(d.arama.bitis)) + '</i>' : '') + '</div>' +
+      '<div class="y-tile"><span>Süresi geçmiş</span><b class="' + (eks ? 'kirmizi' : '') + '">' + eks + '</b><i class="y-etiket gri">biten dönemler</i></div></div>';
+    if (!A.length) h += '<div class="kart bos">Bekleyen ya da eksik veli aramanız yok. 👏</div>';
+    var grup = {}, sira = [];
+    A.forEach(function (x) { var k = x[0] + '|' + x[4]; if (!grup[k]) { grup[k] = []; sira.push(k); } grup[k].push(x); });
+    sira.forEach(function (k) {
+      var L = grup[k], ek = L[0][4] === 'Eksik';
+      h += '<h2 class="y-bolum">' + e(L[0][0]) + ' <small>' + (ek ? 'süresi geçti · ' : '') + 'bitiş ' + trTarih(L[0][1]) + ' · ' + L.length + ' öğrenci</small></h2><div class="kart y-liste">';
+      L.forEach(function (x) {
+        h += '<div class="y-satir tik" data-ar="' + A.indexOf(x) + '"><i class="y-nokta ' + (ek ? 'pembe' : 'lacivert') + '"></i><div><b>' + e(x[3]) + '</b><span>' + e(x[2]) + ' · ' + (ek ? 'Aranmadı' : 'Bekliyor') + '</span></div><em>Not ekle ›</em></div>';
+      });
+      h += '</div>';
+    });
+    h += '<p class="rg-alt" style="text-align:center">Öğrenciye dokunun; görüşme formu dönem, sınıf ve öğrenci seçili olarak açılır.</p>';
+    $('anaEkrani').innerHTML = h; window.scrollTo(0, 0);
+    $('arGeri').addEventListener('click', function () { anaCiz(d); window.scrollTo(0, 0); });
+    $('anaEkrani').querySelectorAll('[data-ar]').forEach(function (r) {
+      r.addEventListener('click', function () { formuDoldur(A[+r.dataset.ar]); });
+    });
+  }
+  function norm(x) { return String(x || '').toLocaleUpperCase('tr').replace(/[\s\-\/]+/g, ''); }
+  function sec(id, uy) {
+    var el = $(id); if (!el) return false;
+    var o = Array.prototype.filter.call(el.options, function (o) { return o.value && uy(o); })[0];
+    if (!o) return false;
+    el.value = o.value; el.dispatchEvent(new Event('change', { bubbles: true })); return true;
+  }
+  function formuDoldur(x) {
+    git('form');
+    setTimeout(function () {
+      sec('donem', function (o) { return o.value === x[0] || o.text === x[0] || o.value.slice(-x[0].length - 3) === ' · ' + x[0]; });
+      setTimeout(function () {
+        sec('sinif', function (o) { return norm(o.value) === norm(x[2]) || norm(o.text) === norm(x[2]); });
+        setTimeout(function () {
+          sec('ogrenci', function (o) { return norm(o.value) === norm(x[3]) || norm(o.text).indexOf(norm(x[3])) === 0; });
+          KIRLI = false;
+        }, 60);
+      }, 60);
+    }, 80);
   }
 })();
 </script>
@@ -2568,7 +2628,7 @@
   $('form').parentNode.insertBefore(seg, $('form'));
   $('form').parentNode.insertBefore(kap, $('form').nextSibling);
 
-  var D = null, F = { q: '', sube: '', tur: '', ogr: '' }, ACIK = {}, DUZ = null;
+  var D = null, F = { q: '', sube: '', tur: '', ogr: '', ay: '', takip: '' }, ACIK = {}, DUZ = null;
   function anahtar() { return 'yGm_' + K; }
 
   var oncekiEkran = ekran;
@@ -2589,7 +2649,9 @@
 
   function ac(ogr) {
     ekran('gg'); baslikYaz('Geçmiş Görüşmelerim');
-    if (ogr) { F = { q: '', sube: '', tur: '', ogr: ogr }; }
+    if (ogr && typeof ogr === 'object') F = { q: '', sube: '', tur: '', ogr: '', ay: ogr.ay || '', takip: ogr.takip || '' };
+    else if (ogr) F = { q: '', sube: '', tur: '', ogr: ogr, ay: '', takip: '' };
+    else { F.ay = ''; F.takip = ''; }
     if (!D) { try { var o = JSON.parse(localStorage.getItem(anahtar()) || 'null'); if (o) D = o; } catch (x) {} }
     if (D) ciz(); else kap.innerHTML = '<div class="kart bos">Görüşmeleriniz yükleniyor…</div>';
     api('api=gecmisim&k=' + encodeURIComponent(K)).then(function (d) {
@@ -2612,6 +2674,8 @@
     var q = kucuk(F.q);
     var S = L.filter(function (x) {
       if (F.ogr && x.ogr !== F.ogr) return false;
+      if (F.ay && x.tarih.slice(0, 7) !== F.ay) return false;
+      if (F.takip && (x.takip !== 'Evet' || x.tarih < F.takip)) return false;
       if (F.sube && x.sube !== F.sube) return false;
       if (F.tur === 'veli' && ogrMu(x)) return false;
       if (F.tur === 'ogr' && !ogrMu(x)) return false;
@@ -2622,6 +2686,11 @@
     var h = '<div class="y-tiles"><div class="y-tile"><b>' + L.length + '</b><span>Toplam görüşme</span></div>' +
       '<div class="y-tile"><b>' + veliS + ' / ' + (L.length - veliS) + '</b><span>Veli / öğrenci</span></div>' +
       '<div class="y-tile"><b class="' + (takipS ? 'k' : '') + '">' + takipS + '</b><span>Takip gereken</span></div></div>';
+    var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    if (F.ay || F.takip) {
+      h += '<div class="kart gg-ogr"><div><b>' + (F.ay ? AYLAR[+F.ay.slice(5, 7) - 1] + ' ' + F.ay.slice(0, 4) + ' görüşmeleri' : 'Takip gerekenler · son 30 gün') + '</b><span>' + S.length + ' görüşme' +
+        (F.takip ? ' · takibi kapatmak için ✎ Düzenle → Hayır' : '') + '</span></div><button type="button" id="ggFiltreKapat">✕ Tümü</button></div>';
+    }
     if (F.ogr) {
       h += '<div class="kart gg-ogr"><div><b>' + e(F.ogr) + '</b><span>' + S.length + ' görüşme</span></div><button type="button" id="ggOgrKapat">✕ Tüm öğrenciler</button></div>';
     } else {
@@ -2641,6 +2710,7 @@
     kap.querySelectorAll('.gg-cip').forEach(function (c) {
       c.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { F[c.dataset.f] = b.dataset.v; ciz(); }); });
     });
+    var fk = $('ggFiltreKapat'); if (fk) fk.addEventListener('click', function () { F.ay = ''; F.takip = ''; ciz(); });
     var kapat = $('ggOgrKapat'); if (kapat) kapat.addEventListener('click', function () { F.ogr = ''; ciz(); });
     liste();
   }
@@ -2649,6 +2719,8 @@
     if (DUZ && L.indexOf(DUZ) < 0) DUZ = null;
     var S = L.filter(function (x) {
       if (F.ogr && x.ogr !== F.ogr) return false;
+      if (F.ay && x.tarih.slice(0, 7) !== F.ay) return false;
+      if (F.takip && (x.takip !== 'Evet' || x.tarih < F.takip)) return false;
       if (F.sube && x.sube !== F.sube) return false;
       if (F.tur === 'veli' && ogrMu(x)) return false;
       if (F.tur === 'ogr' && !ogrMu(x)) return false;
