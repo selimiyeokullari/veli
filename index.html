@@ -1528,7 +1528,7 @@
     B.girisler.forEach(function (g, i) {
       var ortak = g.ogretmenler.length > 1 ? '<div class="alt" style="margin-bottom:8px">Bu alanı ' + e(g.ogretmenler.join(', ')) + ' birlikte dolduruyor; kaydeden son metin geçerli olur.</div>' : '';
       h += '<div class="kart b-kart" id="bk' + i + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
-        '<h3 style="margin:0;color:#262f6c">' + e(g.ders) + ' · ' + e(g.sube) + '</h3><span class="rozet ' + (g.dolu ? 'y' : 'k') + '" id="bd' + i + '">' + (g.dolu ? '✓ Tamam' : 'Bekliyor') + '</span></div>' + ortak +
+        '<h3 style="margin:0;color:#262f6c">' + e(g.ders) + ' · ' + e(g.sube) + (g.grup ? ' · ' + g.grup + '. grup' : '') + '</h3><span class="rozet ' + (g.dolu ? 'y' : 'k') + '" id="bd' + i + '">' + (g.dolu ? '✓ Tamam' : 'Bekliyor') + '</span></div>' + ortak +
         [0, 1, 2].map(function (j) {
           return '<div class="alan"><label>' + (j + 1) + '. ' + BASLIK[j] + '</label><textarea id="bt' + i + '_' + j + '">' + e(g.metin[j]) + '</textarea></div>';
         }).join('') +
@@ -1545,7 +1545,7 @@
     var g = B.girisler[i], m = [0, 1, 2].map(function (j) { return $('bt' + i + '_' + j).value; });
     if (!m.join('').trim()) { $('bs' + i).innerHTML = '<span style="color:#c62828">En az bir alanı doldurun.</span>'; return; }
     dugme.disabled = true; dugme.textContent = 'Kaydediliyor…'; $('bs' + i).textContent = '';
-    api(null, { islem: 'bultenKaydet', k: K, hafta: B.hafta, ders: g.ders, sube: g.sube, metin: m }).then(function (c) {
+    api(null, { islem: 'bultenKaydet', k: K, hafta: B.hafta, ders: g.ders, sube: g.sube, grup: g.grup || 0, metin: m }).then(function (c) {
       g.metin = m; g.dolu = c.dolu;
       $('bd' + i).className = 'rozet ' + (c.dolu ? 'y' : 's'); $('bd' + i).textContent = c.dolu ? '✓ Tamam' : 'Eksik alan var';
       $('bs' + i).innerHTML = '<b style="color:#1a7333">✓ KAYDEDİLDİ</b>' + (c.dolu ? '' : ' <span style="color:#8a6100">(boş alanları da doldurmayı unutmayın)</span>');
