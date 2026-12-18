@@ -889,8 +889,10 @@
   });
   // Kaydetme: telefonda bağlantı koparsa ya da uygulama kapanırsa not kaybolmasın
   function bekleyenAnahtar() { return 'bekleyenNot_' + K; }
+  function demoMu() { return K.indexOf('::demo::') > 0; }
+  function baglantiHatasi(m) { return /İnternet bağlantısı|yanıt alınamadı/.test(m || ''); }
   function notGonder(n, otomatik) {
-    try { localStorage.setItem(bekleyenAnahtar(), JSON.stringify({ n: n, islemNo: islemNo, z: Date.now() })); } catch (z) {}
+    if (!demoMu()) try { localStorage.setItem(bekleyenAnahtar(), JSON.stringify({ n: n, islemNo: islemNo, z: Date.now() })); } catch (z) {}
     $('kaydet').disabled = true; $('kaydet').textContent = '⏳ Kaydediliyor…';
     bant('sari', '⏳ KAYDEDİLİYOR…<br><span style="font-weight:600;font-size:16px">' + (otomatik ? 'Önceki oturumda kaydedilemeyen not gönderiliyor: ' + guvenli(n.ogrenci) : 'Lütfen bekleyin, uygulamayı kapatmayın.') + '</span>');
     api('', { islem: 'kaydet', k: K, n: n, islemNo: islemNo }, 45000).then(function (s) {
@@ -901,6 +903,9 @@
       window.scrollTo(0, 0);
     }).catch(function (h) {
       $('kaydet').disabled = false; $('kaydet').textContent = '✔ KAYDET';
+      // Yalnızca bağlantı sorununda not saklanır; sunucu reddettiyse (demo, eksik alan…) bekleyen not silinir
+      if (!baglantiHatasi(h.message)) { try { localStorage.removeItem(bekleyenAnahtar()); } catch (z) {} }
+      if (otomatik && !baglantiHatasi(h.message)) { bant('kirmizi', '❌ Önceki oturumdan kalan not kaydedilemedi: ' + guvenli(h.message)); return; }
       if (otomatik) {   // formu geri doldur, öğretmen elle denesin
         ['tarih', 'donem', 'sinif'].forEach(function (id) { if (n[id]) { $(id).value = n[id]; $(id).dispatchEvent(new Event('change')); } });
         setTimeout(function () {
@@ -918,6 +923,7 @@
   }
   function bekleyenKontrol() {
     var b = null; try { b = JSON.parse(localStorage.getItem(bekleyenAnahtar()) || 'null'); } catch (z) {}
+    if (b && demoMu()) { try { localStorage.removeItem(bekleyenAnahtar()); } catch (z) {} return; }
     if (!b || !b.n || Date.now() - b.z > 7 * 864e5) return;
     islemNo = b.islemNo || islemNo;
     notGonder(b.n, true);
