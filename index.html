@@ -2785,17 +2785,17 @@
   var ulKart = document.createElement('div'); ulKart.className = 'kart ul-sec'; ulKart.id = 'ulSec';
   ulKart.innerHTML = '<label class="ul-baslik">Görüşme durumu</label><div class="secenek"><button type="button" data-u="0">✔ Görüşme yapıldı</button><button type="button" data-u="1">☎ Veliye ulaşılamadı</button></div>' +
     '<div class="hata-yazi">Görüşme yapıldı mı, veliye ulaşılamadı mı? Birini seçin.</div>' +
-    '<div class="ul-bilgi gizli">Bu kayıt görüşme sayılmaz; öğrenci beklenen aramalarda kalır. <b>Ulaşamadığım veliler</b> listesinden takip edebilirsiniz.</div>';
+    '<div class="ul-bilgi gizli">Yalnızca "aradım, ulaşamadım" bilgisi kaydedilir; not yazılmaz. Bu kayıt görüşme sayılmaz, öğrenci beklenen aramalarda kalır. Veliyle konuştuğunuzda <b>Görüşme yapıldı</b> seçeneğiyle not girin.</div>';
   var notKart = $('a-not').closest('.kart'); notKart.parentNode.insertBefore(ulKart, notKart);
   function ulModu(v) {
     ULAS = v; ulKart.classList.remove('hata');
     ulKart.querySelectorAll('button').forEach(function (b) { b.classList.toggle('secili', v !== null && (b.dataset.u === '1') === v); });
     v = !!v;
     ulKart.querySelector('.ul-bilgi').classList.toggle('gizli', !v);
-    ['a-sekil', 'a-konu', 'a-takip'].forEach(function (id) { $(id).classList.toggle('gizli', v); });
+    ['a-sekil', 'a-konu', 'a-takip', 'a-not'].forEach(function (id) { $(id).classList.toggle('gizli', v); });
+    notKart.classList.toggle('gizli', v);   // not bölümü tamamen kapanır
     if (v) $('a-sonraki').classList.add('gizli'); else $('a-sonraki').classList.toggle('gizli', takipDeger !== 'Evet');
-    $('a-not').querySelector('label').textContent = v ? 'Açıklama (isteğe bağlı)' : 'Görüşme Notu';
-    $('not').placeholder = v ? 'Örn. iki kez arandı, telefon kapalıydı' : 'Görüşmenin özeti';
+
     $('kaydet').textContent = v ? '☎ ULAŞILAMADI OLARAK KAYDET' : '✔ KAYDET';
     $('kaydet').classList.toggle('ul', v);
   }
@@ -2819,7 +2819,7 @@
     }
     if (!ULAS) return;
     ev.stopImmediatePropagation(); ev.stopPropagation(); ev.preventDefault();
-    var n = { tarih: $('tarih').value, donem: $('donem').value, sinif: $('sinif').value, ogrenci: $('ogrenci').value, kisi: $('kisi').value, not: $('not').value.trim() };
+    var n = { tarih: $('tarih').value, donem: $('donem').value, sinif: $('sinif').value, ogrenci: $('ogrenci').value, kisi: $('kisi').value, not: '' };   // ulaşılamadı kaydında not yazılmaz
     var ilk = null;
     ['tarih', 'donem', 'sinif', 'ogrenci', 'kisi'].forEach(function (id) { if (!n[id]) { $('a-' + id).classList.add('hata'); ilk = ilk || id; } });
     if (ilk) { bant('kirmizi', '❌ KAYDEDİLMEDİ<br><span style="font-weight:600;font-size:16px">Kırmızı işaretli alanları doldurun.</span>'); $('a-' + ilk).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
