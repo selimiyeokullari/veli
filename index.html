@@ -545,7 +545,7 @@
       <div class="alan" id="a-kisi"><label>Görüşülen Kişi</label><select id="kisi"></select><div class="hata-yazi">Görüşülen kişiyi seçin.</div></div>
       <div id="veliKutu">
         <label>Veli Adı (otomatik)</label><div class="oto" id="veliOto">—</div>
-        <label>Veli Adı (listede yoksa yazın)</label><input type="text" id="veliElle" placeholder="İsteğe bağlı">
+        <div class="alan" id="a-veliElle" style="margin-bottom:0"><label id="veliElleEtiket">Veli Adı (listede yoksa yazın)</label><input type="text" id="veliElle" placeholder="İsteğe bağlı"><div class="hata-yazi">Veli adı otomatik gelmedi; görüştüğünüz velinin adını soyadını yazın.</div></div>
       </div>
       <div class="alan" id="a-sekil"><label>Görüşme Şekli</label><select id="sekil"></select><div class="hata-yazi">Görüşme şeklini seçin.</div></div>
       <div class="alan" id="a-konu"><label>Konu</label><select id="konu"></select><div class="hata-yazi">Konu seçin.</div></div>
@@ -841,6 +841,13 @@
       else if (k === 'Anne ve Baba') ad = [kayit[2], kayit[3]].filter(String).join(' / ');
     }
     $('veliOto').textContent = ad || '—';
+    var zorunlu = !ad && !!k;   // otomatik ad yoksa elle yazmak zorunlu
+    $('veliElleEtiket').textContent = zorunlu ? 'Veli Adı Soyadı (zorunlu – otomatik gelmedi)' : 'Veli Adı (listede yoksa yazın)';
+    $('veliElle').placeholder = zorunlu ? 'Görüştüğünüz velinin adı soyadı' : 'İsteğe bağlı';
+    if (!zorunlu) $('a-veliElle').classList.remove('hata');
+  }
+  function veliElleGerekli() {   // veli görüşmesi, kişi seçili, otomatik ad yok ve elle de yazılmamış
+    return !$('veliKutu').classList.contains('gizli') && !!$('kisi').value && $('veliOto').textContent.trim() === '—' && !$('veliElle').value.trim();
   }
 
   $('tarih').addEventListener('change', function () { temizleHata('tarih'); donemleriKur(); });
@@ -848,6 +855,7 @@
   $('sinif').addEventListener('change', function () { temizleHata('sinif'); ogrencileriKur(); });
   $('ogrenci').addEventListener('change', function () { temizleHata('ogrenci'); veliGoster(); });
   $('kisi').addEventListener('change', function () { temizleHata('kisi'); veliGoster(); });
+  $('veliElle').addEventListener('input', function () { temizleHata('veliElle'); });
   ['sekil', 'konu', 'not', 'sonraki'].forEach(function (id) {
     $(id).addEventListener('input', function () { temizleHata(id); });
     $(id).addEventListener('change', function () { temizleHata(id); });
@@ -871,6 +879,7 @@
     var zorunlu = ['tarih', 'donem', 'sinif', 'ogrenci', 'kisi', 'sekil', 'konu', 'not', 'takip'], ilkHata = null;
     zorunlu.forEach(function (id) { if (!n[id]) { $('a-' + id).classList.add('hata'); ilkHata = ilkHata || id; } });
     if (n.takip === 'Evet' && !n.sonraki) { $('a-sonraki').classList.add('hata'); ilkHata = ilkHata || 'sonraki'; }
+    if (veliElleGerekli()) { $('a-veliElle').classList.add('hata'); ilkHata = ilkHata || 'veliElle'; }
     if (ilkHata) {
       bant('kirmizi', '❌ KAYDEDİLMEDİ<br><span style="font-weight:600;font-size:16px">Kırmızı işaretli alanları doldurun.</span>');
       $('a-' + ilkHata).scrollIntoView({ behavior: 'smooth', block: 'center' });
