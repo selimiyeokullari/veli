@@ -550,7 +550,7 @@
       <div class="alan" id="a-kisi"><label>Görüşülen Kişi</label><select id="kisi"></select><div class="hata-yazi">Görüşülen kişiyi seçin.</div></div>
       <div id="veliKutu">
         <label>Veli Adı (otomatik)</label><div class="oto" id="veliOto">—</div>
-        <div class="alan" id="a-veliElle" style="margin-bottom:0"><label id="veliElleEtiket">Veli Adı (listede yoksa yazın)</label><input type="text" id="veliElle" placeholder="İsteğe bağlı"><div class="hata-yazi">Veli adı otomatik gelmedi; görüştüğünüz velinin adını soyadını yazın.</div></div>
+        <div class="alan" id="a-veliElle" style="margin-bottom:0"><label id="veliElleEtiket">Veli Adı (listede yoksa yazın)</label><input type="text" id="veliElle" placeholder="İsteğe bağlı"><div class="hata-yazi">Veli adı otomatik gelmedi; aradığınız velinin adını soyadını yazın.</div></div>
       </div>
       <div class="alan" id="a-sekil"><label>Görüşme Şekli</label><select id="sekil"></select><div class="hata-yazi">Görüşme şeklini seçin.</div></div>
       <div class="alan" id="a-konu"><label>Konu</label><select id="konu"></select><div class="hata-yazi">Konu seçin.</div></div>
@@ -848,7 +848,7 @@
     $('veliOto').textContent = ad || '—';
     var zorunlu = !ad && !!k;   // otomatik ad yoksa elle yazmak zorunlu
     $('veliElleEtiket').textContent = zorunlu ? 'Veli Adı Soyadı (zorunlu – otomatik gelmedi)' : 'Veli Adı (listede yoksa yazın)';
-    $('veliElle').placeholder = zorunlu ? 'Görüştüğünüz velinin adı soyadı' : 'İsteğe bağlı';
+    $('veliElle').placeholder = zorunlu ? 'Aradığınız velinin adı soyadı' : 'İsteğe bağlı';
     if (!zorunlu) $('a-veliElle').classList.remove('hata');
   }
   function veliElleGerekli() {   // veli görüşmesi, kişi seçili, otomatik ad yok ve elle de yazılmamış
