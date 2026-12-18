@@ -594,7 +594,7 @@
       .then(function (o) { if (!o.ok) throw new Error(o.hata); return o.veri; });
   }
   var TAKVIM_DISI = 'Takvim dışı veli görüşmesi', OGR = 'Öğrenci birebir görüşme (okulda)';
-  var V = null, takipDeger = '', islemNo = '';
+  var V = null, takipDeger = '', islemNo = '', KAYIT_BITTI = false;
   function $(id) { return document.getElementById(id); }
   function tekil(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
   function sirala(a) { return a.slice().sort(function (x, y) { return x.localeCompare(y, 'tr'); }); }
@@ -871,7 +871,7 @@
     bant('sari', '⏳ KAYDEDİLİYOR…<br><span style="font-weight:600;font-size:16px">' + (otomatik ? 'Önceki oturumda kaydedilemeyen not gönderiliyor: ' + guvenli(n.ogrenci) : 'Lütfen bekleyin, uygulamayı kapatmayın.') + '</span>');
     api('', { islem: 'kaydet', k: K, n: n, islemNo: islemNo }, 45000).then(function (s) {
       try { localStorage.removeItem(bekleyenAnahtar()); } catch (z) {}
-      yeniIslemNo();
+      yeniIslemNo(); KAYIT_BITTI = true;
       bant('yesil', '✅ KAYDEDİLDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(n.ogrenci) + ' (' + guvenli(n.sinif) + ')</span><br><button type="button" onclick="yeniNot()">+ Yeni not gir</button>');
       $('form').classList.add('gizli');
       window.scrollTo(0, 0);
@@ -900,6 +900,7 @@
   }
 
   function yeniNot() {   // tarih ve dönem/tür kalır, gerisi temizlenir
+    KAYIT_BITTI = false;
     ['ogrenci', 'kisi', 'sekil', 'konu'].forEach(function (id) { $(id).value = ''; });
     $('veliElle').value = ''; $('not').value = ''; $('sonraki').value = ''; takipDeger = '';
     Array.prototype.forEach.call(document.querySelectorAll('#takip button'), function (x) { x.classList.remove('secili'); });
@@ -2241,8 +2242,17 @@
     tara(document.body);
   })();
   document.title = 'Selimiye Okulları';
+  // Görüşme Notu sekmesine dönüldüğünde son kayıt başarılıysa form temiz açılsın
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('#modlar button[data-m="form"]');
+    if (!b) return;
+    setTimeout(function () {
+      if (typeof KAYIT_BITTI !== 'undefined' && KAYIT_BITTI && typeof yeniNot === 'function') yeniNot();
+    }, 0);
+  }, true);
 })();
 </script>
+
 <script>
 /* ================= YENİ TASARIM: Ana Sayfa (yalnızca okuma) ================= */
 (function () {
@@ -2431,6 +2441,7 @@
   }
   function formuDoldur(x) {
     git('form');
+    if (typeof yeniNot === 'function') yeniNot();   // önceki notun metni kalmasın, yeni kayıt numarası
     setTimeout(function () {
       sec('donem', function (o) { return o.value === x[0] || o.text === x[0] || o.value.slice(-x[0].length - 3) === ' · ' + x[0]; });
       setTimeout(function () {
