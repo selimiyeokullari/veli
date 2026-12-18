@@ -2819,9 +2819,11 @@
     }
     if (!ULAS) return;
     ev.stopImmediatePropagation(); ev.stopPropagation(); ev.preventDefault();
-    var n = { tarih: $('tarih').value, donem: $('donem').value, sinif: $('sinif').value, ogrenci: $('ogrenci').value, kisi: $('kisi').value, not: '' };   // ulaşılamadı kaydında not yazılmaz
+    var n = { tarih: $('tarih').value, donem: $('donem').value, sinif: $('sinif').value, ogrenci: $('ogrenci').value, kisi: $('kisi').value, not: '',   // ulaşılamadı kaydında not yazılmaz
+      veli: $('veliElle').value.trim() || ($('veliOto').textContent.trim() === '—' ? '' : $('veliOto').textContent.trim()) };
     var ilk = null;
     ['tarih', 'donem', 'sinif', 'ogrenci', 'kisi'].forEach(function (id) { if (!n[id]) { $('a-' + id).classList.add('hata'); ilk = ilk || id; } });
+    if (typeof veliElleGerekli === 'function' && veliElleGerekli()) { $('a-veliElle').classList.add('hata'); ilk = ilk || 'veliElle'; }
     if (ilk) { bant('kirmizi', '❌ KAYDEDİLMEDİ<br><span style="font-weight:600;font-size:16px">Kırmızı işaretli alanları doldurun.</span>'); $('a-' + ilk).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!ulIslem) ulIslem = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var d = $('kaydet'); d.disabled = true; d.textContent = '⏳ Kaydediliyor…';
@@ -2853,7 +2855,7 @@
     if (!L.length) h += '<div class="kart bos">Ulaşılamadı olarak kaydettiğiniz bir arama yok.</div>';
     L.forEach(function (x, i) {
       h += '<div class="kart ul-kayit' + (x.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(x.ogr) + '</b><span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
-        '<div class="ul-alt">' + e(x.sube) + ' · ' + e(x.kisi) + ' · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
+        '<div class="ul-alt">' + e(x.sube) + ' · ' + e(x.kisi) + (x.veli ? ': ' + e(x.veli) : '') + ' · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
         (x.not ? '<div class="ul-not">' + e(x.not) + '</div>' : '') +
         (x.ulasildi ? '' : '<div class="rg-dugmeler"><button type="button" data-ula="' + i + '">Tekrar aradım · Not ekle ›</button></div>') + '</div>';
     });
@@ -3206,7 +3208,7 @@
     if (!S.length) h += '<div class="kart bos">' + (L.length ? 'Gösterilecek kayıt yok.' : 'Henüz ulaşılamadı kaydı girilmemiş.') + '</div>';
     S.slice(0, 300).forEach(function (x) {
       h += '<div class="kart ul-kayit' + (x.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(x.ogr) + ' <span style="font-weight:600;color:#6a6f88">(' + e(x.sube) + ')</span></b><span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
-        '<div class="ul-alt"><b>' + e(x.ogretmen) + '</b> · ' + e(x.kisi) + ' arandı · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
+        '<div class="ul-alt"><b>' + e(x.ogretmen) + '</b> · ' + e(x.kisi) + (x.veli ? ' (' + e(x.veli) + ')' : '') + ' arandı · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
         (x.not ? '<div class="ul-not">' + e(x.not) + '</div>' : '') + '</div>';
     });
     el.innerHTML = h;
