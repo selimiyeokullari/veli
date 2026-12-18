@@ -470,6 +470,11 @@
 .ul-baslik { display: block; font-weight: 700; color: #6a6f88; font-size: 14px; margin-bottom: 8px; }
 .ul-sec .hata-yazi { display: none; color: #c62828; font-size: 13px; font-weight: 700; margin-top: 8px; }
 .ul-sec.hata { box-shadow: 0 0 0 2px #c62828 inset; } .ul-sec.hata .hata-yazi { display: block; }
+
+.y-ogrm { padding: 14px; } .y-ogrm-bas { font-weight: 800; color: #262f6c; margin-bottom: 10px; } .y-ogrm-bas small { font-weight: 600; color: #8a8fa8; margin-left: 6px; }
+.y-ogrm-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.y-ogrm-liste button { text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid #e3e6ef; background: #f6f7fb; font-size: 13px; font-weight: 700; color: #1d2140; line-height: 1.25; }
+.y-ogrm-liste button:active { background: #e8eaf4; }
 </style>
 </head>
 <body>
@@ -1429,6 +1434,32 @@
   function olcmeBagla() {
     $('oSube').addEventListener('change', function () { KIRLI = false; OSINAV = -1; OORT = ''; olcmeYukle($('oSube').value); });
   }
+  // Ana sayfadaki "Öğrencilerim"den: şubeyi yükle, öğrencinin sınav geçmişini doğrudan aç
+  function adKatla(x) {
+    var m = { 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'I': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U' };
+    return String(x || '').toLocaleUpperCase('tr').replace(/[ÇĞİIÖŞÜ]/g, function (c) { return m[c]; }).replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function adEsles(a, b) {
+    var x = adKatla(a), y = adKatla(b);
+    if (x === y || x.replace(/ /g, '') === y.replace(/ /g, '')) return 3;
+    var xs = x.split(' '), ys = y.split(' '), ortak = xs.filter(function (t) { return t.length > 1 && ys.indexOf(t) >= 0; }).length;
+    if (xs[xs.length - 1] !== ys[ys.length - 1]) return 0;   // soyad aynı olmalı
+    return ortak >= 2 ? 2 : (x.replace(/ /g, '').indexOf(ys.slice(0, -1).join('')) >= 0 || y.replace(/ /g, '').indexOf(xs.slice(0, -1).join('')) >= 0 ? 1 : 0);
+  }
+  window.ogrenciSinavAc = function (sube, ad) {
+    var sb = String(sube).replace(/\s/g, '').replace('-', '/').toUpperCase();
+    var b = document.querySelector('#modlar button[data-m="olcme"]'); if (b) b.click();
+    GORUNUM++; var g0 = GORUNUM;   // sekmenin kendi (varsayılan şube) yüklemesi ekranı ezmesin
+    $('olcmeEkrani').innerHTML = '<div class="kart bos">' + e(ad) + ' için sonuçlar yükleniyor…</div>';
+    api('api=olcme&k=' + encodeURIComponent(K) + '&s=' + encodeURIComponent(sb)).then(function (d) {
+      OS[d.sube || '_'] = d; if (AKTIF !== 'olcme' || g0 !== GORUNUM) return;
+      O = d; OSINAV = -1; OORT = ''; OHEDEF = 'olcmeEkrani'; olcmeCiz();
+      var en = -1, ep = 0;
+      (O.ogrenciler || []).forEach(function (o, i) { var p = adEsles(o.ad, ad); if (p > ep) { ep = p; en = i; } });
+      if (en >= 0 && d.sube === sb) { olcmeOgrenci(en); window.scrollTo(0, 0); }
+      else bant('sari', guvenli(ad) + ' için deneme sonucu bulunamadı; şube listesi gösteriliyor.');
+    }).catch(function (h) { $('olcmeEkrani').innerHTML = '<div class="kart">' + e(h.message) + '</div>'; });
+  };
   function olcmeOgrenci(i) {
     var o = O.ogrenciler[i], S = O.sinavlar, n = S.length, kay = window.scrollY;
     var hedef = $(OHEDEF), ust = hedef.getBoundingClientRect().top + window.scrollY - 140;
@@ -2390,11 +2421,8 @@
     }
     t.push('<div class="y-tile tik" data-git="gg-ay"><span>Bu ay görüşme</span><b>' + d.gorusme.buAy + '</b>' + (d.gorusme.gecenAy ? '<i class="y-etiket ' + (fark >= 0 ? 'yesil' : 'gri') + '">' + (fark >= 0 ? '+' : '') + fark + ' geçen aya göre</i>' : '') + '</div>');
     t.push('<div class="y-tile tik" data-git="gg-takip"><span>Takip gereken</span><b class="' + (d.takipSay ? 'turuncu' : '') + '">' + d.takipSay + '</b><i class="y-etiket gri">son 30 gün</i></div>');
-    if (d.sinav) {
-      var s = d.sinav;
-      if (s.tam && s.puan != null) t.push('<div class="y-tile tik" data-git="olcme"><span>Sınıf ortalaması · ' + e(s.sube) + '</span><b>' + sayi(s.puan) + ' <small>puan</small></b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
-      else if (s.dersler.length) t.push('<div class="y-tile tik" data-git="olcme"><span>' + e(s.dersler[0][1]) + ' ort. · ' + e(s.sube) + '</span><b>' + ns(s.dersler[0][2], s.soru[s.dersler[0][0]]) + '</b><i class="y-etiket gri">' + e(s.ad) + '</i></div>');
-    }
+    var ul = d.ulasilamayan || { bekleyen: 0, ulasildi: 0 };
+    t.push('<div class="y-tile tik" data-git="ulas"><span>Ulaşamadığım veliler</span><b class="' + (ul.bekleyen ? 'kirmizi' : '') + '">' + ul.bekleyen + '</b><i class="y-etiket ' + (ul.ulasildi ? 'yesil' : 'gri') + '">' + (ul.ulasildi ? ul.ulasildi + ' veliye sonra ulaşıldı' : 'henüz ulaşılamayan') + '</i></div>');
     if (!d.lgs && d.arama) t.push('<div class="y-tile tik" data-git="aramalar"><span>Arama dönemi bitişi</span><b class="kucuk">' + e(kisaTarih(d.arama.bitis)) + '</b><i class="y-etiket gri">' + d.arama.kalan + ' arama bekliyor</i></div>');
     if (t.length % 2 && t[0].indexOf('y-lgs') > 0) t[0] = t[0].replace('y-tile y-lgs', 'y-tile y-lgs genis');
     h += '<div class="y-tiles iki">' + t.join('') + '</div>';
@@ -2407,6 +2435,20 @@
         '<div class="y-alt">' + e(x.kisi) + (x.veli ? ': ' + e(x.veli) : '') + ' · ' + e(x.sube) + ' · ' + trTarih(x.tarih) + '</div>' +
         (x.sonraki ? '<div class="y-sonraki">' + e(x.sonraki) + '</div>' : '') + '</div>';
     });
+
+    // Öğrencilerim: sınıf öğretmeni / mentörün sorumlu olduğu öğrenciler → sınav sonuçları
+    var OGM = (typeof V !== 'undefined' && V && V.olcmeVar !== false ? (V.ogrListe || []) : [])
+      .filter(function (x) { return x[2] === 'Mentör' || x[2] === 'Sınıf Öğretmeni'; });
+    var ogmSube = {}, ogmSira = [];
+    OGM.forEach(function (x) {
+      if (!ogmSube[x[0]]) { ogmSube[x[0]] = []; ogmSira.push(x[0]); }
+      if (ogmSube[x[0]].indexOf(x[1]) < 0) ogmSube[x[0]].push(x[1]);
+    });
+    if (ogmSira.length) {
+      var ogmN = 0; ogmSira.forEach(function (sb) { ogmN += ogmSube[sb].length; });
+      h += '<div class="kart y-liste"><div class="y-satir tik" data-ogrm="1"><i class="y-nokta lacivert"></i><div><b>Öğrencilerim</b><span>' +
+        ogmSira.sort().join(', ') + ' · ' + ogmN + ' öğrenci · sınav sonuçları</span></div><em>›</em></div></div>';
+    }
 
     // Son sınav
     if (d.sinav && d.sinav.dersler.length) {
@@ -2426,14 +2468,32 @@
     }
 
     $('anaEkrani').innerHTML = h;
+    var ogmBtn = document.querySelector('#anaEkrani [data-ogrm]');
+    if (ogmBtn) ogmBtn.addEventListener('click', function () { ogrencilerimCiz(d, ogmSube, ogmSira); });
     Array.prototype.forEach.call(document.querySelectorAll('#anaEkrani [data-git]'), function (b) {
       b.addEventListener('click', function () {
         var g = b.dataset.git;
         if (g === 'gg-ay' && window.gecmisAc) gecmisAc({ ay: d.bugun.slice(0, 7) });
         else if (g === 'gg-takip' && window.gecmisAc) gecmisAc({ takip: gunEkle(d.bugun, -30) });
         else if (g === 'aramalar') aramalarCiz(d);
+        else if (g === 'ulas' && window.ulasilamayanAc) { git('form'); window.ulasilamayanAc(); }
         else git(g);
       });
+    });
+  }
+  // ---------- Öğrencilerim (ayrı sayfa) ----------
+  function ogrencilerimCiz(d, ogmSube, ogmSira) {
+    var h = '<button type="button" class="y-geri" id="ogmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">Öğrencilerim</h2>' +
+      '<p class="rg-alt" style="margin:-4px 2px 12px">Sınav sonuçlarını ve gelişimini görmek istediğiniz öğrenciyi seçin.</p>';
+    ogmSira.forEach(function (sb) {
+      var L = ogmSube[sb].slice().sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+      h += '<div class="kart y-ogrm"><div class="y-ogrm-bas">' + e(sb) + ' <small>' + L.length + ' öğrenci</small></div><div class="y-ogrm-liste">' +
+        L.map(function (ad) { return '<button type="button" data-ogrs="' + e(sb) + '" data-ogra="' + e(ad) + '">' + e(ad) + '</button>'; }).join('') + '</div></div>';
+    });
+    $('anaEkrani').innerHTML = h; window.scrollTo(0, 0);
+    $('ogmGeri').addEventListener('click', function () { anaCiz(d); window.scrollTo(0, 0); });
+    Array.prototype.forEach.call(document.querySelectorAll('#anaEkrani [data-ogra]'), function (b) {
+      b.addEventListener('click', function () { if (window.ogrenciSinavAc) ogrenciSinavAc(b.dataset.ogrs, b.dataset.ogra); });
     });
   }
   function gunEkle(g, n) { var t = new Date(g + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
