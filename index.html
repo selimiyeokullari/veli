@@ -2757,7 +2757,9 @@
     return v.map(function (x) { return '<option' + (x === deger ? ' selected' : '') + '>' + e(x) + '</option>'; }).join('');
   }
   function duzenHtml(x) {
-    return '<div class="gg-duz"><div class="alan"><label>Görüşme şekli</label><select id="gdSekil">' + secenekler('sekil', x.sekil) + '</select></div>' +
+    var bg = new Date(), bgs = bg.getFullYear() + '-' + ('0' + (bg.getMonth() + 1)).slice(-2) + '-' + ('0' + bg.getDate()).slice(-2);
+    return '<div class="gg-duz"><div class="alan"><label>Görüşme tarihi</label><input type="date" id="gdTarih" value="' + e(x.tarih) + '" max="' + bgs + '" min="2026-08-01"></div>' +
+      '<div class="alan"><label>Görüşme şekli</label><select id="gdSekil">' + secenekler('sekil', x.sekil) + '</select></div>' +
       '<div class="alan"><label>Konu</label><select id="gdKonu">' + secenekler('konu', x.konu) + '</select></div>' +
       '<div class="alan"><label>Görüşme notu</label><textarea id="gdNot" style="min-height:140px">' + e(x.not) + '</textarea></div>' +
       '<div class="alan"><label>Takip gerekiyor mu?</label><div class="secenek" id="gdTakip">' +
@@ -2775,12 +2777,15 @@
     });
     $('gdVazgec').addEventListener('click', function () { DUZ = null; KIRLI = false; liste(); });
     $('gdKaydet').addEventListener('click', function () {
-      var x = DUZ, n = { ogr: x.ogr, sekil: $('gdSekil').value, konu: $('gdKonu').value, not: $('gdNot').value.trim(), takip: tk, sonraki: $('gdSonraki').value.trim() };
+      var x = DUZ, n = { ogr: x.ogr, tarih: $('gdTarih').value, sekil: $('gdSekil').value, konu: $('gdKonu').value, not: $('gdNot').value.trim(), takip: tk, sonraki: $('gdSonraki').value.trim() };
+      if (!n.tarih) return durum('Görüşme tarihini girin.');
+      if (n.tarih > $('gdTarih').max) return durum('Görüşme tarihi bugünden sonra olamaz.');
       if (!n.not) return durum('Görüşme notu boş olamaz.');
       if (n.takip !== 'Evet' && n.takip !== 'Hayır') return durum('Takip gerekiyor mu sorusunu yanıtlayın.');
       if (n.takip === 'Evet' && !n.sonraki) return durum('Takip gerekiyorsa sonraki adımı yazın.');
       var d = $('gdKaydet'); d.disabled = true; d.textContent = 'Kaydediliyor…';
       api(null, { islem: 'gorusmeDuzenle', k: K, satir: x.satir, n: n }).then(function () {
+        x.tarih = n.tarih; D.kayitlar.sort(function (a, b) { return a.tarih < b.tarih ? 1 : a.tarih > b.tarih ? -1 : 0; });
         x.sekil = n.sekil; x.konu = n.konu; x.not = n.not; x.takip = n.takip; x.sonraki = n.takip === 'Evet' ? n.sonraki : '';
         try { localStorage.setItem(anahtar(), JSON.stringify(D)); } catch (z) {}
         DUZ = null; KIRLI = false; ciz();
