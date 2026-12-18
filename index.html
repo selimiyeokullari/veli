@@ -580,10 +580,16 @@
   try { if (K) localStorage.setItem('veliK', K); else K = localStorage.getItem('veliK') || ''; } catch (x) {}
   if (new URLSearchParams(location.search).get('k')) history.replaceState(null, '', location.pathname);
   var TUR = '';
-  function api(sorgu, govde) {
+  function api(sorgu, govde, sure) {
     var ayar = govde ? { method: 'POST', body: JSON.stringify(govde), headers: { 'Content-Type': 'text/plain;charset=utf-8' } } : {};
+    var zaman = null, durdur = null;
+    if (sure && window.AbortController) { durdur = new AbortController(); ayar.signal = durdur.signal; zaman = setTimeout(function () { durdur.abort(); }, sure); }
     return fetch(sorgu ? API + '?' + sorgu : API, ayar)
-      .catch(function () { throw new Error('İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edip tekrar deneyin.'); })
+      .catch(function (h) {
+        if (zaman) clearTimeout(zaman);
+        throw new Error(h && h.name === 'AbortError' ? 'Sunucudan yanıt alınamadı (bağlantı yavaş).' : 'İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edip tekrar deneyin.');
+      })
+      .then(function (r) { if (zaman) clearTimeout(zaman); return r; })
       .then(function (r) { return r.json(); })
       .then(function (o) { if (!o.ok) throw new Error(o.hata); return o.veri; });
   }
@@ -741,6 +747,7 @@
     $('tarih').value = V.bugun;
     doldur($('konu'), V.konular);
     donemleriKur(); yeniIslemNo();
+    setTimeout(bekleyenKontrol, 400);
   }
 
   function ogrMu(dn) { return dn.indexOf('Öğrenci görüşmesi') === 0 || dn === OGR; }
@@ -844,7 +851,7 @@
     var n = {
       tarih: $('tarih').value, donem: $('donem').value, sinif: $('sinif').value, ogrenci: $('ogrenci').value,
       kisi: $('kisi').value, veliElle: $('veliElle').value.trim(), sekil: $('sekil').value, konu: $('konu').value,
-      not: $('not').value.trim(), takip: takipDeger, sonraki: $('sonraki').value.trim()
+      not: $('not').value.trim(), takip: takipDeger, sonraki: takipDeger === 'Evet' ? $('sonraki').value.trim() : ''
     };
     var zorunlu = ['tarih', 'donem', 'sinif', 'ogrenci', 'kisi', 'sekil', 'konu', 'not', 'takip'], ilkHata = null;
     zorunlu.forEach(function (id) { if (!n[id]) { $('a-' + id).classList.add('hata'); ilkHata = ilkHata || id; } });
@@ -854,19 +861,43 @@
       $('a-' + ilkHata).scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    notGonder(n);
+  });
+  // Kaydetme: telefonda bağlantı koparsa ya da uygulama kapanırsa not kaybolmasın
+  function bekleyenAnahtar() { return 'bekleyenNot_' + K; }
+  function notGonder(n, otomatik) {
+    try { localStorage.setItem(bekleyenAnahtar(), JSON.stringify({ n: n, islemNo: islemNo, z: Date.now() })); } catch (z) {}
     $('kaydet').disabled = true; $('kaydet').textContent = '⏳ Kaydediliyor…';
-    bant('sari', '⏳ KAYDEDİLİYOR…<br><span style="font-weight:600;font-size:16px">Lütfen bekleyin.</span>');
-    api('', { islem: 'kaydet', k: K, n: n, islemNo: islemNo }).then(function (s) {
+    bant('sari', '⏳ KAYDEDİLİYOR…<br><span style="font-weight:600;font-size:16px">' + (otomatik ? 'Önceki oturumda kaydedilemeyen not gönderiliyor: ' + guvenli(n.ogrenci) : 'Lütfen bekleyin, uygulamayı kapatmayın.') + '</span>');
+    api('', { islem: 'kaydet', k: K, n: n, islemNo: islemNo }, 45000).then(function (s) {
+      try { localStorage.removeItem(bekleyenAnahtar()); } catch (z) {}
+      yeniIslemNo();
       bant('yesil', '✅ KAYDEDİLDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(n.ogrenci) + ' (' + guvenli(n.sinif) + ')</span><br><button type="button" onclick="yeniNot()">+ Yeni not gir</button>');
       $('form').classList.add('gizli');
       window.scrollTo(0, 0);
     }).catch(function (h) {
       $('kaydet').disabled = false; $('kaydet').textContent = '✔ KAYDET';
+      if (otomatik) {   // formu geri doldur, öğretmen elle denesin
+        ['tarih', 'donem', 'sinif'].forEach(function (id) { if (n[id]) { $(id).value = n[id]; $(id).dispatchEvent(new Event('change')); } });
+        setTimeout(function () {
+          ['ogrenci', 'kisi', 'sekil', 'konu'].forEach(function (id) { if (n[id]) { $(id).value = n[id]; $(id).dispatchEvent(new Event('change')); } });
+          $('veliElle').value = n.veliElle || ''; $('not').value = n.not || ''; $('sonraki').value = n.sonraki || '';
+          takipDeger = n.takip || '';
+          Array.prototype.forEach.call(document.querySelectorAll('#takip button'), function (x) { x.classList.toggle('secili', x.dataset.v === takipDeger); });
+          $('a-sonraki').classList.toggle('gizli', takipDeger !== 'Evet');
+        }, 150);
+      }
       if (/Oturum/.test(h.message)) { anahtarSakla(''); return girisGoster(h.message + ' Girdiğiniz bilgiler kaybolmaması için bu sayfayı kapatmadan tekrar giriş yapın.'); }
-      bant('kirmizi', '❌ KAYDEDİLMEDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(h.message) + '</span>');
+      bant('kirmizi', '❌ KAYDEDİLMEDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(h.message) + '<br>Notunuz silinmedi; ✔ KAYDET\'e tekrar basın. (İki kez kaydedilmez.)</span>');
       window.scrollTo(0, 0);
     });
-  });
+  }
+  function bekleyenKontrol() {
+    var b = null; try { b = JSON.parse(localStorage.getItem(bekleyenAnahtar()) || 'null'); } catch (z) {}
+    if (!b || !b.n || Date.now() - b.z > 7 * 864e5) return;
+    islemNo = b.islemNo || islemNo;
+    notGonder(b.n, true);
+  }
 
   function yeniNot() {   // tarih ve dönem/tür kalır, gerisi temizlenir
     ['ogrenci', 'kisi', 'sekil', 'konu'].forEach(function (id) { $(id).value = ''; });
