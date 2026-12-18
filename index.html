@@ -1639,6 +1639,7 @@
       });
   }
   var BASLIK = ['Bu hafta neler öğrendik?', 'Hangi becerileri geliştirdik?', 'Evde nasıl destekleyebiliriz?'];
+  function bultenDoluMu(t) { return (String(t || '').match(/[0-9A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]/g) || []).length >= 2; }   // "." "-" gibi girişler boş sayılır
   function bultenCiz() {
     var h = '<div class="kart"><h3 style="margin:0 0 8px;color:#262f6c">Haftalık Veli Bülteni</h3>' +
       '<label style="font-size:14px">Hafta</label><select id="bHafta">' + B.haftalar.map(function (x) {
@@ -1646,14 +1647,15 @@
       }).join('') + '</select>';
     var dolu = B.girisler.filter(function (g) { return g.dolu; }).length;
     h += '<p class="bilgi" style="margin:8px 0 0">' + (B.girisler.length
-      ? dolu + ' / ' + B.girisler.length + ' giriş tamamlandı. Her ders ve şube için üç alanı doldurup <b>Kaydet</b>\'e dokunun.'
+      ? dolu + ' / ' + B.girisler.length + ' giriş tamamlandı. Her ders ve şube için <b>üç alanın tamamını</b> doldurup <b>Kaydet</b>\'e dokunun; eksik alan varsa kayıt yapılmaz.'
       : 'Size atanmış bülten dersi bulunmuyor. Bülten ortaokul şubeleri içindir; bir yanlışlık varsa idareye bildirin.') + '</p></div>';
     B.girisler.forEach(function (g, i) {
       var ortak = g.ogretmenler.length > 1 ? '<div class="alt" style="margin-bottom:8px">Bu alanı ' + e(g.ogretmenler.join(', ')) + ' birlikte dolduruyor; kaydeden son metin geçerli olur.</div>' : '';
       h += '<div class="kart b-kart" id="bk' + i + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
         '<h3 style="margin:0;color:#262f6c">' + e(g.ders) + ' · ' + e(g.sube) + (g.grup ? ' · ' + g.grup + '. grup' : '') + '</h3><span class="rozet ' + (g.dolu ? 'y' : 'k') + '" id="bd' + i + '">' + (g.dolu ? '✓ Tamam' : 'Bekliyor') + '</span></div>' + ortak +
         [0, 1, 2].map(function (j) {
-          return '<div class="alan"><label>' + (j + 1) + '. ' + BASLIK[j] + '</label><textarea id="bt' + i + '_' + j + '">' + e(g.metin[j]) + '</textarea></div>';
+          return '<div class="alan"><label>' + (j + 1) + '. ' + BASLIK[j] + ' <span style="color:#c62828">*</span></label><textarea id="bt' + i + '_' + j + '">' + e(g.metin[j]) + '</textarea>' +
+            '<div id="bu' + i + '_' + j + '" style="color:#c62828;font-size:13px;font-weight:600;margin-top:2px"></div></div>';
         }).join('') +
         '<button type="button" class="kaydet-dugme" data-i="' + i + '" style="width:100%;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:#262f6c;color:#fff">Kaydet</button>' +
         '<div class="b-durum" id="bs' + i + '"></div></div>';
@@ -1666,7 +1668,19 @@
   }
   function bultenKaydet(i, dugme) {
     var g = B.girisler[i], m = [0, 1, 2].map(function (j) { return $('bt' + i + '_' + j).value; });
-    if (!m.join('').trim()) { $('bs' + i).innerHTML = '<span style="color:#c62828">En az bir alanı doldurun.</span>'; return; }
+    var eksik = [0, 1, 2].filter(function (j) { return !bultenDoluMu(m[j]); });
+    [0, 1, 2].forEach(function (j) {
+      var t = $('bt' + i + '_' + j), bos = eksik.indexOf(j) >= 0;
+      t.style.borderColor = bos ? '#c62828' : ''; t.style.background = bos ? '#fff5f5' : '';
+      var u = $('bu' + i + '_' + j); if (u) u.textContent = bos ? 'Bu alan boş bırakılamaz.' : '';
+    });
+    if (eksik.length) {
+      $('bs' + i).innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ – Eksik bilgi var:</b><br>' + eksik.map(function (j) {
+        return '<span style="color:#c62828">• ' + (j + 1) + '. ' + BASLIK[j] + '</span>';
+      }).join('<br>');
+      $('bt' + i + '_' + eksik[0]).focus();
+      return;
+    }
     dugme.disabled = true; dugme.textContent = 'Kaydediliyor…'; $('bs' + i).textContent = '';
     api(null, { islem: 'bultenKaydet', k: K, hafta: B.hafta, ders: g.ders, sube: g.sube, grup: g.grup || 0, metin: m }).then(function (c) {
       g.metin = m; g.dolu = c.dolu;
