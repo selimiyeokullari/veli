@@ -1311,19 +1311,55 @@
     api('api=gecmis&k=' + encodeURIComponent(K) + '&s=' + encodeURIComponent(sube) + '&o=' + encodeURIComponent(ogr)).then(function (d) {
       var h = '<div class="kart"><h3>' + e(d.ogrenci) + ' <span style="font-weight:400;color:#666">(' + e(d.sube) + ')</span></h3>' +
         '<div class="alt">' + d.gorusmeler.length + ' görüşme kaydı</div></div>';
+      var BAS_SON = h.length;
       if (d.beklenen.length) {
         h += '<div class="kart"><h3>Takvimdeki aramalar</h3>' + d.beklenen.map(function (b) {
           var c = /apıldı/.test(b[3]) ? 'y' : (b[3] === 'Eksik' ? 'k' : (b[3] === 'Devam ediyor' ? 's' : ''));
           return '<div class="satir"><div><div class="ad" style="font-size:14px">' + e(b[1]) + '</div><div class="alt">' + e(b[0]) + ' · bitiş ' + trTarih(b[2]) + '</div></div><span class="rozet ' + c + '">' + e(b[3]) + '</span></div>';
         }).join('') + '</div>';
       }
-      h += denemeKartHtml(d.denemeler || []);
-      h += '<div class="kart"><h3>Görüşmeler</h3>';
-      if (!d.gorusmeler.length) h += '<div class="bos">Bu öğrenci için girilmiş görüşme yok.</div>';
+      // ---- Öğretmenlere göre: kim kaç kez aradı, en son ne zaman, hangi konular ----
+      var OG = {}, sira = [];
+      function og(ad) { var k = String(ad || '').trim(); if (!OG[k]) { OG[k] = { ad: k, n: 0, u: 0, son: '', rol: [], konu: [], beklenen: 0 }; sira.push(k); } return OG[k]; }
       d.gorusmeler.forEach(function (g) {
-        h += notKart(e(g[1]) + ' <span style="font-weight:400;color:#666">· ' + e(g[2]) + '</span>', trTarih(g[0]) + ' · ' + e(g[3]) + ' · ' + e(g[4]) + (g[5] ? ' (' + e(g[5]) + ')' : '') + ' · ' + e(g[6]), g[7], g[8], g[9], g[10]);
+        var o = og(g[1]); o.n++; if (g[0] > o.son) o.son = g[0];
+        if (g[2] && o.rol.indexOf(g[2]) < 0) o.rol.push(g[2]);
+        String(g[7] || '').split(/\s*,\s*/).forEach(function (k) { if (k && o.konu.indexOf(k) < 0) o.konu.push(k); });
       });
-      $('sGecmis').innerHTML = h + '</div>';
+      (d.ulasilamayan || []).forEach(function (u) { og(u[1]).u++; });
+      d.beklenen.forEach(function (b) { og(b[0]).beklenen++; });
+      var OL = sira.map(function (k) { return OG[k]; }).sort(function (a, b) { return b.n - a.n || a.ad.localeCompare(b.ad, 'tr'); });
+      if (OL.length) {
+        h = h.slice(0, BAS_SON) + '<div class="kart"><h3>Öğretmenlere göre görüşmeler</h3><p class="bilgi" style="margin:0 0 6px">Öğretmene dokunun: aşağıda yalnızca onun görüşme notları listelenir.</p>' +
+          OL.map(function (o) {
+            return '<div class="satir tik og-satir" data-og="' + e(o.ad) + '"><div style="flex:1;min-width:0"><div class="ad" style="font-size:15px">' + e(o.ad) + '</div>' +
+              '<div class="alt">' + (o.rol.length ? e(o.rol.join(', ')) + ' · ' : '') + (o.son ? 'son görüşme ' + trTarih(o.son) : 'henüz görüşme notu yok') +
+              (o.u ? ' · <span style="color:#c62828">' + o.u + ' kez ulaşılamadı</span>' : '') + '</div>' +
+              (o.konu.length ? '<div class="alt" style="margin-top:2px">Konular: ' + e(o.konu.join(', ')) + '</div>' : '') + '</div>' +
+              '<span class="rozet ' + (o.n ? 'y' : 'k') + '" style="flex:none">' + o.n + ' görüşme</span></div>';
+          }).join('') + '</div>' + h.slice(BAS_SON);
+      }
+      h += denemeKartHtml(d.denemeler || []);
+      h += '<div class="kart" id="sGorusmeler"><h3>Görüşmeler <span id="sFiltre" style="font-weight:400;color:#666;font-size:14px"></span></h3><div id="sNotlar"></div></div>';
+      $('sGecmis').innerHTML = h;
+      function notlar(filtre) {
+        var L = d.gorusmeler.filter(function (g) { return !filtre || String(g[1]).trim() === filtre; });
+        var U = (d.ulasilamayan || []).filter(function (u) { return !filtre || String(u[1]).trim() === filtre; });
+        $('sFiltre').innerHTML = filtre ? '· ' + e(filtre) + ' <button type="button" id="sTumu" style="margin-left:6px;border:0;background:#eef0fb;color:#262f6c;font-weight:700;border-radius:8px;padding:3px 10px">Tümü</button>' : '';
+        var x = L.length ? '' : '<div class="bos">' + (filtre ? 'Bu öğretmenin bu öğrenci için görüşme notu yok.' : 'Bu öğrenci için girilmiş görüşme yok.') + '</div>';
+        L.forEach(function (g) {
+          x += notKart(e(g[1]) + ' <span style="font-weight:400;color:#666">· ' + e(g[2]) + '</span>', trTarih(g[0]) + ' · ' + e(g[3]) + ' · ' + e(g[4]) + (g[5] ? ' (' + e(g[5]) + ')' : '') + ' · ' + e(g[6]), g[7], g[8], g[9], g[10]);
+        });
+        if (U.length) x += '<div class="alt" style="margin-top:10px;font-weight:700;color:#c62828">Ulaşılamayan aramalar</div>' + U.map(function (u) {
+          return '<div class="satir"><div><div class="ad" style="font-size:14px">' + e(u[1]) + '</div><div class="alt">' + trTarih(u[0]) + ' · ' + e(u[2]) + ' · ' + e(u[3]) + (u[4] ? ' (' + e(u[4]) + ')' : '') + '</div></div><span class="rozet k">Ulaşılamadı</span></div>';
+        }).join('');
+        $('sNotlar').innerHTML = x;
+        var t = $('sTumu'); if (t) t.addEventListener('click', function () { notlar(''); });
+      }
+      notlar('');
+      Array.prototype.forEach.call(document.querySelectorAll('#sGecmis .og-satir'), function (r) {
+        r.addEventListener('click', function () { notlar(r.dataset.og); $('sGorusmeler').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      });
     }).catch(function (h) { $('sGecmis').innerHTML = '<div class="kart">' + e(h.message) + '</div>'; });
   }
 
