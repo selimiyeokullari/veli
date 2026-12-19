@@ -536,6 +536,19 @@
   .nm-os { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f1f6; } .nm-os:last-child { border-bottom: 0; }
   .nm-os > div { flex: 1; } .nm-os b { display: block; font-size: 15px; } .nm-os span { display: block; font-size: 12.5px; color: var(--soluk); margin: 2px 0 5px; }
   .nm-os em { font-style: normal; font-weight: 800; font-size: 17px; color: #2b8a3e; min-width: 46px; text-align: right; } .nm-os em.dus { color: #c62828; }
+  /* ---- Arama dönemi tamamlandı: teşekkür ekranı ---- */
+  #tesekkur { position: fixed; inset: 0; z-index: 200; background: rgba(20,24,60,.62); display: flex; align-items: center; justify-content: center; padding: 22px; animation: tkAc .3s ease; overflow: hidden; }
+  #tesekkur.kapan { opacity: 0; transition: opacity .3s; }
+  .tk-kutu { position: relative; background: #fff; border-radius: 26px; padding: 28px 24px 22px; max-width: 380px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.3); animation: tkZip .5s cubic-bezier(.2,1.4,.4,1); }
+  .tk-ik { font-size: 54px; line-height: 1; }
+  .tk-kutu h2 { margin: 12px 0 10px; font-size: 23px; color: #262f6c; }
+  .tk-kutu p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.5; color: #4a4f6a; }
+  .tk-imza { margin-top: 6px; font-size: 13px; font-weight: 700; color: #ef5488; }
+  .tk-kutu button { margin-top: 16px; width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 17px; font-weight: 800; background: #262f6c; color: #fff; }
+  .tk-konf i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: tkDus 2.6s linear forwards; }
+  @keyframes tkDus { to { transform: translateY(110vh) rotate(540deg); } }
+  @keyframes tkAc { from { opacity: 0; } }
+  @keyframes tkZip { from { transform: scale(.6); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -829,6 +842,7 @@
     doldur($('konu'), V.konular);
     donemleriKur(); yeniIslemNo();
     setTimeout(bekleyenKontrol, 400);
+    setTimeout(oncedenBitenler, 1500);
   }
 
   function ogrMu(dn) { return dn.indexOf('Öğrenci görüşmesi') === 0 || dn === OGR; }
@@ -840,6 +854,42 @@
   function adAnahtar(s) {   // sunucudaki isimAnahtar_ ile aynı
     var m = { 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
     return String(s || '').toLocaleUpperCase('tr').replace(/[ÇĞİÖŞÜÂÎÛ]/g, function (c) { return m[c]; }).replace(/[^A-Z]/g, '');
+  }
+  // Arama dönemindeki son veli de arandıysa: bir kereye mahsus teşekkür ekranı
+  function donemBittiMi(dn) {
+    if (TUR === 'rehber' || !V || !V.gorevler) return;
+    var G = V.gorevler.filter(function (g) { return g[0].trim() === dn; }); if (!G.length) return;
+    var yp = {}; V.yapilan.forEach(function (k) { yp[k] = 1; });
+    if (G.some(function (g) { return !yp[dn + '|' + adAnahtar(g[4])]; })) return;
+    var anahtar = 'tesekkur_' + adAnahtar(V.ad) + '_' + dn;
+    try { if (localStorage.getItem(anahtar)) return; localStorage.setItem(anahtar, '1'); } catch (z) {}
+    var sayi = {}; G.forEach(function (g) { sayi[adAnahtar(g[4])] = 1; });
+    tesekkurGoster(dn, Object.keys(sayi).length);
+  }
+  // Güncelleme öncesi bitirilmiş son dönem(ler): uygulama ilk açılışta bir kez teşekkür
+  function oncedenBitenler() {
+    if (TUR === 'rehber' || !V || !V.gorevler || !V.yapilan || demoMu() || $('tesekkur')) return;
+    var b = V.bugun, d = {};
+    V.gorevler.forEach(function (g) { var k = g[0].trim(); if (!d[k]) d[k] = { bas: g[1], bit: g[2], ogr: {} }; d[k].ogr[adAnahtar(g[4])] = 1; });
+    var basl = Object.keys(d).filter(function (k) { return d[k].bas && d[k].bas <= b; });
+    var sonBiten = basl.filter(function (k) { return d[k].bit < b; }).reduce(function (m, k) { return d[k].bit > m ? d[k].bit : m; }, '');
+    var yp = {}; V.yapilan.forEach(function (k) { yp[k] = 1; });
+    var bitti = basl.filter(function (k) { return (d[k].bit >= b || d[k].bit === sonBiten) && Object.keys(d[k].ogr).every(function (o) { return yp[k + '|' + o]; }); });
+    var goster = bitti.filter(function (k) { try { return !localStorage.getItem('tesekkur_' + adAnahtar(V.ad) + '_' + k); } catch (z) { return false; } });
+    if (!goster.length) return;
+    goster.forEach(function (k) { try { localStorage.setItem('tesekkur_' + adAnahtar(V.ad) + '_' + k, '1'); } catch (z) {} });
+    tesekkurGoster(goster.join(' ve '), goster.reduce(function (t, k) { return t + Object.keys(d[k].ogr).length; }, 0));
+  }
+  function tesekkurGoster(dn, kac) {
+    var ad = String(V.ad || '').split(' ')[0]; ad = ad.charAt(0) + ad.slice(1).toLocaleLowerCase('tr');
+    var k = document.createElement('div'); k.id = 'tesekkur';
+    var konf = ''; for (var i = 0; i < 40; i++) konf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (Math.random() * 1.5).toFixed(2) + 's;background:' + ['#ef5488', '#262f6c', '#f5b301', '#2b8a3e', '#1c7ed6'][i % 5] + '"></i>';
+    k.innerHTML = '<div class="tk-konf">' + konf + '</div><div class="tk-kutu"><div class="tk-ik">🎉</div><h2>Teşekkürler ' + guvenli(ad) + ' Hocam!</h2>' +
+      '<p><b>' + guvenli(dn) + '</b> dönemindeki <b>' + kac + ' öğrencinizin</b> velisiyle görüşmelerinizi tamamladınız.</p>' +
+      '<p>Velilerimizle kurduğunuz bu düzenli iletişim, öğrencilerimizin gelişimine en büyük katkıdır. Emeğiniz için içtenlikle teşekkür ederiz. 💙</p>' +
+      '<div class="tk-imza">Selimiye Okulları İdaresi</div><button type="button" id="tkKapat">Rica ederim</button></div>';
+    document.body.appendChild(k);
+    $('tkKapat').addEventListener('click', function () { k.classList.add('kapan'); setTimeout(function () { k.remove(); }, 300); });
   }
   function donemleriKur() {
     var t = $('tarih').value, liste;
@@ -972,7 +1022,7 @@
     api('', { islem: 'kaydet', k: K, n: n, islemNo: islemNo }, 45000).then(function (s) {
       try { localStorage.removeItem(bekleyenAnahtar()); } catch (z) {}
       yeniIslemNo(); KAYIT_BITTI = true;
-      if (V && V.yapilan) V.yapilan.push(String(n.donem).trim() + '|' + adAnahtar(n.ogrenci));   // dönem tamamlandıysa listeden düşsün
+      if (V && V.yapilan) { V.yapilan.push(String(n.donem).trim() + '|' + adAnahtar(n.ogrenci)); donemBittiMi(String(n.donem).trim()); }   // dönem tamamlandıysa listeden düşsün + teşekkür
       bant('yesil', '✅ KAYDEDİLDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(n.ogrenci) + ' (' + guvenli(n.sinif) + ')</span><br><button type="button" onclick="yeniNot()">+ Yeni not gir</button>');
       $('form').classList.add('gizli');
       window.scrollTo(0, 0);
