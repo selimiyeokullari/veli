@@ -837,13 +837,21 @@
     return (V.ogrListe || []).filter(function (x) { return (x[2] === 'Mentör') === m; });
   }
 
+  function adAnahtar(s) {   // sunucudaki isimAnahtar_ ile aynı
+    var m = { 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
+    return String(s || '').toLocaleUpperCase('tr').replace(/[ÇĞİÖŞÜÂÎÛ]/g, function (c) { return m[c]; }).replace(/[^A-Z]/g, '');
+  }
   function donemleriKur() {
     var t = $('tarih').value, liste;
     if (TUR === 'rehber') { liste = ['Veli görüşmesi', OGR]; }
     else {
       var d = {};
-      V.gorevler.forEach(function (g) { if (!d[g[0]]) d[g[0]] = { bas: g[1], bit: g[2] }; });
-      liste = Object.keys(d).filter(function (x) { return t && d[x].bas <= t; })
+      var yp = {}; (V.yapilan || []).forEach(function (k) { yp[k] = 1; });
+      V.gorevler.forEach(function (g) {
+        if (!d[g[0]]) d[g[0]] = { bas: g[1], bit: g[2], kalan: 0 };
+        if (!yp[g[0].trim() + '|' + adAnahtar(g[4])]) d[g[0]].kalan++;   // henüz notu girilmemiş öğrenci
+      });
+      liste = Object.keys(d).filter(function (x) { return t && d[x].bas <= t && (d[x].kalan > 0 || !V.yapilan); })
         .sort(function (a, b) {
           var aa = d[a].bit >= t, bb = d[b].bit >= t;
           if (aa !== bb) return aa ? -1 : 1;
@@ -964,6 +972,7 @@
     api('', { islem: 'kaydet', k: K, n: n, islemNo: islemNo }, 45000).then(function (s) {
       try { localStorage.removeItem(bekleyenAnahtar()); } catch (z) {}
       yeniIslemNo(); KAYIT_BITTI = true;
+      if (V && V.yapilan) V.yapilan.push(String(n.donem).trim() + '|' + adAnahtar(n.ogrenci));   // dönem tamamlandıysa listeden düşsün
       bant('yesil', '✅ KAYDEDİLDİ<br><span style="font-weight:600;font-size:16px">' + guvenli(n.ogrenci) + ' (' + guvenli(n.sinif) + ')</span><br><button type="button" onclick="yeniNot()">+ Yeni not gir</button>');
       $('form').classList.add('gizli');
       window.scrollTo(0, 0);
