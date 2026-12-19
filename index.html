@@ -294,6 +294,7 @@
   /* ---- Demo öğretmen modu ---- */
   .y-demo-serit { position: sticky; top: 0; z-index: 40; background: var(--pem); color: #fff; font-size: 13px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .y-demo-serit button { background: #fff; color: var(--pem); border: 0; border-radius: 14px; padding: 6px 12px; font-weight: 800; font-size: 13px; flex: none; }
+  .y-demo-serit span { flex: 1; } .y-demo-serit #ySeritDeg { background: rgba(255,255,255,.22); color: #fff; margin-right: -4px; }
   body.demoModu header { top: 34px; }
   #yDemoListe, #yVeliListe { margin: -2px 0 10px; }
   #yVeliListe input { margin-bottom: 8px; }
@@ -2149,7 +2150,8 @@
     var ad = (V && V.ad) || '';
     $('yAd').textContent = ad;
     $('yRol').textContent = DEMO ? 'Demo öğretmen modu · yalnızca görüntüleme' : TUR === 'idare' ? 'İdare' : TUR === 'rehber' ? 'Rehber öğretmen' : 'Öğretmen';
-    $('yDemo').classList.toggle('gizli', TUR !== 'idare' || !!DEMO);
+    $('yDemo').classList.toggle('gizli', TUR !== 'idare' && !DEMO);
+    $('yDemo').textContent = DEMO ? '🔁 Başka öğretmene geç' : '🎓 Demo öğretmen moduna geç';
     $('yDemoCik').classList.toggle('gizli', !DEMO);
     $('ySifre').classList.toggle('gizli', !!DEMO); $('yCikis').classList.toggle('gizli', !!DEMO);
     $('yDemoListe').classList.add('gizli');
@@ -2167,9 +2169,11 @@
   // ---- Demo öğretmen modu: idareci bir öğretmenin ekranlarını gerçek verilerle, kayıt yapmadan inceler ----
   $('yDemo').addEventListener('click', function () {
     var l = $('yDemoListe'); l.classList.remove('gizli'); l.innerHTML = '<div class="bos">Öğretmen listesi yükleniyor…</div>';
-    api('api=demoListe&k=' + encodeURIComponent(K)).then(function (liste) {
+    var asil = K; if (DEMO) { try { asil = localStorage.getItem('yDemoAsil') || ''; } catch (x) { asil = ''; } if (!asil) asil = K.split(AYRAC)[0]; }   // demodayken idareci anahtarıyla listele
+    api('api=demoListe&k=' + encodeURIComponent(asil)).then(function (liste) {
       l.innerHTML = '<input type="search" id="yDemoAra" placeholder="Öğretmen ara…"><div class="y-demo-liste">' + liste.map(function (x) {
-        return '<button type="button" data-ad="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.tur) + (x.kademe ? ' · kademe idarecisi' : '') + '</span></button>';
+        var su = DEMO && buyuk(x.ad) === buyuk(DEMO);
+        return '<button type="button" data-ad="' + e(x.ad) + '"' + (su ? ' disabled style="opacity:.5"' : '') + '><b>' + e(x.ad) + (su ? ' (şu an)' : '') + '</b><span>' + e(x.tur) + (x.kademe ? ' · kademe idarecisi' : '') + '</span></button>';
       }).join('') + '</div>';
       $('yDemoAra').addEventListener('input', function () {
         var q = buyuk($('yDemoAra').value);
@@ -2177,8 +2181,8 @@
       });
       Array.prototype.forEach.call(l.querySelectorAll('[data-ad]'), function (b) {
         b.addEventListener('click', function () {
-          try { localStorage.setItem('yDemoAsil', K); localStorage.removeItem('veliV'); localStorage.removeItem('yAna'); } catch (x) {}
-          anahtarSakla(K + AYRAC + encodeURIComponent(b.dataset.ad));
+          try { localStorage.setItem('yDemoAsil', asil); localStorage.removeItem('veliV'); localStorage.removeItem('yAna'); } catch (x) {}
+          anahtarSakla(asil + AYRAC + encodeURIComponent(b.dataset.ad));
           location.replace(location.pathname);
         });
       });
@@ -2209,9 +2213,10 @@
   $('yDemoCik').addEventListener('click', demodanCik);
   if (DEMO) {
     var serit = document.createElement('div'); serit.className = 'y-demo-serit';
-    serit.innerHTML = '<span><b>DEMO</b> · ' + e(DEMO) + ' olarak görüntülüyorsunuz · kayıt yapılmaz</span><button type="button">Çık</button>';
+    serit.innerHTML = '<span><b>DEMO</b> · ' + e(DEMO) + ' olarak görüntülüyorsunuz · kayıt yapılmaz</span><button type="button" id="ySeritDeg">Değiştir</button><button type="button" id="ySeritCik">Çık</button>';
     document.body.insertBefore(serit, document.body.firstChild);
-    serit.querySelector('button').addEventListener('click', demodanCik);
+    $('ySeritCik').addEventListener('click', demodanCik);
+    $('ySeritDeg').addEventListener('click', function () { profilAc(); $('yDemo').click(); });
     document.body.classList.add('demoModu');
   }
 
