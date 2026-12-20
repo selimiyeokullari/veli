@@ -39,6 +39,16 @@
   .cipler button.secili { background: var(--lac); border-color: var(--lac); color: #fff; }
   .sekmeler { display: flex; gap: 6px; background: #e4e7f2; padding: 4px; border-radius: 14px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 5; }
   .sekmeler button { white-space: nowrap; flex: 1; font-size: 13px !important; border: 0; background: transparent; padding: 10px 4px; border-radius: 11px; font-size: 14px; font-weight: 700; color: #5b6285; }
+  .sekmeler.yurt { overflow-x: auto; scrollbar-width: none; } .sekmeler.yurt::-webkit-scrollbar { display: none; }
+  .sekmeler.yurt button { flex: none; padding: 10px 12px; }
+  .ny-hafta { margin-bottom: 12px; } .ny-hafta h4 { margin: 0 0 8px; font-size: 14px; color: var(--lac); }
+  .ny-t { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+  .ny-t th { color: #8a90ad; font-weight: 700; padding: 3px 0; font-size: 12px; } .ny-t td { padding: 7px 0; border-top: 1px solid #f0f1f6; font-weight: 800; }
+  .ny-t td.v { text-align: left; color: #5b6285; font-weight: 700; font-size: 12px; }
+  .ny-G { color: #2b8a3e; } .ny-Y { color: #c62828; background: #fff0f0; } .ny-M { color: #1c7ed6; } .ny-O { color: #9a9db3; }
+  .di-s { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #f0f1f6; } .di-s:first-of-type { border-top: 0; }
+  .di-s > div { flex: 1; } .di-s b { display: block; font-size: 15px; } .di-s span { font-size: 12.5px; color: #6b7190; }
+  .di-s em { font-style: normal; font-size: 22px; font-weight: 800; color: var(--lac); min-width: 56px; text-align: right; } .di-s em small { font-size: 12px; color: #8a90ad; }
   .sekmeler button.secili { background: #fff; color: var(--lac); box-shadow: 0 1px 4px rgba(38,47,108,.15); }
   .baslik { font-size: 13px; color: var(--gri); font-weight: 700; margin: 4px 2px 10px; text-transform: uppercase; letter-spacing: .4px; }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -251,10 +261,63 @@
     if (!D) return;
     var L = D.denemeler || [];
     $('lgsAlan').innerHTML = lgsKart() + yaklasanKart();
+    yurtSekmeleri();
     if (SEKME === 'takvim') { $('icerik').innerHTML = takvimCiz(L); baglantilar(); return; }
+    if (SEKME === 'namaz' && D.yurt && D.yurt.namaz) { $('icerik').innerHTML = namazCiz(D.yurt.namaz); return; }
+    if (SEKME === 'dersici' && D.yurt && D.yurt.atolye) { $('icerik').innerHTML = dersIciCiz(D.yurt.atolye); return; }
     if (!L.length) { $('icerik').innerHTML = '<div class="kart">Henüz sisteme girilmiş deneme sonucu yok.</div>'; baglantilar(); return; }
     $('icerik').innerHTML = SEKME === 'son' ? sonCiz(L) : SEKME === 'gelisim' ? gelisimCiz(L) : tumCiz(L);
     baglantilar();
+  }
+  // ---- Yurt yetkilisi: namaz yoklaması ve ders içi puanlar ----
+  function yurtSekmeleri() {
+    var sk = $('sekmeler'), Y = D.yurt || {}, iste = [];
+    if (Y.namaz) iste.push(['namaz', 'Namaz']);
+    if (Y.atolye) iste.push(['dersici', 'Ders İçi']);
+    sk.classList.toggle('yurt', iste.length > 0);
+    ['namaz', 'dersici'].forEach(function (k) {
+      var b = sk.querySelector('[data-s="' + k + '"]'), var_ = iste.some(function (x) { return x[0] === k; });
+      if (b && !var_) b.remove();
+    });
+    iste.forEach(function (x) {
+      if (sk.querySelector('[data-s="' + x[0] + '"]')) return;
+      var b = document.createElement('button'); b.dataset.s = x[0]; b.textContent = x[1]; sk.appendChild(b);
+      b.addEventListener('click', function () { SEKME = b.dataset.s; sk.querySelectorAll('button').forEach(function (y) { y.classList.toggle('secili', y === b); }); ciz(); });
+    });
+    if ((SEKME === 'namaz' && !Y.namaz) || (SEKME === 'dersici' && !Y.atolye)) {
+      SEKME = 'son'; sk.querySelectorAll('button').forEach(function (y) { y.classList.toggle('secili', y.dataset.s === 'son'); });
+    }
+  }
+  function namazCiz(N) {
+    var t = N.toplam, pay = t.g + t.y, p = pay ? Math.round(t.g * 100 / pay) : null;
+    var h = '<div class="baslik">Namaz yoklaması</div><div class="tiles">' +
+      '<div class="tile"><b>' + (p == null ? '—' : '%' + p) + '</b><span>Katılım oranı</span></div>' +
+      '<div class="tile"><b>' + t.g + '</b><span>Geldi</span></div>' +
+      '<div class="tile"><b style="color:' + (t.y ? '#c62828' : 'inherit') + '">' + t.y + '</b><span>Gelmedi</span></div>' +
+      '<div class="tile"><b>' + (t.m + t.o) + '</b><span>İzinli / okulda yok</span></div></div>';
+    var K = { 'Geldi': ['G', '✓'], 'Gelmedi': ['Y', '✗'], 'İzinli': ['M', 'İz'], 'Muaf-İzinli': ['M', 'İz'], 'Okula gelmedi': ['O', '–'] };
+    h += '<div class="kart">';
+    N.haftalar.forEach(function (w) {
+      var g = w.gunler, bas = new Date(g[0] + 'T12:00:00'), bit = new Date(g[4] + 'T12:00:00');
+      h += '<div class="ny-hafta"><h4>' + bas.getDate() + (bas.getMonth() !== bit.getMonth() ? ' ' + AYLAR[bas.getMonth()] : '') + ' – ' + bit.getDate() + ' ' + AYLAR[bit.getMonth()] + '</h4><table class="ny-t"><tr><th></th>' +
+        g.map(function (x) { return '<th>' + ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date(x + 'T12:00:00').getDay()] + '</th>'; }).join('') + '</tr>' +
+        N.vakitler.map(function (v) {
+          return '<tr><td class="v">' + e(v) + '</td>' + g.map(function (x) { var k = K[w.d[x + '|' + v]]; return '<td class="' + (k ? 'ny-' + k[0] : '') + '">' + (k ? k[1] : '') + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</table></div>';
+    });
+    h += '</div><p class="not" style="margin-top:0">✓ geldi · ✗ gelmedi · İz izinli · – okula gelmedi · boş: yoklama alınmadı. Katılım oranına izinli ve okula gelinmeyen vakitler katılmaz.</p>';
+    return h;
+  }
+  function dersIciCiz(A) {
+    function etiket(o) { var l = ''; (A.olcek || []).forEach(function (b) { if (o >= b[0]) l = b[1]; }); return l; }
+    var h = '<div class="baslik">Ders içi değerlendirme (0–20)</div><div class="kart">';
+    if (!A.haftalar.length) h += '<div style="color:#6b7190">Henüz puan girilmemiş.</div>';
+    A.haftalar.forEach(function (w) {
+      h += '<div class="di-s"><div><b>' + e(w.hafta) + '</b><span>' + (w.ort == null ? 'Puan girilmedi' : w.n + ' ders puanı' + (w.ort != null ? ' · ' + e(etiket(w.ort)) : '')) +
+        (w.gelmedi ? ' · <span style="color:#c62828">' + w.gelmedi + ' derse gelmedi</span>' : '') + (w.tamam ? '' : ' · hafta sürüyor') + '</span></div>' +
+        '<em>' + (w.ort == null ? '—' : sayi(w.ort)) + '<small>/20</small></em></div>';
+    });
+    return h + '</div><p class="not" style="margin-top:0">Haftalık ortalama, öğrencinin o hafta atölye derslerinden aldığı puanların ortalamasıdır.</p>';
   }
   function dersler(x) { return Object.keys(x.d || {}); }
   function yuzde(net, soru) { return soru ? Math.max(0, Math.min(100, net / soru * 100)) : null; }
