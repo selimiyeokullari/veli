@@ -549,6 +549,8 @@
   @keyframes tkDus { to { transform: translateY(110vh) rotate(540deg); } }
   @keyframes tkAc { from { opacity: 0; } }
   @keyframes tkZip { from { transform: scale(.6); opacity: 0; } }
+  .tk-gul { display: inline-block; margin-left: 4px; animation: tkGul 1.6s ease-in-out infinite; }
+  @keyframes tkGul { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-12deg) scale(1.15); } }
 </style>
 </head>
 <body>
@@ -887,7 +889,7 @@
     k.innerHTML = '<div class="tk-konf">' + konf + '</div><div class="tk-kutu"><div class="tk-ik">🎉</div><h2>Teşekkürler ' + guvenli(ad) + ' Hocam!</h2>' +
       '<p><b>' + guvenli(dn) + '</b> dönemindeki <b>' + kac + ' öğrencinizin</b> velisiyle görüşmelerinizi tamamladınız.</p>' +
       '<p>Velilerimizle kurduğunuz bu düzenli iletişim, öğrencilerimizin gelişimine en büyük katkıdır. Emeğiniz için içtenlikle teşekkür ederiz. 💙</p>' +
-      '<div class="tk-imza">Selimiye Okulları İdaresi</div><button type="button" id="tkKapat">Rica ederim</button></div>';
+      '<div class="tk-imza">Selimiye Okulları İdaresi</div><button type="button" id="tkKapat">Rica ederim <span class="tk-gul">😊</span></button></div>';
     document.body.appendChild(k);
     $('tkKapat').addEventListener('click', function () { k.classList.add('kapan'); setTimeout(function () { k.remove(); }, 300); });
   }
