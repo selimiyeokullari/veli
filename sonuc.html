@@ -52,6 +52,15 @@
   .hz-ogr:first-of-type { border-top: 0; } .hz-ogr > div { flex: 1; min-width: 0; } .hz-ogr b { display: block; font-size: 15px; } .hz-ogr > div > span { display: block; font-size: 12.5px; color: #6b7190; margin-top: 2px; }
   .hz-ogr em { font-style: normal; font-weight: 800; font-size: 16px; color: var(--lac); white-space: nowrap; } .hz-ogr em small { font-size: 11px; color: #8a90ad; } .hz-ogr em i { font-size: 11px; }
   .hz-ogr.uy em { color: #c62828; }
+  .nh-nav { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
+  .nh-nav b { font-size: 16px; color: var(--lac); }
+  .nh-nav button { border: 0; background: #eef0fb; color: var(--lac); font-size: 22px; font-weight: 800; width: 44px; height: 40px; border-radius: 10px; } .nh-nav button:disabled { opacity: .3; }
+  .nh-k { padding: 12px 8px; } .nh-k h3 { margin: 2px 6px 6px; }
+  .nh-t { overflow-x: auto; } .nh-t table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+  .nh-t th { font-weight: 700; color: #5b6285; padding: 3px 1px; text-align: center; } .nh-t th small { font-weight: 500; color: #9a9db3; } .nh-t th.v { font-size: 10px; color: #9a9db3; }
+  .nh-t td { border-bottom: 1px solid #f0f1f6; padding: 6px 2px; text-align: center; font-weight: 800; }
+  .nh-t td.ad { text-align: left; white-space: nowrap; font-weight: 700; padding-right: 6px; position: sticky; left: 0; background: #fff; max-width: 140px; overflow: hidden; text-overflow: ellipsis; color: var(--lac); }
+  .nh-t td.or { color: #2b8a3e; padding-left: 6px; } .nh-t td.or.dus { color: #c62828; } .nh-t tr[data-o] { cursor: pointer; }
   .sekmeler.yurt { overflow-x: auto; scrollbar-width: none; } .sekmeler.yurt::-webkit-scrollbar { display: none; }
   .sekmeler.yurt button { flex: none; padding: 10px 12px; }
   .ny-hafta { margin-bottom: 12px; } .ny-hafta h4 { margin: 0 0 8px; font-size: 14px; color: var(--lac); }
@@ -339,7 +348,44 @@
       '<p class="not">Bir bölüme girip öğrenciye dokunduğunuzda o öğrencinin ayrıntılı sonuçları açılır.</p>';
     $('hzAlan').querySelectorAll('[data-hz]').forEach(function (b) { b.addEventListener('click', function () { hzListe(b.dataset.hz); window.scrollTo(0, 0); }); });
   }
+  // Namaz: idaredeki "Haftalık" çizelgenin aynısı (yalnızca Hazırpınar öğrencileri)
+  var HZNH = '';
+  function hzNamaz(h) {
+    HZLISTE = 'namaz'; HZDETAY = false; goster('sonuc'); hzGoster(true); HZNH = h || HZNH || '';
+    var bas = '<button type="button" class="hz-geri" id="hzAnaDon">‹ Hazırpınar ana ekranı</button><div class="baslik">Namaz Yoklamaları</div>';
+    $('hzAlan').innerHTML = bas + '<div class="yukleniyor">Yükleniyor…</div>';
+    $('hzAnaDon').addEventListener('click', hzAna);
+    api('api=yurtNamaz&k=' + encodeURIComponent(K) + (HZ ? '&hz=1' : '') + '&h=' + encodeURIComponent(HZNH)).then(function (v) {
+      if (HZLISTE !== 'namaz' || HZDETAY) return;
+      HZNH = v.haftaBasi;
+      var gk = function (g, n) { var t = new Date(g + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); };
+      var tr = function (g) { var p = g.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; };
+      var onc = gk(v.haftaBasi, -7), snr = gk(v.haftaBasi, 7), GN = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+      var KD = { 'Geldi': ['G', '✓'], 'Gelmedi': ['Y', '✗'], 'İzinli': ['M', 'İz'], 'Muaf-İzinli': ['M', 'İz'], 'Okula gelmedi': ['O', '–'] };
+      var x = bas + '<div class="kart nh-nav"><button type="button" data-h="' + onc + '">‹</button><b>' + tr(v.hafta[0]) + ' – ' + tr(v.hafta[4]) + '</b>' +
+        '<button type="button" data-h="' + snr + '"' + (snr > v.bugun ? ' disabled' : '') + '>›</button></div>' +
+        '<p class="not" style="margin:0 2px 10px;text-align:left">Her gün için iki kutu: <b>Ö</b>ğle ve <b>İ</b>kindi. <span class="ny-G">✓</span> geldi · <span class="ny-Y">✗</span> gelmedi · <span class="ny-M">İz</span> izinli · <span class="ny-O">–</span> okula gelmedi · boş: yoklama alınmadı. Öğrenciye dokununca ayrıntısı açılır.</p>';
+      if (!v.subeler.length) x += '<div class="kart">Namaz yoklaması alınan şubede öğrenci yok.</div>';
+      v.subeler.forEach(function (S) {
+        x += '<div class="kart nh-k"><h3>' + e(S.sube) + '</h3><div class="nh-t"><table><thead><tr><th></th>' +
+          v.hafta.map(function (g) { return '<th colspan="2">' + GN[new Date(g + 'T12:00:00').getDay()] + '<br><small>' + g.slice(8) + '.' + g.slice(5, 7) + '</small></th>'; }).join('') + '<th>Katılım</th></tr><tr><th></th>' +
+          v.hafta.map(function () { return '<th class="v">ö</th><th class="v">i</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+        S.ogrenciler.forEach(function (o) {
+          var gl = 0, yk = 0;
+          x += '<tr data-o="' + e(o.ad) + '"><td class="ad">' + e(o.ad) + '</td>' + v.hafta.map(function (g) {
+            return v.vakitler.map(function (vk) { var k = KD[o.d[g + '|' + vk]]; if (k && k[0] === 'G') gl++; if (k && k[0] === 'Y') yk++; return '<td class="ny-' + (k ? k[0] : '') + '">' + (k ? k[1] : '') + '</td>'; }).join('');
+          }).join('') + '<td class="or ' + (gl + yk && gl / (gl + yk) < .5 ? 'dus' : '') + '">' + (gl + yk ? '%' + Math.round(gl * 100 / (gl + yk)) : '—') + '</td></tr>';
+        });
+        x += '</tbody></table></div></div>';
+      });
+      $('hzAlan').innerHTML = x;
+      $('hzAnaDon').addEventListener('click', hzAna);
+      $('hzAlan').querySelectorAll('[data-h]').forEach(function (b) { b.addEventListener('click', function () { hzNamaz(b.dataset.h); }); });
+      $('hzAlan').querySelectorAll('tr[data-o]').forEach(function (r) { r.addEventListener('click', function () { hzDetay(r.dataset.o, 'namaz'); }); });
+    }).catch(function (h2) { $('hzAlan').innerHTML = bas + '<div class="kart">' + e(h2.message) + '</div>'; $('hzAnaDon').addEventListener('click', hzAna); });
+  }
   function hzListe(tur) {
+    if (tur === 'namaz') return hzNamaz();
     HZLISTE = tur; HZDETAY = false; goster('sonuc'); hzGoster(true);
     var O = HZV.ogrenciler.slice(), sb = [];
     O.forEach(function (o) { if (sb.indexOf(o.sube) < 0) sb.push(o.sube); }); sb.sort();
