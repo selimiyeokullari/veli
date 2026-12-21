@@ -39,6 +39,19 @@
   .cipler button.secili { background: var(--lac); border-color: var(--lac); color: #fff; }
   .sekmeler { display: flex; gap: 6px; background: #e4e7f2; padding: 4px; border-radius: 14px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 5; }
   .sekmeler button { white-space: nowrap; flex: 1; font-size: 13px !important; border: 0; background: transparent; padding: 10px 4px; border-radius: 11px; font-size: 14px; font-weight: 700; color: #5b6285; }
+  .hz-kart { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff; border: 0; border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(38,47,108,.07); font: inherit; color: inherit; }
+  .hz-kart .hz-ik { width: 50px; height: 50px; border-radius: 15px; background: var(--lac); display: flex; align-items: center; justify-content: center; flex: none; }
+  .hz-kart[data-hz="dersici"] .hz-ik { background: #ef5488; } .hz-kart[data-hz="namaz"] .hz-ik { background: #2b8a3e; }
+  .hz-kart svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hz-kart > div { flex: 1; min-width: 0; } .hz-kart b { display: block; font-size: 17px; color: var(--lac); } .hz-kart > div > span { display: block; font-size: 13px; color: #6b7190; margin-top: 3px; line-height: 1.35; }
+  .hz-kart i { font-style: normal; font-size: 11.5px; font-weight: 800; color: #c62828; background: #fff0f0; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+  .hz-kart em { font-style: normal; font-size: 26px; color: #b4b8cc; }
+  .hz-geri { border: 0; background: #e4e7f2; color: var(--lac); font-weight: 800; font-size: 14px; padding: 9px 14px; border-radius: 12px; margin-bottom: 12px; font-family: inherit; }
+  .hz-liste { padding: 12px 14px; } .hz-liste h3 { margin: 2px 0 4px; }
+  .hz-ogr { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #f0f1f6; padding: 11px 0; font: inherit; color: inherit; }
+  .hz-ogr:first-of-type { border-top: 0; } .hz-ogr > div { flex: 1; min-width: 0; } .hz-ogr b { display: block; font-size: 15px; } .hz-ogr > div > span { display: block; font-size: 12.5px; color: #6b7190; margin-top: 2px; }
+  .hz-ogr em { font-style: normal; font-weight: 800; font-size: 16px; color: var(--lac); white-space: nowrap; } .hz-ogr em small { font-size: 11px; color: #8a90ad; } .hz-ogr em i { font-size: 11px; }
+  .hz-ogr.uy em { color: #c62828; }
   .sekmeler.yurt { overflow-x: auto; scrollbar-width: none; } .sekmeler.yurt::-webkit-scrollbar { display: none; }
   .sekmeler.yurt button { flex: none; padding: 10px 12px; }
   .ny-hafta { margin-bottom: 12px; } .ny-hafta h4 { margin: 0 0 8px; font-size: 14px; color: var(--lac); }
@@ -154,18 +167,20 @@
 
   <!-- Sonuçlar -->
   <section id="sonuc" class="gizli">
+    <div id="hzAlan" class="gizli"></div>
+    <button type="button" id="hzGeri" class="hz-geri gizli">‹ Hazırpınar ana ekranı</button>
     <div id="cocuklar" class="cipler gizli"></div>
     <div id="lgsAlan"></div>
     <div class="sekmeler" id="sekmeler"><button data-s="son" class="secili">Son Deneme</button><button data-s="gelisim">Gelişim</button><button data-s="tum">Tümü</button><button data-s="takvim">Takvim</button></div>
     <div id="icerik"><div class="yukleniyor">Sonuçlar yükleniyor…</div></div>
-    <p class="not">Sonuçlar denemeler sisteme girildikçe otomatik güncellenir. Sorularınız için öğrencinizin mentör öğretmeniyle görüşebilirsiniz.</p>
+    <p class="not" id="altNot">Sonuçlar denemeler sisteme girildikçe otomatik güncellenir. Sorularınız için öğrencinizin mentör öğretmeniyle görüşebilirsiniz.</p>
     <button class="baglanti cikis" id="cikis">Çıkış yap</button>
   </section>
 </main>
 <script>
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbyoOxbqF26EuhAOt4Kx2xpgqOvzh0eahx5cKwjs5pQYjsoxeQWB97q0i2ncu2RZ58y1WA/exec';
-  var K = '', COCUKLAR = [], SECILI = '', D = null, SEKME = 'son', DERS = '', ACIK = {}, DEMO = false, HZ = false;
+  var K = '', COCUKLAR = [], SECILI = '', D = null, SEKME = 'son', DERS = '', ACIK = {}, DEMO = false, HZ = false, HZV = null, HZDETAY = false, HZLISTE = '';
   var AD = { 'Türkçe': 'Türkçe', 'Mat': 'Matematik', 'Fen': 'Fen Bilimleri', 'Sosyal / İnkılap': 'T.C. İnkılap Tarihi', 'Din K.': 'Din Kültürü', 'İngilizce': 'İngilizce' };
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function $(id) { return document.getElementById(id); }
@@ -229,6 +244,8 @@
 
   // ---------- Sonuçlar ----------
   function acSonuc() {
+    if (hzMi() && !HZDETAY) { hzAna(); return; }
+    hzGoster(false);
     goster('sonuc'); cocukCiz();
     try { var o = JSON.parse(localStorage.getItem(DEMO ? (HZ ? 'veliHzVeri' : 'veliDemoVeri') : 'veliVeri') || 'null'); if (o && o.k === K && o.s === SECILI) { D = o.d; ciz(); } } catch (x) {}
     if (!D) $('icerik').innerHTML = '<div class="yukleniyor">Sonuçlar yükleniyor…</div>';
@@ -278,6 +295,94 @@
     $('icerik').innerHTML = SEKME === 'son' ? sonCiz(L) : SEKME === 'gelisim' ? gelisimCiz(L) : tumCiz(L);
     baglantilar();
   }
+  // ================= HAZIRPINAR ana ekranı: Hızlı İşlemler → liste → öğrenci ayrıntısı =================
+  function hzMi() { return HZ || (COCUKLAR.length > 0 && COCUKLAR.every(function (x) { return x.yurt; })); }
+  function hzGoster(ana) {
+    $('hzAlan').classList.toggle('gizli', !ana);
+    ['cocuklar', 'lgsAlan', 'sekmeler', 'icerik', 'altNot'].forEach(function (id) { if (ana) $(id).classList.add('gizli'); else if (id !== 'cocuklar') $(id).classList.remove('gizli'); });
+    $('hzGeri').classList.toggle('gizli', ana || !hzMi());
+  }
+  var HZIK = {
+    deneme: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    dersici: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+    namaz: '<svg viewBox="0 0 24 24"><path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/></svg>'
+  };
+  var HZAD = { deneme: 'Deneme Sonuçları', dersici: 'Ders İçi Değerlendirmeleri', namaz: 'Namaz Yoklamaları' };
+  function hzAna() {
+    HZDETAY = false; HZLISTE = ''; acilisBitir(); goster('sonuc'); hzGoster(true); window.scrollTo(0, 0);
+    $('altBaslik').textContent = 'Hazırpınar' + (COCUKLAR.length ? ' · ' + COCUKLAR.length + ' öğrenci' : '');
+    if (HZV) hzAnaCiz(); else $('hzAlan').innerHTML = '<div class="yukleniyor">Yükleniyor…</div>';
+    api('api=yurtOzet&k=' + encodeURIComponent(K) + (HZ ? '&hz=1' : '')).then(function (v) {
+      HZV = v; if (!HZDETAY && !HZLISTE) hzAnaCiz(); else if (!HZDETAY) hzListe(HZLISTE);
+      if (!COCUKLAR.length) { COCUKLAR = v.ogrenciler.map(function (o) { return { ad: o.ad, sube: o.sube, yurt: true }; }); }
+      $('altBaslik').textContent = 'Hazırpınar · ' + v.ogrenciler.length + ' öğrenci';
+    }).catch(function (h) {
+      if (/Oturum/.test(h.message) && !DEMO) { $('cikis').click(); bant('k', h.message); return; }
+      $('hzAlan').innerHTML = '<div class="kart">' + e(h.message) + '</div>';
+    });
+  }
+  function ortala(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+  function hzAnaCiz() {
+    var O = HZV.ogrenciler;
+    var dp = O.filter(function (o) { return o.deneme; }).map(function (o) { return o.deneme.puan; });
+    var at = O.filter(function (o) { return o.atolye && o.atolye.ort != null; }), ao = ortala(at.map(function (o) { return o.atolye.ort; }));
+    var dusuk = at.filter(function (o) { var b = HZV.olcek || [], es = b.length > 1 ? b[b.length - 1][0] : 16; return o.atolye.ort < es; }).length;
+    var nz = O.filter(function (o) { return o.namaz; }), hg = 0, hy = 0; nz.forEach(function (o) { hg += o.namaz.hg; hy += o.namaz.hy; });
+    var kart = function (k, alt, uyari) {
+      return '<button type="button" class="hz-kart" data-hz="' + k + '"><span class="hz-ik">' + HZIK[k] + '</span><div><b>' + HZAD[k] + '</b><span>' + alt + '</span></div>' +
+        (uyari ? '<i>' + uyari + '</i>' : '') + '<em>›</em></button>';
+    };
+    $('hzAlan').innerHTML = '<div class="baslik">Hızlı işlemler</div>' +
+      kart('deneme', dp.length ? dp.length + ' öğrencinin son denemesi · ortalama ' + sayi(ortala(dp), 1) + ' puan' : 'Henüz deneme sonucu yok') +
+      kart('dersici', ao != null ? 'Son hafta ortalaması ' + sayi(ao, 1) + '/20 · ' + at.length + ' öğrenci' : '5/B, 6/B, 7/B öğrencileri', dusuk ? dusuk + ' etüt/uyarı' : '') +
+      kart('namaz', (hg + hy) ? 'Bu hafta katılım %' + Math.round(hg * 100 / (hg + hy)) + ' · ' + hy + ' kez gelmedi' : 'Bu hafta henüz yoklama yok', hy ? hy + ' gelmedi' : '') +
+      '<p class="not">Bir bölüme girip öğrenciye dokunduğunuzda o öğrencinin ayrıntılı sonuçları açılır.</p>';
+    $('hzAlan').querySelectorAll('[data-hz]').forEach(function (b) { b.addEventListener('click', function () { hzListe(b.dataset.hz); window.scrollTo(0, 0); }); });
+  }
+  function hzListe(tur) {
+    HZLISTE = tur; HZDETAY = false; goster('sonuc'); hzGoster(true);
+    var O = HZV.ogrenciler.slice(), sb = [];
+    O.forEach(function (o) { if (sb.indexOf(o.sube) < 0) sb.push(o.sube); }); sb.sort();
+    var h = '<button type="button" class="hz-geri" id="hzAnaDon">‹ Hazırpınar ana ekranı</button><div class="baslik">' + HZAD[tur] + '</div>';
+    if (tur === 'namaz') h += '<p class="not" style="margin:-4px 0 10px">Yüzde: tüm yoklamalardaki katılım oranı. Alt satır: bu haftanın durumu.</p>';
+    if (tur === 'dersici') h += '<p class="not" style="margin:-4px 0 10px">Son haftanın 20 üzerinden ortalaması. 8/B\'de ders içi puanlama yapılmıyor.</p>';
+    sb.forEach(function (s) {
+      var L = O.filter(function (o) { return o.sube === s; }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+      if (tur === 'dersici' && !L.some(function (o) { return o.atolye; })) return;
+      if (tur === 'namaz' && !L.some(function (o) { return o.namaz; })) return;
+      h += '<div class="kart hz-liste"><h3>' + e(s) + '</h3>' + L.map(function (o) {
+        var alt = '', sag = '—', cls = '';
+        if (tur === 'deneme') {
+          var d = o.deneme;
+          if (d) { alt = e(d.ad) + ' · ' + tarih(d.tarih) + (d.ss ? ' · sınıf ' + d.ss + '.' : ''); sag = sayi(d.puan, 1) + (d.onceki != null ? ' ' + fark(d.puan, d.onceki) : ''); }
+          else alt = 'Deneme sonucu yok';
+        } else if (tur === 'dersici') {
+          var a = o.atolye;
+          if (a && a.ort != null) {
+            var et = ''; (HZV.olcek || []).forEach(function (b) { if (a.ort >= b[0]) et = b[1]; });
+            alt = e(a.hafta) + ' · ' + e(et) + (a.gelmedi ? ' · <span style="color:#c62828">' + a.gelmedi + ' derse gelmedi</span>' : '');
+            sag = sayi(a.ort) + '<small>/20</small>' + (a.onceki != null ? ' ' + fark(a.ort, a.onceki) : '');
+            var b0 = HZV.olcek || []; if (b0.length > 1 && a.ort < b0[b0.length - 1][0]) cls = 'uy';
+          } else alt = 'Bu hafta puan yok';
+        } else {
+          var n = o.namaz;
+          if (n) {
+            var pay = n.g + n.y; sag = pay ? '%' + Math.round(n.g * 100 / pay) : '—'; if (pay && n.g / pay < .8) cls = 'uy';
+            alt = (n.hg + n.hy + n.hm) ? 'Bu hafta: ' + n.hg + ' geldi' + (n.hy ? ' · <span style="color:#c62828">' + n.hy + ' gelmedi</span>' : '') + (n.hm ? ' · ' + n.hm + ' izinli/yok' : '') : 'Bu hafta yoklama yok';
+          } else alt = 'Namaz yoklaması yok';
+        }
+        return '<button type="button" class="hz-ogr ' + cls + '" data-o="' + e(o.ad) + '"><div><b>' + e(adBas(o.ad)) + '</b><span>' + alt + '</span></div><em>' + sag + '</em></button>';
+      }).join('') + '</div>';
+    });
+    $('hzAlan').innerHTML = h;
+    $('hzAnaDon').addEventListener('click', hzAna);
+    $('hzAlan').querySelectorAll('[data-o]').forEach(function (b) { b.addEventListener('click', function () { hzDetay(b.dataset.o, tur === 'deneme' ? 'son' : tur); }); });
+  }
+  function hzDetay(ad, sekme) {
+    HZDETAY = true; SECILI = ad; SEKME = sekme; D = null; DERS = ''; ACIK = {}; window.scrollTo(0, 0); acSonuc();
+  }
+  $('hzGeri').addEventListener('click', function () { if (HZLISTE) { hzListe(HZLISTE); window.scrollTo(0, 0); } else hzAna(); });
+
   // ---- Yurt yetkilisi: namaz yoklaması ve ders içi puanlar ----
   function yurtSekmeleri() {
     var sk = $('sekmeler'), Y = D.yurt || {}, iste = [];
@@ -293,9 +398,9 @@
       var b = document.createElement('button'); b.dataset.s = x[0]; b.textContent = x[1]; sk.appendChild(b);
       b.addEventListener('click', function () { SEKME = b.dataset.s; sk.querySelectorAll('button').forEach(function (y) { y.classList.toggle('secili', y === b); }); ciz(); });
     });
-    if ((SEKME === 'namaz' && !Y.namaz) || (SEKME === 'dersici' && !Y.atolye)) {
-      SEKME = 'son'; sk.querySelectorAll('button').forEach(function (y) { y.classList.toggle('secili', y.dataset.s === 'son'); });
-    }
+    if ((SEKME === 'namaz' && !Y.namaz) || (SEKME === 'dersici' && !Y.atolye)) SEKME = 'son';
+    sk.querySelectorAll('button').forEach(function (y) { y.classList.toggle('secili', y.dataset.s === SEKME); });
+    var sc = sk.querySelector('.secili'); if (sc && sk.scrollWidth > sk.clientWidth) sk.scrollLeft = Math.max(0, sc.offsetLeft - sk.clientWidth + sc.offsetWidth + 8);
   }
   function namazCiz(N) {
     var t = N.toplam, pay = t.g + t.y, p = pay ? Math.round(t.g * 100 / pay) : null;
