@@ -551,6 +551,8 @@
   @keyframes tkZip { from { transform: scale(.6); opacity: 0; } }
   .tk-gul { display: inline-block; margin-left: 4px; animation: tkGul 1.6s ease-in-out infinite; }
   @keyframes tkGul { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-12deg) scale(1.15); } }
+  .y-hz, .y-sayfa button.y-hz { display: block; width: 100%; text-align: left; border: 0 !important; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: linear-gradient(135deg, #262f6c, #ef5488) !important; color: #fff !important; }
+  .y-hz b { display: block; font-size: 16px; letter-spacing: .5px; color: #fff; } .y-hz span { font-size: 12.5px; opacity: .9; color: #fff; }
 </style>
 </head>
 <body>
@@ -2290,8 +2292,9 @@
     var l = $('yVeliListe'); l.classList.remove('gizli'); l.innerHTML = '<div class="bos">Öğrenci listesi yükleniyor…</div>';
     api('api=veliDemoListe&k=' + encodeURIComponent(K)).then(function (liste) {
       if (!liste.length) { l.innerHTML = '<div class="bos">Veli Hesapları listesinde öğrenci yok.</div>'; return; }
-      l.innerHTML = '<input type="search" id="yVeliAra" placeholder="Öğrenci ara…"><div class="y-demo-liste">' + liste.map(function (x) {
-        return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.yurt ? ' · <b style="color:#ef5488">Hazırpınar</b>' : '') + (x.eposta || x.yurt ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
+      l.innerHTML = '<button type="button" class="y-hz" id="yHz"><b>HAZIRPINAR</b><span>Yurt yetkilisinin gördüğü ekran · öğrenciler içeride seçilir</span></button>' +
+        '<input type="search" id="yVeliAra" placeholder="Öğrenci ara…"><div class="y-demo-liste">' + liste.map(function (x) {
+        return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.eposta ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
       }).join('') + '</div>';
       $('yVeliAra').addEventListener('input', function () {
         var q = buyuk($('yVeliAra').value);
@@ -2300,6 +2303,7 @@
       Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) {
         b.addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&o=' + encodeURIComponent(b.dataset.ogr), '_blank'); });
       });
+      $('yHz').addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&hz=1', '_blank'); });
     }).catch(function (h) { l.innerHTML = '<div class="bos">' + e(h.message) + '</div>'; });
   });
   function demodanCik() {
