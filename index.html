@@ -2291,7 +2291,7 @@
     api('api=veliDemoListe&k=' + encodeURIComponent(K)).then(function (liste) {
       if (!liste.length) { l.innerHTML = '<div class="bos">Veli Hesapları listesinde öğrenci yok.</div>'; return; }
       l.innerHTML = '<input type="search" id="yVeliAra" placeholder="Öğrenci ara…"><div class="y-demo-liste">' + liste.map(function (x) {
-        return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.eposta ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
+        return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.yurt ? ' · <b style="color:#ef5488">Hazırpınar</b>' : '') + (x.eposta || x.yurt ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
       }).join('') + '</div>';
       $('yVeliAra').addEventListener('input', function () {
         var q = buyuk($('yVeliAra').value);

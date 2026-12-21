@@ -247,7 +247,7 @@
     if (sec) { $('altBaslik').textContent = adBas(sec.ad) + ' · ' + sec.sube; }
     c.classList.toggle('gizli', COCUKLAR.length < 2);
     if (DEMO) {
-      c.innerHTML = '<select id="demoSec">' + COCUKLAR.map(function (x) { return '<option value="' + e(x.ad) + '"' + (x.ad === SECILI ? ' selected' : '') + '>' + e(adBas(x.ad)) + ' · ' + e(x.sube) + '</option>'; }).join('') + '</select>';
+      c.innerHTML = '<select id="demoSec">' + COCUKLAR.map(function (x) { return '<option value="' + e(x.ad) + '"' + (x.ad === SECILI ? ' selected' : '') + '>' + e(adBas(x.ad)) + ' · ' + e(x.sube) + (x.yurt ? ' · Hazırpınar' : '') + '</option>'; }).join('') + '</select>';
       $('demoSec').addEventListener('change', function () { SECILI = this.value; D = null; DERS = ''; ACIK = {}; history.replaceState(null, '', '?demo=1&o=' + encodeURIComponent(SECILI)); acSonuc(); });
       return;
     }
