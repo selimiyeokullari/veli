@@ -213,8 +213,8 @@
     <div id="hzAlan" class="gizli"></div>
     <button type="button" id="hzGeri" class="hz-geri gizli">‹ Hazırpınar ana ekranı</button>
     <div id="cocuklar" class="cipler gizli"></div>
-    <div id="vbsAlan" class="gizli"></div>
     <div id="lgsAlan"></div>
+    <div id="vbsAlan" class="gizli"></div>
     <div class="sekmeler" id="sekmeler"><button data-s="son" class="secili">Son Deneme</button><button data-s="gelisim">Gelişim</button><button data-s="tum">Tümü</button><button data-s="takvim">Takvim</button></div>
     <div id="icerik"><div class="yukleniyor">Sonuçlar yükleniyor…</div></div>
     <p class="not" id="altNot">Sonuçlar denemeler sisteme girildikçe otomatik güncellenir. Sorularınız için öğrencinizin mentör öğretmeniyle görüşebilirsiniz.</p>
@@ -647,7 +647,7 @@
   // ================= VBS ön izleme =================
   // YALNIZCA idarenin demo veli görünümünde (sonuc.html?demo=1) çalışır. Giriş yapan gerçek velilerde
   // (şu an 8. sınıf velileri) bu bölüm hiç çizilmez; vbAktif() her girişte bunu denetler.
-  var VB = { ekran: '', menu: null, menuYuk: false, odevF: 'hepsi' };
+  var VB = { ekran: '', menu: null, menuYuk: false, odevF: 'hepsi', duy: {}, duyYuk: {} };
   var VBIK = {
     odev: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 12l2 2 4-4M9 17h6"/>',
     menu: '<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
@@ -668,17 +668,14 @@
     { k: 'Pankek, bal, tereyağı, süt', o: 'Yayla çorbası, Etli kuru fasulye, Pirinç pilavı, Turşu', i: 'Meyve tabağı, kraker' },
     { k: 'Kaşarlı tost, domates, salatalık, ıhlamur', o: 'Domates çorbası, Fırın makarna, Yoğurt, Elma', i: 'Ayran, peynirli poğaça' },
     { k: 'Haşlanmış yumurta, beyaz peynir, zeytin, ekmek', o: 'Tarhana çorbası, Fırında tavuk, Sebzeli bulgur, Sütlaç', i: 'Süt, kek' }];
-  // Örnek duyurular: k = kime (tum | ana | ilk | orta | d<sınıf> | şube)
-  var VB_DUYURU = [
-    { b: 'Haftalık Eğitim Bülteni yayınlandı', m: 'Bu haftanın bülteninde derslerde öğrenilenleri ve evde destek önerilerini bulabilirsiniz.', t: '23 Aralık', k: 'orta', yeni: true },
-    { b: 'Yılbaşı tatili: 1 Ocak Cuma okulumuz kapalıdır', m: 'Dersler 4 Ocak Pazartesi günü normal programla devam eder.', t: '22 Aralık', k: 'tum' },
-    { b: 'Yerli Malı Haftası etkinliğine teşekkürler', m: 'Hazırlıklara destek veren bütün velilerimize teşekkür ederiz.', t: '21 Aralık', k: 'ilk' },
-    { b: 'Anasınıfı veli toplantısı 30 Aralık Çarşamba', m: 'Toplantı saat 16.00’da sınıflarımızda yapılacaktır.', t: '22 Aralık', k: 'ana' },
-    { b: '8. sınıflar için deneme sınavı 26 Aralık Cumartesi', m: 'Sınav saat 10.00’da başlar. Öğrencilerimizin 09.45’te okulda olmasını rica ederiz.', t: '22 Aralık', k: 'd8' }];
-  function vbDuyurular() {
-    var sv = vbSeviye(), sb = vbCocuk().sube, kad = sv === 0 ? 'ana' : sv <= 4 ? 'ilk' : 'orta';
-    return VB_DUYURU.filter(function (d) { return d.k === 'tum' || d.k === kad || d.k === 'd' + sv || d.k === sb; });
+  // Duyurular idare panelinden girilir (Ana dosya > Duyurular); süresi geçenler sunucuda elenir
+  function vbDuyurular() { var x = VB.duy[vbCocuk().sube]; return x ? x.duyurular : []; }
+  function vbDuyuruYukle() {
+    var sb = vbCocuk().sube; if (!sb || VB.duy[sb] || VB.duyYuk[sb]) return; VB.duyYuk[sb] = 1;
+    api('api=vbsDuyuru&k=' + encodeURIComponent(K) + '&s=' + encodeURIComponent(sb)).then(function (v) { VB.duy[sb] = v; if (vbAktif() && vbCocuk().sube === sb) vbsCiz(); })
+      .catch(function () { VB.duy[sb] = { duyurular: [] }; });
   }
+  function vbTarih(t) { return t ? new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : ''; }
   function vbOdev() {
     var sv = vbSeviye();
     if (sv === 0) return { bugun: [['Değerler Eğitimi', 'Ailece “paylaşmak” üzerine kısa bir sohbet', 'Yarın']],
@@ -723,7 +720,7 @@
     var aktif = vbAktif();
     alan.classList.toggle('gizli', !aktif);
     if (!aktif) return;
-    vbMenuYukle();
+    vbMenuYukle(); vbDuyuruYukle();
     var alt = !!VB.ekran;
     ['lgsAlan', 'sekmeler', 'icerik', 'altNot'].forEach(function (i) { $(i).classList.toggle('gizli', alt || vbSeviye() === 0); });   // anasınıfında deneme yok
     if (!alt) { alan.innerHTML = vbAna(); }
@@ -744,7 +741,7 @@
     var bk = O.takip.filter(function (x) { return x[3] === 'T' || x[3] === 'Y'; }).length, var_ = 8 - vbSay(Y.bugun, 'Y') - vbSay(Y.bugun, 'M');
     var h = '';
     if (L.length) h += '<div class="vb-serit"><div class="vb-serit-bas"><svg viewBox="0 0 24 24">' + VBIK.duyuru + '</svg>Duyurular<span>' + L.length + '</span></div>' +
-      L.map(function (d) { return '<div class="vb-duy"><div class="vb-duy-ust"><div><b>' + e(d.b) + '</b><small>' + e(d.t) + '</small></div>' + (d.yeni ? '<em>Yeni</em>' : '') + '<i>›</i></div><p>' + e(d.m) + '</p></div>'; }).join('') + '</div>';
+      L.map(function (d) { return '<div class="vb-duy"><div class="vb-duy-ust"><div><b>' + e(d.b) + '</b><small>' + vbTarih(d.a) + '</small></div>' + (d.a === VB.duy[vbCocuk().sube].bugun ? '<em>Yeni</em>' : '') + '<i>›</i></div><p style="white-space:pre-line">' + e(d.m) + '</p></div>'; }).join('') + '</div>';
     var k = [['odev', 'Bugün ' + O.bugun.length + ' ödev verildi.' + (bk ? ' ' + bk + ' ödevde eksik var.' : '')],
       ['menu', (g.gun ? g.gun + ': ' : 'Bugün: ') + vbKalem(g.o).slice(0, 2).join(', ').toLocaleLowerCase('tr')],
       ['yoklama', 'Bugün 8 dersin ' + (var_ === 8 ? 'tamamında' : var_ + ' tanesinde') + ' okuldaydı.' + (vbSay(Y.bugun, 'T') ? ' Bir derse geç geldi.' : '')]];
