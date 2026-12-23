@@ -570,6 +570,11 @@
   .tk-ogr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0 6px 12px; border-bottom: 1px solid #f2f3f8; font-size: 14.5px; }
   .tk-ogr em { font-style: normal; font-size: 12.5px; color: #5b6285; white-space: nowrap; } .tk-ogr em i { font-style: normal; color: #7a7f99; } .tk-ogr em i.ar { color: #1a7333; font-weight: 800; }
   .tk-yok { font-size: 13px; color: #9a9db3; padding: 4px 0 4px 12px; }
+  /* ---- Kademe sıralaması ---- */
+  .y-kademe .satir { gap: 10px; align-items: center; }
+  .y-kademe .kd-no { flex: none; min-width: 30px; height: 30px; border-radius: 15px; background: #eef0fb; color: #262f6c; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .y-kademe .kd-bu { background: #fde8ef; border-radius: 10px; padding-left: 6px; padding-right: 6px; }
+  .y-kademe .kd-bu .kd-no { background: #ef5488; color: #fff; }
 </style>
 </head>
 <body>
@@ -1366,7 +1371,7 @@
         pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"/>' +
         pts.map(function (q, i) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4" fill="#ef5488"/><text x="' + q[0].toFixed(1) + '" y="' + (q[1] - 8).toFixed(1) + '" font-size="10" text-anchor="middle" fill="#333">' + Math.round(p[i].puan) + '</text>'; }).join('') + '</svg>';
     }
-    h += '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / seviye sırası</th></tr>';
+    h += '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / kademe sırası</th></tr>';
     D.slice().reverse().forEach(function (x, i, a) {
       if (x.katilmadi) { h += '<tr><td><b>' + e(x.sinav) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td colspan="3" style="color:#c62828;font-weight:700">Sınava katılmadı</td></tr>'; return; }
       var onceki = a.slice(i + 1).filter(function (y) { return !y.katilmadi; })[0], fark = (onceki && x.puan != null && onceki.puan != null) ? x.puan - onceki.puan : null;
@@ -1595,7 +1600,7 @@
     liste.forEach(function (l) {
       var r = secSonuc(l.o), alt;
       if (!r) alt = OORT ? 'Bu türdeki sınavlara katılmadı' : 'Bu sınava katılmadı';
-      else if (O.tam) alt = 'Net ' + ns(r.g, x.soru && x.soru._t) + (r.ss ? ' · Sınıf sırası ' + e(r.ss) : '') + (r.adet ? ' · ' + r.adet + ' sınav ortalaması' : '');
+      else if (O.tam) alt = 'Net ' + ns(r.g, x.soru && x.soru._t) + (r.ss ? ' · Sınıf sırası <b>' + e(r.ss) + '</b>' : '') + (r.sv ? ' · Kademe sırası <b>' + e(r.sv) + '</b>' + (x.svn ? '/' + x.svn : '') : '') + (r.adet ? ' · ' + r.adet + ' sınav ortalaması' : '');
       else alt = O.dersler.filter(function (d) { return r.d[d[0]]; }).map(function (d) { var v = r.d[d[0]]; return (O.dersler.length > 1 ? e(d[1]) + ': ' : '') + 'D ' + sayi(v[0]) + ' · Y ' + sayi(v[1]) + (O.dersler.length > 1 ? ' · Net ' + ns(v[2], x.soru && x.soru[d[0]]) : ''); }).join(' | ');
       h += '<div class="satir tik" data-o="' + l.i + '"><div><div class="ad">' + e(l.o.ad) + '</div><div class="alt">' + alt + '</div></div>' +
         (l.v == null ? '' : '<span class="rozet">' + (O.tam ? sayi(l.v, 1) : ns(l.v, x.soru && x.soru[ilk])) + '</span>') + '</div>';
@@ -1648,7 +1653,7 @@
       h += ggAc('Puan gelişimi', G, GG) + cizgi([
         { renk: '#ef5488', etiket: 'Öğrenci', d: G.idx.map(function (j) { return o.s[j] ? o.s[j].p : null; }) },
         { renk: '#262f6c', etiket: 'Sınıf ortalaması', kesik: true, d: G.idx.map(function (j) { return S[j].puan; }) }], G.idx.length) +
-        '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / seviye sırası</th></tr>';
+        '<table class="tablo"><tr><th>Sınav</th><th>Puan</th><th>Net</th><th>Sınıf / kademe sırası</th></tr>';
       var onceki = null, satirlar = [];
       G.idx.forEach(function (j) { var x = S[j];
         var r = o.s[j];
@@ -1656,7 +1661,7 @@
         var fark = (onceki && r.p != null && onceki.p != null) ? r.p - onceki.p : null; onceki = r;
         satirlar.unshift('<tr><td><b>' + e(x.ad) + '</b><br><span class="alt">' + trTarih(x.tarih) + '</span></td><td><b>' + sayi(r.p) + '</b>' +
           (fark == null ? '' : '<br><span style="font-size:12px;color:' + (fark >= 0 ? '#1a7333' : '#c62828') + '">' + (fark >= 0 ? '▲ ' : '▼ ') + sayi(Math.abs(fark)) + '</span>') +
-          '<br><span class="alt">ort. ' + sayi(x.puan) + '</span></td><td>' + ns(r.g, x.soru && x.soru._t) + '</td><td>' + e(r.ss || '—') + ' / ' + e(r.sv || '—') + '</td></tr>' +
+          '<br><span class="alt">ort. ' + sayi(x.puan) + '</span></td><td>' + ns(r.g, x.soru && x.soru._t) + '</td><td>' + e(r.ss || '—') + ' / <b>' + e(r.sv || '—') + '</b>' + (r.sv && x.svn ? '<span class="alt">/' + x.svn + '</span>' : '') + '</td></tr>' +
           '<tr><td colspan="4" style="text-align:left;font-size:12px;color:#555;padding-top:0">' + O.dersler.filter(function (d) { return r.d[d[0]]; }).map(function (d) {
             var v = r.d[d[0]], so = x.dersler[d[0]]; return e(d[1]) + ': <b>' + ns(v[2], x.soru && x.soru[d[0]]) + '</b>' + (so ? ' (ort. ' + sayi(so[2], 2) + ')' : ''); }).join(' · ') + '</td></tr>');
       });
@@ -2445,16 +2450,43 @@
     var satirlar = Array.prototype.slice.call(hedef.querySelectorAll('[data-o]'));
     if (satirlar.length > 3) {
       var liste = satirlar[0].parentNode, arac = document.createElement('div'); arac.className = 'y-arac';
-      arac.innerHTML = '<input type="search" placeholder="Öğrenci ara…"><div class="y-cipler"><button type="button" class="secili" data-s="p">' + (O.tam ? 'Puan' : 'Net') + '</button><button type="button" data-s="i">İsim</button></div>';
+      var kademeVar = OHEDEF === 'oIcerik';   // idare ve rehber görünümü: tüm kademe sıralaması
+      arac.innerHTML = '<input type="search" placeholder="Öğrenci ara…"><div class="y-cipler"><button type="button" class="secili" data-s="p">' + (O.tam ? 'Puan' : 'Net') + '</button><button type="button" data-s="i">İsim</button>' +
+        (kademeVar ? '<button type="button" data-s="k">Kademe sırası</button>' : '') + '</div>';
       liste.insertBefore(arac, satirlar[0]);
+      var kd = document.createElement('div'); kd.className = 'y-kademe'; kd.style.display = 'none'; liste.appendChild(kd); var KMOD = false;
       var ara = arac.querySelector('input');
-      ara.addEventListener('input', function () {
+      function suz() {
         var q = buyuk(ara.value);
-        satirlar.forEach(function (r) { r.style.display = buyuk(r.querySelector('.ad').textContent).indexOf(q) >= 0 ? '' : 'none'; });
-      });
+        (KMOD ? Array.prototype.slice.call(kd.querySelectorAll('.satir')) : satirlar).forEach(function (r) { r.style.display = buyuk(r.querySelector('.ad').textContent).indexOf(q) >= 0 ? '' : 'none'; });
+      }
+      ara.addEventListener('input', suz);
+      function kademeAc() {
+        KMOD = true; satirlar.forEach(function (r) { r.style.display = 'none'; }); kd.style.display = '';
+        if (OORT) { kd.innerHTML = '<div class="kart bos" style="box-shadow:none">Kademe sıralaması tek bir sınav için gösterilir. Yukarıdan bir sınav seçin.</div>'; return; }
+        kd.innerHTML = '<div class="bos" style="padding:14px 0">Kademe sıralaması yükleniyor…</div>';
+        var ders = O.tam ? '' : (O.dersler[0] ? O.dersler[0][0] : ''), sq = x.soru || {};
+        api('api=kademeSira&k=' + encodeURIComponent(K) + '&s=' + encodeURIComponent(O.sube) + '&a=' + encodeURIComponent(x.ad) + '&t=' + encodeURIComponent(x.tarih)).then(function (v) {
+          function deg(o) { return ders ? (o.d[ders] != null ? o.d[ders] : null) : (o.p != null ? o.p : o.g); }
+          var L = v.liste.filter(function (o) { return deg(o) != null; }).sort(function (a, b) { return deg(b) - deg(a) || a.ad.localeCompare(b.ad, 'tr'); });
+          var subeler = {}; L.forEach(function (o) { subeler[o.sube] = 1; });
+          var h = '<p class="bilgi" style="margin:4px 0 8px">' + e(v.seviye) + '. sınıf kademesi · ' + e(x.ad) + (ders ? ' · ' + e(O.dersler[0][1]) + ' neti' : '') + ' · ' + L.length + ' öğrenci, ' + Object.keys(subeler).length + ' şube. <b>' + e(O.sube) + '</b> öğrencileri renkli.</p>';
+          var onceki = null, sira = 0;
+          L.forEach(function (o, j) {
+            var dv = deg(o); if (dv !== onceki) sira = j + 1; onceki = dv;
+            var no = (!ders && o.sv) ? o.sv : sira;
+            h += '<div class="satir' + (o.sube === O.sube ? ' kd-bu' : '') + '"><span class="kd-no">' + no + '</span><div style="flex:1;min-width:0"><div class="ad">' + e(o.ad) + '</div><div class="alt">' + e(o.sube) +
+              (ders ? '' : ' · Net ' + ns(o.g, sq._t)) + '</div></div><span class="rozet">' + (ders ? ns(dv, sq[ders]) : sayi(dv, 1)) + '</span></div>';
+          });
+          kd.innerHTML = L.length ? h : '<div class="bos" style="padding:14px 0">Bu sınav için kademe sonucu yok.</div>';
+          suz();
+        }).catch(function (y) { kd.innerHTML = '<div class="bos" style="padding:14px 0">' + e(y.message) + '</div>'; });
+      }
       Array.prototype.forEach.call(arac.querySelectorAll('.y-cipler button'), function (b) {
         b.addEventListener('click', function () {
           Array.prototype.forEach.call(arac.querySelectorAll('.y-cipler button'), function (c) { c.classList.toggle('secili', c === b); });
+          if (b.dataset.s === 'k') return kademeAc();
+          KMOD = false; kd.style.display = 'none'; suz();
           var l = satirlar.slice();
           if (b.dataset.s === 'i') l.sort(function (a, c) { return a.querySelector('.ad').textContent.localeCompare(c.querySelector('.ad').textContent, 'tr'); });
           l.forEach(function (r) { liste.appendChild(r); });
