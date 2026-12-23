@@ -555,6 +555,21 @@
   .y-hz b { display: block; font-size: 16px; letter-spacing: .5px; color: #fff; } .y-hz span { font-size: 12.5px; opacity: .9; color: #fff; }
   .zm-bas { margin: 14px 0 2px; padding: 6px 10px; border-radius: 10px; background: #eef0fb; color: #262f6c; font-weight: 800; font-size: 13.5px; letter-spacing: .2px; }
   .zm-bas:first-of-type { margin-top: 4px; }
+  /* ---- Takdir belgeleri ---- */
+  .tk-secim { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 12px; padding-bottom: 2px; }
+  .tk-secim button { flex: none; text-align: left; border: 1px solid #e2e4ee; background: #fff; border-radius: 14px; padding: 9px 13px; min-width: 120px; }
+  .tk-secim button b { display: block; font-size: 15px; color: #262f6c; } .tk-secim button span { display: block; font-size: 11.5px; color: #7a7f99; margin-top: 2px; }
+  .tk-secim button i { display: inline-block; margin-top: 4px; font-style: normal; font-size: 10.5px; font-weight: 700; color: #8a5a00; background: #fff1d6; padding: 1px 7px; border-radius: 8px; }
+  .tk-secim button.sec { background: #262f6c; border-color: #262f6c; } .tk-secim button.sec b, .tk-secim button.sec span { color: #fff; }
+  .tk-ozet { display: flex; flex-direction: column; gap: 10px; }
+  .tk-say { display: flex; flex-wrap: wrap; gap: 6px; } .tk-say span { font-size: 12.5px; font-weight: 600; color: var(--r, #555); background: color-mix(in srgb, var(--r, #888) 10%, #fff); padding: 4px 10px; border-radius: 10px; } .tk-say b { font-size: 14px; }
+  .tk-indir { border: 0; background: #eef0fb; color: #262f6c; font-weight: 800; padding: 11px; border-radius: 12px; font-size: 14px; }
+  .tk-sube h3 { margin-bottom: 6px; }
+  .tk-belge { margin: 12px 0 4px; font-weight: 800; font-size: 13.5px; color: var(--r); border-left: 4px solid var(--r); padding-left: 8px; }
+  .tk-alt { font-size: 12px; color: #7a7f99; margin: 0 0 2px 12px; }
+  .tk-ogr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0 6px 12px; border-bottom: 1px solid #f2f3f8; font-size: 14.5px; }
+  .tk-ogr em { font-style: normal; font-size: 12.5px; color: #5b6285; white-space: nowrap; } .tk-ogr em i { font-style: normal; color: #7a7f99; } .tk-ogr em i.ar { color: #1a7333; font-weight: 800; }
+  .tk-yok { font-size: 13px; color: #9a9db3; padding: 4px 0 4px 12px; }
 </style>
 </head>
 <body>
@@ -2509,6 +2524,7 @@
   function gunFarki(t, bugun) { return Math.round((new Date(t + 'T12:00:00') - new Date(bugun + 'T12:00:00')) / 864e5); }
   function goreli(t, bugun) { var f = gunFarki(t, bugun); return f === 0 ? 'Bugün' : f === 1 ? 'Yarın' : kisaTarih(t) + ' ' + GUN[new Date(t + 'T12:00:00').getDay()]; }
   var IKON = {
+    odul: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
     ay: '<path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/>',
     not: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>',
     tutanak: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
@@ -2595,6 +2611,7 @@
     if (!$('mZumre').classList.contains('gizli')) q.push(['zumre', 'tutanak', 'Zümre Tutanağı Oluştur', 'pembe']);
     if (!$('mOlcme').classList.contains('gizli')) q.push(['olcme', 'sinav', 'Sınav Sonuçları', 'mavi']);
     if (d.namaz) q.push(['namaz', 'ay', 'Namaz Yoklaması', 'yesil']);
+    if (d.takdir) q.push(['takdir', 'odul', 'Takdir Belgeleri', 'turuncu']);
     var sut = q.length <= 5 ? q.length : 3;
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli kisa" style="grid-template-columns:repeat(' + sut + ',1fr)">' + q.map(function (x) {
       return '<button type="button" data-git="' + x[0] + '" title="' + e(x[2]) + '"><span class="y-hik ' + x[3] + '">' + ik(x[1]) + '</span>' + e(x[2]) + '</button>';
@@ -2663,6 +2680,7 @@
         if (g === 'gg-ay' && window.gecmisAc) gecmisAc({ ay: d.bugun.slice(0, 7) });
         else if (g === 'gg-takip' && window.gecmisAc) gecmisAc({ takip: gunEkle(d.bugun, -30) });
         else if (g === 'aramalar') aramalarCiz(d);
+        else if (g === 'takdir' && window.takdirAc) window.takdirAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if (g === 'namaz' && window.namazAc) { window.namazAc(function () { anaCiz(d); window.scrollTo(0, 0); }); window.scrollTo(0, 0); }
         else if (g === 'ulas' && window.ulasilamayanAc) { git('form'); window.ulasilamayanAc(); }
         else git(g);
@@ -3214,7 +3232,8 @@
     atolye: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>',
     arama: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     ulas: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3l6 6M21 3l-6 6"/>',
-    namaz: '<path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/>'
+    namaz: '<path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/>',
+    takdir: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>'
   };
   function ik(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IK[k] + '</svg>'; }
   var OZ = '';   // açık alt sayfa: '', 'zumre', 'bulten', 'atolye', 'arama'
@@ -3365,7 +3384,7 @@
     return h;
   }
   document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'paHafta' && $('apIc')) { apYukle(ev.target.value); } });
-  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar', ulas: 'Ulaşılamayan Veliler', namaz: 'Namaz Yoklaması' };
+  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar', ulas: 'Ulaşılamayan Veliler', namaz: 'Namaz Yoklaması', takdir: 'Takdir Belgeleri' };
   function eksikHtml() {
     var og = (P.ogretmenler || []).filter(function (x) { return x.eksik > 0; })
       .sort(function (a, b) { return ((a.zSira == null ? 99 : a.zSira) - (b.zSira == null ? 99 : b.zSira)) || b.eksik - a.eksik || a.ad.localeCompare(b.ad, 'tr'); });
@@ -3466,6 +3485,7 @@
   function altSayfa(k) {
     if (k === 'hafta' || k === 'donem') return gorusmeSayfa(k);
     if (k === 'ulas') return ulasSayfa();
+    if (k === 'takdir' && window.takdirAc) return window.takdirAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); }, '‹ Özet');
     if (k === 'namaz' && window.namazRaporAc) return window.namazRaporAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     var h = '<button type="button" class="geri" id="ozGeri">‹ Özet</button><h2 class="y-bolum" style="margin-top:0">' + BASLIK[k] + '</h2>';
     if (k === 'zumre') h += zumreKartHtml(P.zumre);
@@ -3498,6 +3518,7 @@
     q.push(['arama', 'mavi', o.eksik ? o.eksik + ' eksik arama' : '%' + oran + ' tamam', o.eksik > 0]);
     q.push(['ulas', 'pembe', (o.ulasilamayan || 0) + ' veliye ulaşılamadı', o.ulasilamayan > 0]);
     if (P.namaz) q.push(['namaz', 'yesil', 'Öğle · İkindi · B şubeleri', false]);
+    q.push(['takdir', 'turuncu', 'Başarı · Gelişim · İstikrar', false]);
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli dort">' + q.map(function (x) {
       return '<button type="button" data-oz="' + x[0] + '"><span class="y-hik ' + x[1] + '">' + ik(x[0]) + '</span><span class="y-hmetin"><b>' + BASLIK[x[0]] + '</b><i class="' + (x[3] ? 'uyari' : '') + '">' + e(x[2]) + '</i></span></button>';
     }).join('') + '</div>';
@@ -3709,6 +3730,109 @@
     return h;
   }
   function gunEkleJ(g, n) { var t = new Date(g + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+})();
+</script>
+<script>
+/* ================= TAKDİR BELGELERİ: idare + rehber (Fatma Bulut) ================= */
+(function () {
+  var T = { v: null, el: null, geri: null, geriAd: '', sek: '', sec: '' };
+  var BELGE = {
+    basari: ['Akademik Başarı Belgesi', '#262f6c'],
+    istikrar: ['İstikrarlı Başarı Belgesi', '#ef5488'],
+    gelisim: ['Akademik Gelişim Belgesi', '#2b8a3e'],
+    yuksek: ['İstikrarlı Yüksek Başarı Belgesi', '#b8860b']
+  };
+  function sy(n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 2 : d).replace('.', ','); }
+  function adB(a) { return String(a).split(' ').map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' '); }
+  window.takdirAc = function (el, geri, geriAd) {
+    T.el = el; T.geri = geri; T.geriAd = geriAd || '‹ Geri';
+    T.el.innerHTML = bas() + '<div class="kart bos">Hesaplanıyor…</div>'; bagGeri(); window.scrollTo(0, 0);
+    api('api=takdir&k=' + encodeURIComponent(K)).then(function (v) { T.v = v; if (!T.sek) T.sek = v.orta.length ? 'orta' : 'sekiz'; ciz(); })
+      .catch(function (x) { T.el.innerHTML = bas() + '<div class="kart">' + e(x.message) + '</div>'; bagGeri(); });
+  };
+  function bas() { return '<button type="button" class="y-geri" id="tkGeri">' + T.geriAd + '</button><h2 class="y-bolum" style="margin-top:0">Takdir Belgeleri</h2>'; }
+  function bagGeri() { $('tkGeri').addEventListener('click', function () { if (T.geri) T.geri(); }); }
+  // seçenekler: orta → çeyrekler, sekiz → gruplar
+  function secenekler() {
+    var L = T.sek === 'orta' ? T.v.orta : T.v.sekiz, m = {};
+    L.forEach(function (x) { var k = T.sek === 'orta' ? x.ceyrek : x.grup; if (!m[k]) m[k] = x; });
+    return Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (k) {
+      var x = m[k];
+      return { k: String(k), ad: T.sek === 'orta' ? k + '. Çeyrek' : k + '. Grup', alt: T.sek === 'orta' ? x.sinavlar.join(' + ') : x.sinavlar.length + '/4 deneme', tamam: x.tamam };
+    });
+  }
+  function ciz() {
+    var v = T.v, h = bas();
+    h += '<div class="nm-seg nm-sek" id="tkSek">' +
+      '<button type="button" data-s="orta" class="' + (T.sek === 'orta' ? 'sec' : '') + '">5-7. Sınıf (BDU)</button>' +
+      '<button type="button" data-s="sekiz" class="' + (T.sek === 'sekiz' ? 'sec' : '') + '">8. Sınıf</button></div>';
+    var S = secenekler();
+    if (!S.length) { T.el.innerHTML = h + '<div class="kart bos">Henüz hesaplanacak sınav yok.</div>'; bagla(); return; }
+    if (!S.some(function (x) { return x.k === T.sec; })) T.sec = S[S.length - 1].k;
+    h += '<div class="tk-secim">' + S.map(function (x) {
+      return '<button type="button" data-k="' + x.k + '" class="' + (x.k === T.sec ? 'sec' : '') + '"><b>' + x.ad + '</b><span>' + e(x.alt) + '</span>' + (x.tamam ? '' : '<i>devam ediyor</i>') + '</button>';
+    }).join('') + '</div>';
+    var L = (T.sek === 'orta' ? v.orta : v.sekiz).filter(function (x) { return String(T.sek === 'orta' ? x.ceyrek : x.grup) === T.sec; });
+    var say = { basari: 0, istikrar: 0, gelisim: 0, yuksek: 0 };
+    var govde = L.map(function (x) { return T.sek === 'orta' ? ortaKart(x, say) : sekizKart(x, say); }).join('');
+    var ozet = Object.keys(say).filter(function (k) { return say[k]; }).map(function (k) { return '<span style="--r:' + BELGE[k][1] + '"><b>' + say[k] + '</b> ' + BELGE[k][0].replace(' Belgesi', '') + '</span>'; }).join('');
+    h += '<div class="kart tk-ozet"><div class="tk-say">' + (ozet || '<span>Bu dönemde belge yok</span>') + '</div>' +
+      '<button type="button" id="tkIndir" class="tk-indir">⬇ Excel\'e indir (tüm belgeler)</button></div>' + govde;
+    T.el.innerHTML = h; bagla();
+  }
+  function rozet(k) { return '<div class="tk-belge" style="--r:' + BELGE[k][1] + '">' + BELGE[k][0] + '</div>'; }
+  function ortaKart(x, say) {
+    var h = '<div class="kart tk-sube"><h3>' + e(x.sube) + '</h3>';
+    x.basari.forEach(function (b) {
+      say.basari += b.ogrenciler.length;
+      h += rozet('basari') + '<div class="tk-alt">' + e(b.sinav) + ' · şube birincisi</div>' +
+        b.ogrenciler.map(function (o) { return '<div class="tk-ogr"><b>' + e(adB(o.ad)) + '</b><em>' + sy(o.p, 0) + ' puan</em></div>'; }).join('');
+    });
+    if (!x.tamam) return h + '<p class="bilgi" style="margin:8px 0 0">' + e(x.sinavlar[1]) + ' henüz yapılmadı; İstikrarlı Başarı ve Akademik Gelişim bu sınavdan sonra hesaplanır.</p></div>';
+    say.istikrar += x.istikrar.length; say.gelisim += x.gelisim.length;
+    h += rozet('istikrar') + (x.istikrar.length ? x.istikrar.map(function (o) { return '<div class="tk-ogr"><b>' + e(adB(o.ad)) + '</b><em>İki sınavda da birinci</em></div>'; }).join('') : '<div class="tk-yok">Bu çeyrekte iki sınavda da birinci olan yok.</div>');
+    h += rozet('gelisim') + (x.gelisim.length ? x.gelisim.map(function (o) {
+      var f = o.p2 - o.p1; return '<div class="tk-ogr"><b>' + e(adB(o.ad)) + '</b><em>' + sy(o.p1, 0) + ' → ' + sy(o.p2, 0) + (f > 0 ? ' <i class="ar">▲' + sy(f, 0) + '</i>' : ' <i>korudu</i>') + '</em></div>';
+    }).join('') : '<div class="tk-yok">Puanını koruyan ya da artıran yok.</div>');
+    return h + '</div>';
+  }
+  function sekizKart(x, say) {
+    var h = '<div class="kart tk-sube"><h3>' + e(x.sube) + '</h3><div class="tk-alt" style="margin-top:-4px">' + x.sinavlar.map(e).join(' · ') + '</div>';
+    if (!x.tamam) return h + '<p class="bilgi" style="margin:8px 0 0">Bu grupta ' + x.sinavlar.length + ' deneme yapıldı. Belgeler 4. deneme yüklenince hesaplanır.</p></div>';
+    say.basari += x.basari.length; say.gelisim += x.gelisim.length; say.yuksek += x.istikrar.length;
+    h += rozet('basari') + '<div class="tk-alt">4 denemenin ortalamasında şubede ilk 3</div>' +
+      (x.basari.length ? x.basari.map(function (o, i) { return '<div class="tk-ogr"><b>' + (i + 1) + '. ' + e(adB(o.ad)) + '</b><em>ort. ' + sy(o.ort) + '</em></div>'; }).join('') : '<div class="tk-yok">Dört denemeye de giren öğrenci yok.</div>');
+    h += rozet('gelisim') + (x.gelisim.length ? x.gelisim.map(function (o) { return '<div class="tk-ogr"><b>' + e(adB(o.ad)) + '</b><em>' + o.ps.map(function (p) { return sy(p, 0); }).join(' → ') + '</em></div>'; }).join('') : '<div class="tk-yok">Dört denemede de puanını koruyan ya da yükselten yok.</div>');
+    h += rozet('yuksek') + (x.istikrar.length ? x.istikrar.map(function (o) { return '<div class="tk-ogr"><b>' + e(adB(o.ad)) + '</b><em>4 denemede de birinci</em></div>'; }).join('') : '<div class="tk-yok">Dört denemede de şube birincisi olan yok.</div>');
+    if (x.eksikKatilim) h += '<p class="bilgi" style="margin:8px 0 0">' + x.eksikKatilim + ' öğrenci denemelerden en az birine girmediği için değerlendirmeye alınmadı.</p>';
+    return h + '</div>';
+  }
+  function bagla() {
+    bagGeri();
+    Array.prototype.forEach.call(T.el.querySelectorAll('#tkSek [data-s]'), function (b) { b.addEventListener('click', function () { T.sek = b.dataset.s; T.sec = ''; ciz(); }); });
+    Array.prototype.forEach.call(T.el.querySelectorAll('.tk-secim [data-k]'), function (b) { b.addEventListener('click', function () { T.sec = b.dataset.k; ciz(); }); });
+    var d = $('tkIndir'); if (d) d.addEventListener('click', indir);
+  }
+  // Tüm dönemlerin belgeleri tek tabloda (Excel açar; Türkçe karakterler için BOM + noktalı virgül)
+  function indir() {
+    var R = [['Kademe', 'Dönem', 'Şube', 'Öğrenci', 'Belge', 'Sınav(lar)', 'Ayrıntı']];
+    T.v.orta.forEach(function (x) {
+      x.basari.forEach(function (b) { b.ogrenciler.forEach(function (o) { R.push(['5-7. Sınıf', x.ceyrek + '. Çeyrek', x.sube, o.ad, BELGE.basari[0], b.sinav, 'Şube birincisi · ' + sy(o.p, 0) + ' puan']); }); });
+      if (!x.tamam) return;
+      x.istikrar.forEach(function (o) { R.push(['5-7. Sınıf', x.ceyrek + '. Çeyrek', x.sube, o.ad, BELGE.istikrar[0], x.sinavlar.join(' + '), 'İki sınavda da şube birincisi']); });
+      x.gelisim.forEach(function (o) { R.push(['5-7. Sınıf', x.ceyrek + '. Çeyrek', x.sube, o.ad, BELGE.gelisim[0], x.sinavlar.join(' + '), sy(o.p1, 0) + ' → ' + sy(o.p2, 0)]); });
+    });
+    T.v.sekiz.forEach(function (x) {
+      if (!x.tamam) return;
+      var sn = x.sinavlar.join(' + ');
+      x.basari.forEach(function (o, i) { R.push(['8. Sınıf', x.grup + '. Grup', x.sube, o.ad, BELGE.basari[0], sn, (i + 1) + '. · ortalama ' + sy(o.ort)]); });
+      x.gelisim.forEach(function (o) { R.push(['8. Sınıf', x.grup + '. Grup', x.sube, o.ad, BELGE.gelisim[0], sn, o.ps.map(function (p) { return sy(p); }).join(' → ')]); });
+      x.istikrar.forEach(function (o) { R.push(['8. Sınıf', x.grup + '. Grup', x.sube, o.ad, BELGE.yuksek[0], sn, '4 denemede de şube birincisi']); });
+    });
+    var csv = '\ufeff' + R.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'Takdir_Belgeleri_' + T.v.bugun + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+  }
 })();
 </script>
 </body>
