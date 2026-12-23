@@ -596,6 +596,12 @@
   .dy-dug .dy-sil { border-color: #c62828; color: #c62828; }
   .rozet.g { background: #eef0f6; color: #6a6f88; }
   .dy-iki > div { min-width: 0; } .vb-form input, .vb-form select, .vb-form textarea { box-sizing: border-box; max-width: 100%; }
+  /* ---- Demo veli: önce sınıf, sonra öğrenci ---- */
+  .y-demo-adim { font-size: 13px; font-weight: 700; color: var(--soluk); margin: 12px 2px 8px; }
+  .y-demo-sinif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 46vh; overflow-y: auto; }
+  .y-demo-sinif button { margin: 0; border: 1px solid #e2e4ee; background: #fff; border-radius: 12px; padding: 10px 6px; text-align: center; }
+  .y-demo-sinif button b { display: block; font-size: 14px; color: #262f6c; line-height: 1.25; } .y-demo-sinif button span { display: block; font-size: 11px; color: var(--soluk); font-weight: 500; margin-top: 2px; }
+  .y-demo-geri { margin: 4px 0 0 !important; width: auto !important; border: 0 !important; background: none !important; color: #ef5488 !important; font-weight: 800; padding: 6px 2px !important; }
 </style>
 </head>
 <body>
@@ -2334,19 +2340,33 @@
   $('yVeliDemo').addEventListener('click', function () {
     var l = $('yVeliListe'); l.classList.remove('gizli'); l.innerHTML = '<div class="bos">Öğrenci listesi yükleniyor…</div>';
     api('api=veliDemoListe&k=' + encodeURIComponent(K)).then(function (liste) {
-      if (!liste.length) { l.innerHTML = '<div class="bos">Veli Hesapları listesinde öğrenci yok.</div>'; return; }
-      l.innerHTML = '<button type="button" class="y-hz" id="yHz"><b>HAZIRPINAR</b><span>Yurt yetkilisinin gördüğü ekran · öğrenciler içeride seçilir</span></button>' +
-        '<input type="search" id="yVeliAra" placeholder="Öğrenci ara…"><div class="y-demo-liste">' + liste.map(function (x) {
-        return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.eposta ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
-      }).join('') + '</div>';
-      $('yVeliAra').addEventListener('input', function () {
-        var q = buyuk($('yVeliAra').value);
-        Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) { b.style.display = buyuk(b.dataset.ogr).indexOf(q) >= 0 ? '' : 'none'; });
-      });
-      Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) {
-        b.addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&o=' + encodeURIComponent(b.dataset.ogr), '_blank'); });
-      });
-      $('yHz').addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&hz=1', '_blank'); });
+      if (!liste.length) { l.innerHTML = '<div class="bos">Öğrenci listesi boş.</div>'; return; }
+      var subeler = []; liste.forEach(function (x) { if (subeler.indexOf(x.sube) < 0) subeler.push(x.sube); });   // sunucu sınıf sırasıyla gönderir
+      function sinifCiz() {   // 1. adım: sınıf seçimi
+        l.innerHTML = '<button type="button" class="y-hz" id="yHz"><b>HAZIRPINAR</b><span>Yurt yetkilisinin gördüğü ekran · öğrenciler içeride seçilir</span></button>' +
+          '<div class="y-demo-adim">1. Sınıfı seçin</div><div class="y-demo-sinif">' + subeler.map(function (sb) {
+            var n = liste.filter(function (x) { return x.sube === sb; }).length, ac = liste.some(function (x) { return x.sube === sb && !x.kapali; });
+            return '<button type="button" data-sb="' + e(sb) + '"><b>' + e(sb) + '</b><span>' + n + ' öğrenci' + (ac ? ' · veliler açık' : '') + '</span></button>';
+          }).join('') + '</div>';
+        Array.prototype.forEach.call(l.querySelectorAll('[data-sb]'), function (b) { b.addEventListener('click', function () { ogrCiz(b.dataset.sb); }); });
+        $('yHz').addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&hz=1', '_blank'); });
+      }
+      function ogrCiz(sb) {   // 2. adım: öğrenci seçimi
+        var L = liste.filter(function (x) { return x.sube === sb; });
+        l.innerHTML = '<button type="button" class="y-demo-geri" id="yDemoSinif">‹ Sınıflar</button><div class="y-demo-adim">2. ' + e(sb) + ' · öğrenciyi seçin</div>' +
+          '<input type="search" id="yVeliAra" placeholder="Öğrenci ara…"><div class="y-demo-liste">' + L.map(function (x) {
+          return '<button type="button" data-ogr="' + e(x.ad) + '"><b>' + e(x.ad) + '</b><span>' + e(x.sube) + (x.kapali ? ' · veli sayfası henüz velilere kapalı' : x.eposta ? '' : ' · veli e-postası girilmemiş') + '</span></button>';
+        }).join('') + '</div>';
+        $('yDemoSinif').addEventListener('click', sinifCiz);
+        $('yVeliAra').addEventListener('input', function () {
+          var q = buyuk($('yVeliAra').value);
+          Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) { b.style.display = buyuk(b.dataset.ogr).indexOf(q) >= 0 ? '' : 'none'; });
+        });
+        Array.prototype.forEach.call(l.querySelectorAll('[data-ogr]'), function (b) {
+          b.addEventListener('click', function () { kapat(); window.open('sonuc.html?demo=1&o=' + encodeURIComponent(b.dataset.ogr), '_blank'); });
+        });
+      }
+      sinifCiz();
     }).catch(function (h) { l.innerHTML = '<div class="bos">' + e(h.message) + '</div>'; });
   });
   function demodanCik() {
