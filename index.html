@@ -575,6 +575,17 @@
   .y-kademe .kd-no { flex: none; min-width: 30px; height: 30px; border-radius: 15px; background: #eef0fb; color: #262f6c; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
   .y-kademe .kd-bu { background: #fde8ef; border-radius: 10px; padding-left: 6px; padding-right: 6px; }
   .y-kademe .kd-bu .kd-no { background: #ef5488; color: #fff; }
+  /* ---- VBS öğretmen ekranları (ön izleme) ---- */
+  .vb-not { background: #fff6e0; color: #7a5200; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin: 0 0 12px; }
+  .vb-alt { font-size: 13px; color: var(--soluk); }
+  .nm-dur.vb-3 { grid-template-columns: repeat(3, 1fr); }
+  .nm-dur .nm-T.sec { background: #f0a020; border-color: #f0a020; color: #fff; }
+  .vb-kalem { display: flex; flex-direction: column; gap: 4px; padding: 6px 0 4px 10px; border-left: 3px solid #eef0fb; margin: 4px 0; }
+  .vb-kalem > span { font-size: 13.5px; color: #3b4068; font-weight: 600; }
+  .vb-onot { width: 100%; margin-top: 6px; border: 1px solid #e2e4ee; border-radius: 9px; padding: 9px 10px; font-size: 14px; }
+  .vb-form label { display: block; font-size: 13px; color: var(--soluk); font-weight: 600; margin: 10px 0 4px; } .vb-form label:first-child { margin-top: 0; }
+  .vb-form select, .vb-form input, .vb-form textarea { width: 100%; border: 1px solid #e2e4ee; border-radius: 10px; padding: 11px 12px; font: inherit; font-size: 15px; background: #fff; }
+  .vb-ders .rozet, .vb-odev .rozet { flex: none; margin-left: auto; }
 </style>
 </head>
 <body>
@@ -2556,6 +2567,9 @@
   function gunFarki(t, bugun) { return Math.round((new Date(t + 'T12:00:00') - new Date(bugun + 'T12:00:00')) / 864e5); }
   function goreli(t, bugun) { var f = gunFarki(t, bugun); return f === 0 ? 'Bugün' : f === 1 ? 'Yarın' : kisaTarih(t) + ' ' + GUN[new Date(t + 'T12:00:00').getDay()]; }
   var IKON = {
+    yoklama: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+    odev: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 12l2 2 4-4M9 17h6"/>',
+    yemek: '<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
     odul: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
     ay: '<path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/>',
     not: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>',
@@ -2644,6 +2658,10 @@
     if (!$('mOlcme').classList.contains('gizli')) q.push(['olcme', 'sinav', 'Sınav Sonuçları', 'mavi']);
     if (d.namaz) q.push(['namaz', 'ay', 'Namaz Yoklaması', 'yesil']);
     if (d.takdir) q.push(['takdir', 'odul', 'Takdir Belgeleri', 'turuncu']);
+    if (d.vbs) {   // VBS ön izlemesi: yalnızca demo öğretmen modunda
+      q.push(['vbs-yoklama', 'yoklama', 'Yoklama', 'mavi'], ['vbs-odev', 'odev', 'Ödev', 'pembe']);
+      if (d.vbs.ana) q.push(['vbs-yemek', 'yemek', 'Yemek Takibi', 'yesil']);
+    }
     var sut = q.length <= 5 ? q.length : 3;
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli kisa" style="grid-template-columns:repeat(' + sut + ',1fr)">' + q.map(function (x) {
       return '<button type="button" data-git="' + x[0] + '" title="' + e(x[2]) + '"><span class="y-hik ' + x[3] + '">' + ik(x[1]) + '</span>' + e(x[2]) + '</button>';
@@ -2712,6 +2730,7 @@
         if (g === 'gg-ay' && window.gecmisAc) gecmisAc({ ay: d.bugun.slice(0, 7) });
         else if (g === 'gg-takip' && window.gecmisAc) gecmisAc({ takip: gunEkle(d.bugun, -30) });
         else if (g === 'aramalar') aramalarCiz(d);
+        else if (g.indexOf('vbs-') === 0 && window.vbsAc) window.vbsAc(g.slice(4), function () { anaCiz(d); window.scrollTo(0, 0); });
         else if (g === 'takdir' && window.takdirAc) window.takdirAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if (g === 'namaz' && window.namazAc) { window.namazAc(function () { anaCiz(d); window.scrollTo(0, 0); }); window.scrollTo(0, 0); }
         else if (g === 'ulas' && window.ulasilamayanAc) { git('form'); window.ulasilamayanAc(); }
@@ -3864,6 +3883,185 @@
     var csv = '\ufeff' + R.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'Takdir_Belgeleri_' + T.v.bugun + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+  }
+})();
+</script>
+<script>
+/* ========== VBS ÖĞRETMEN EKRANLARI (ön izleme): Yoklama · Ödev · Yemek takibi ==========
+   Şimdilik yalnızca idarenin demo öğretmen modunda açılır; gerçek şube ve öğrenci listeleri
+   kullanılır ama hiçbir kayıt yazılmaz. */
+(function () {
+  var V2 = { v: null, tur: '', geri: null, ders: null, sube: '', taslak: {}, alindi: {}, odevSek: 'ver', odevler: [], odevAc: null, ogun: 'k', yemek: {}, yemekKayit: {} };
+  var YOK = [['G', 'Geldi'], ['T', 'Geç geldi'], ['Y', 'Gelmedi'], ['M', 'İzinli']];
+  var ODV = [['G', 'Yapıldı'], ['T', 'Eksik'], ['Y', 'Yapılmadı']];
+  var YEM = [['G', 'Yedi'], ['T', 'Kısmen yedi'], ['Y', 'Yemedi']];
+  var OGUN = [['k', 'Kahvaltı'], ['o', 'Öğle yemeği'], ['i', 'İkindi kahvaltısı']];
+  var ORNEK_MENU = { k: 'Haşlanmış yumurta, beyaz peynir, zeytin, domates, ekmek', o: 'Mercimek çorbası, Izgara köfte, Bulgur pilavı, Mevsim salata', i: 'Ayran, simit' };
+  var BASLIK = { yoklama: 'Yoklama', odev: 'Ödev', yemek: 'Yemek Takibi' };
+  function el() { return $('anaEkrani'); }
+  function bas() {
+    return '<button type="button" class="y-geri" id="vbGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">' + BASLIK[V2.tur] + '</h2>' +
+      '<div class="vb-not">Ön izleme · Bu ekran şimdilik yalnızca demo modunda görünür; yaptığınız işaretlemeler kaydedilmez.</div>';
+  }
+  window.vbsAc = function (tur, geri) {
+    V2.tur = tur; V2.geri = geri; V2.ders = null; V2.odevAc = null;
+    if (V2.v) return ciz();
+    el().innerHTML = bas() + '<div class="kart bos">Yükleniyor…</div>'; bagGeri();
+    api('api=vbsOnizle&k=' + encodeURIComponent(K)).then(function (v) {
+      V2.v = v; if (!V2.sube) V2.sube = v.subeler[0] || '';
+      if (!V2.odevler.length && v.subeler.length) V2.odevler.push({ id: 1, sube: v.subeler[0], ders: dersAdi(v.subeler[0]), metin: 'Örnek ödev: kitap s. 40-41, 1-10 arası sorular', teslim: v.bugun, kontrol: null });
+      ciz();
+    }).catch(function (x) { el().innerHTML = bas() + '<div class="kart">' + e(x.message) + '</div>'; bagGeri(); });
+  };
+  function bagGeri() { $('vbGeri').addEventListener('click', function () { if (V2.ders || V2.odevAc) { V2.ders = null; V2.odevAc = null; return ciz(); } if (V2.geri) V2.geri(); }); }
+  function dersAdi(s) { var d = (V2.v.dersler || {})[s]; return d && d.length ? d[0] : ''; }
+  function kisaT(t) { var p = String(t).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : t; }
+  function seg(list, aktif, attr) {
+    return '<div class="nm-seg">' + list.map(function (x) { return '<button type="button" ' + attr + '="' + e(x[0]) + '" class="' + (x[0] === aktif ? 'sec' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+  function durBtn(list, sec, veri) {
+    return '<div class="nm-dur vb-' + list.length + '">' + list.map(function (d) { return '<button type="button" ' + veri + ' data-d="' + d[0] + '" class="nm-' + d[0] + (sec === d[0] ? ' sec' : '') + '">' + d[1] + '</button>'; }).join('') + '</div>';
+  }
+  function ciz() {
+    var h = bas(), v = V2.v;
+    if (V2.tur === 'yoklama') h += V2.ders ? yokGiris() : yokListe();
+    else if (V2.tur === 'odev') h += V2.odevAc ? odevKontrol() : odevAna();
+    else h += yemek();
+    el().innerHTML = h; bagGeri(); bagla(); window.scrollTo(0, 0);
+  }
+  // ---------------- YOKLAMA ----------------
+  function dersler() {   // bugünkü ders programı; programı olmayan öğretmende şubeler
+    var v = V2.v;
+    if (v.program.length) return v.program.map(function (p) { return { id: p.saat + '|' + p.sube, saat: p.saat, aralik: p.aralik, sube: p.sube, ders: p.ders }; });
+    return v.subeler.map(function (s) { return { id: '0|' + s, saat: 0, sube: s, ders: dersAdi(s) }; });
+  }
+  function yokListe() {
+    var v = V2.v, L = dersler();
+    if (!L.length) return '<div class="kart bos">Görevlendirme listesinde size ait şube bulunamadı.</div>';
+    var h = '<div class="kart"><div class="nm-bas"><b>' + (v.program.length ? 'Bugünkü derslerim' : 'Şubelerim') + '</b><span class="vb-alt">' + kisaT(v.bugun) + ' ' + e(v.gun || '') + '</span></div>';
+    if (!v.program.length) h += '<p class="bilgi" style="margin:0 0 6px">Ders programınız sisteme girildiğinde burada saat saat dersleriniz görünecek. Şimdilik şubeye dokunun.</p>';
+    h += L.map(function (d) {
+      var a = V2.alindi[d.id], z = a ? Object.keys(a).filter(function (k) { return a[k] !== 'G'; }).length : 0;
+      return '<div class="y-satir tik vb-ders" data-ders="' + e(d.id) + '"><i class="y-nokta ' + (a ? 'yesil' : 'pembe') + '"></i><div><b>' + (d.saat ? d.saat + '. ders · ' : '') + e(d.sube) + '</b><span>' +
+        e(d.ders || '') + (d.aralik ? ' · ' + e(d.aralik) : '') + '</span></div><span class="rozet ' + (a ? 'y' : 'k') + '">' + (a ? '✓ Alındı' + (z ? ' · ' + z : '') : 'Alınmadı') + '</span></div>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function yokGiris() {
+    var d = dersler().filter(function (x) { return x.id === V2.ders; })[0]; if (!d) { V2.ders = null; return yokListe(); }
+    var O = V2.v.ogrenciler[d.sube] || [], t = V2.taslak[d.id] || (V2.taslak[d.id] = {});
+    O.forEach(function (a) { if (!t[a]) t[a] = (V2.alindi[d.id] || {})[a] || 'G'; });
+    var h = '<div class="kart"><div class="nm-bas"><b>' + (d.saat ? d.saat + '. ders · ' : '') + e(d.sube) + '</b><span class="vb-alt">' + e(d.ders || '') + '</span></div>';
+    if (!O.length) return h + '<div class="bos">Bu şubenin öğrenci listesi bulunamadı.</div></div>';
+    h += '<div class="nm-arac"><button type="button" id="vbHepsi">Tümünü "Geldi" işaretle</button><span id="vbSay"></span></div>';
+    h += O.map(function (a, i) { return '<div class="nm-ogr"><div class="nm-ad">' + (i + 1) + '. ' + e(a) + '</div>' + durBtn(YOK, t[a], 'data-yi="' + i + '"') + '</div>'; }).join('');
+    return h + '<button type="button" id="vbYKay" class="nm-kaydet">Yoklamayı kaydet</button><div id="vbDurum" class="nm-durum"></div></div>';
+  }
+  function yokSay() {
+    var d = V2.ders, t = V2.taslak[d], c = { G: 0, T: 0, Y: 0, M: 0 }; Object.keys(t).forEach(function (a) { c[t[a]]++; });
+    if ($('vbSay')) $('vbSay').innerHTML = '<b class="g">' + c.G + ' geldi</b>' + (c.T ? ' · ' + c.T + ' geç geldi' : '') + ' · <b class="y">' + c.Y + ' gelmedi</b>' + (c.M ? ' · ' + c.M + ' izinli' : '');
+  }
+  // ---------------- ÖDEV ----------------
+  function odevAna() {
+    var v = V2.v, bek = V2.odevler.filter(function (o) { return !o.kontrol; }).length, h = seg([['ver', 'Ödev ver'], ['kontrol', 'Kontrol et' + (bek ? ' (' + bek + ')' : '')]], V2.odevSek, 'data-osek');
+    if (V2.odevSek === 'ver') {
+      if (!v.subeler.length) return h + '<div class="kart bos">Görevlendirme listesinde size ait şube bulunamadı.</div>';
+      var s0 = V2.sube || v.subeler[0];
+      h += '<div class="kart vb-form"><label for="vbS">Şube</label><select id="vbS">' + v.subeler.map(function (s) { return '<option' + (s === s0 ? ' selected' : '') + '>' + e(s) + '</option>'; }).join('') + '</select>' +
+        '<label for="vbD">Ders</label><input id="vbD" value="' + e(dersAdi(s0)) + '" placeholder="Ders adı">' +
+        '<label for="vbM">Ödev</label><textarea id="vbM" rows="3" placeholder="Örn. Kitap s. 84-85, 1-10 arası sorular"></textarea>' +
+        '<label for="vbT">Teslim günü</label><input id="vbT" type="date" value="' + gunEkle(v.bugun, 1) + '" min="' + v.bugun + '">' +
+        '<button type="button" id="vbOGon" class="nm-kaydet">Ödevi gönder</button><div id="vbDurum" class="nm-durum"></div></div>';
+      return h;
+    }
+    if (!V2.odevler.length) return h + '<div class="kart bos">Henüz ödev vermediniz.</div>';
+    return h + '<div class="kart y-liste">' + V2.odevler.map(function (o) {
+      return '<div class="y-satir tik vb-odev" data-odev="' + o.id + '"><i class="y-nokta ' + (o.kontrol ? 'yesil' : 'pembe') + '"></i><div><b>' + e(o.sube) + (o.ders ? ' · ' + e(o.ders) : '') + '</b><span>' + e(o.metin) + ' · Teslim ' + kisaT(o.teslim) + '</span></div><span class="rozet ' + (o.kontrol ? 'y' : 'k') + '">' + (o.kontrol ? '✓ Kontrol edildi' : 'Bekliyor') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function gunEkle(t, n) { var d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() + n); if (d.getDay() === 6) d.setDate(d.getDate() + 2); if (d.getDay() === 0) d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }
+  function odevKontrol() {
+    var o = V2.odevler.filter(function (x) { return x.id === V2.odevAc; })[0]; if (!o) { V2.odevAc = null; return odevAna(); }
+    var O = V2.v.ogrenciler[o.sube] || [], t = V2.taslak['o' + o.id] || (V2.taslak['o' + o.id] = JSON.parse(JSON.stringify(o.kontrol || {})));
+    O.forEach(function (a) { if (!t[a]) t[a] = ['G', '']; });
+    var h = '<div class="kart"><div class="nm-bas"><b>' + e(o.sube) + (o.ders ? ' · ' + e(o.ders) : '') + '</b><span class="vb-alt">Teslim ' + kisaT(o.teslim) + '</span></div><p class="bilgi" style="margin:0 0 8px">' + e(o.metin) + '</p>';
+    if (!O.length) return h + '<div class="bos">Bu şubenin öğrenci listesi bulunamadı.</div></div>';
+    h += '<div class="nm-arac"><span>Herkes "Yapıldı" olarak başlar. Eksik ya da yapılmadı seçince veliye kısa not yazabilirsiniz.</span></div>';
+    h += O.map(function (a, i) {
+      return '<div class="nm-ogr"><div class="nm-ad">' + (i + 1) + '. ' + e(a) + '</div>' + durBtn(ODV, t[a][0], 'data-oi="' + i + '"') +
+        (t[a][0] !== 'G' ? '<input class="vb-onot" data-on="' + i + '" value="' + e(t[a][1]) + '" placeholder="Veliye not (isteğe bağlı)">' : '') + '</div>';
+    }).join('');
+    return h + '<button type="button" id="vbOKay" class="nm-kaydet">Kontrolü kaydet</button><div id="vbDurum" class="nm-durum"></div></div>';
+  }
+  // ---------------- YEMEK (anasınıfı) ----------------
+  function yemek() {
+    var v = V2.v;
+    if (!v.anasinifi) return '<div class="kart bos">Yemek takibi anasınıfı sınıf öğretmenleri içindir.</div>';
+    var m = v.menu || ORNEK_MENU, sube = v.subeler.filter(function (s) { return /YAŞ/i.test(s); })[0] || v.subeler[0], O = v.ogrenciler[sube] || [];
+    var kalem = String(m[V2.ogun] || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+    var t = V2.yemek[V2.ogun] || (V2.yemek[V2.ogun] = {});
+    var h = seg(OGUN.map(function (x) { return [x[0], x[1] + (V2.yemekKayit[x[0]] ? ' <i>✓</i>' : '')]; }), V2.ogun, 'data-ogun');
+    h += '<div class="kart"><div class="nm-bas"><b>' + e(sube) + '</b><span class="vb-alt">' + kisaT(v.bugun) + '</span></div>' +
+      (v.menu ? '' : '<p class="bilgi" style="margin:0 0 8px">Bugün için menü dosyasında kayıt yok; örnek menü gösteriliyor.</p>');
+    if (!kalem.length) return h + '<div class="bos">Bu öğün için menüde yiyecek yazılmamış.</div></div>';
+    if (!O.length) return h + '<div class="bos">Bu şubenin öğrenci listesi bulunamadı.</div></div>';
+    h += '<div class="nm-arac"><button type="button" id="vbYHepsi">Herkes hepsini yedi</button><span>Herkes "Yedi" olarak başlar; yalnızca farklı olanları değiştirin.</span></div>';
+    h += O.map(function (a, i) {
+      var s = t[a] || (t[a] = kalem.map(function () { return 'G'; }));
+      return '<div class="nm-ogr"><div class="nm-ad">' + (i + 1) + '. ' + e(a) + '</div>' + kalem.map(function (k, j) {
+        return '<div class="vb-kalem"><span>' + e(k) + '</span>' + durBtn(YEM, s[j], 'data-ya="' + i + '" data-yj="' + j + '"') + '</div>';
+      }).join('') + '</div>';
+    }).join('');
+    var ad = OGUN.filter(function (x) { return x[0] === V2.ogun; })[0][1];
+    return h + '<button type="button" id="vbYKaydet" class="nm-kaydet">' + ad + ' bilgisini kaydet</button><div id="vbDurum" class="nm-durum"></div></div>';
+  }
+  // ---------------- olaylar ----------------
+  function on(sel, f) { Array.prototype.forEach.call(el().querySelectorAll(sel), function (b) { b.addEventListener('click', function () { f(b); }); }); }
+  function sec(b) { Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('sec', x === b); }); }
+  function demoTamam(msg) { $('vbDurum').innerHTML = '<b style="color:#1a7333">✓ Ön izleme</b> · ' + msg + '<br><span style="color:#7a7f99">Demo modunda kayıt yapılmaz. Canlıya geçince bu bilgi velinin ekranına hemen düşer.</span>'; }
+  function bagla() {
+    on('.vb-ders', function (b) { V2.ders = b.dataset.ders; ciz(); });
+    on('[data-yi]', function (b) {
+      var d = dersler().filter(function (x) { return x.id === V2.ders; })[0], a = V2.v.ogrenciler[d.sube][+b.dataset.yi];
+      V2.taslak[V2.ders][a] = b.dataset.d; sec(b); yokSay();
+    });
+    if ($('vbHepsi')) { yokSay(); $('vbHepsi').addEventListener('click', function () { var t = V2.taslak[V2.ders]; Object.keys(t).forEach(function (a) { t[a] = 'G'; }); ciz(); }); }
+    if ($('vbYKay')) $('vbYKay').addEventListener('click', function () {
+      var t = V2.taslak[V2.ders], z = Object.keys(t).filter(function (a) { return t[a] !== 'G'; }).length;
+      V2.alindi[V2.ders] = JSON.parse(JSON.stringify(t)); demoTamam('Yoklama hazır' + (z ? '; ' + z + ' öğrenci "Geldi" dışında işaretlendi.' : '; herkes geldi.'));
+      var b = $('vbYKay'); b.textContent = '‹ Derslerime dön'; b.id = 'vbDon'; b.addEventListener('click', function () { V2.ders = null; ciz(); });
+    });
+    on('[data-osek]', function (b) { V2.odevSek = b.dataset.osek; ciz(); });
+    if ($('vbS')) $('vbS').addEventListener('change', function () { V2.sube = this.value; $('vbD').value = dersAdi(this.value); });
+    if ($('vbOGon')) $('vbOGon').addEventListener('click', function () {
+      var s = $('vbS').value, d = $('vbD').value.trim(), m = $('vbM').value.trim(), t = $('vbT').value;
+      var eksik = !d ? 'Ders adını yazın.' : !m ? 'Ödevi yazın.' : !t ? 'Teslim gününü seçin.' : '';
+      if (eksik) { $('vbDurum').innerHTML = '<b style="color:#c62828">' + eksik + '</b>'; return; }
+      V2.odevler.unshift({ id: Date.now(), sube: s, ders: d, metin: m, teslim: t, kontrol: null }); $('vbM').value = '';
+      demoTamam(e(s) + ' velileri bu ödevi "Bugünün ödevleri" bölümünde görecek. Kontrol için "Kontrol et" sekmesine geçin.');
+    });
+    on('.vb-odev', function (b) { V2.odevAc = +b.dataset.odev; ciz(); });
+    on('[data-oi]', function (b) {
+      var o = V2.odevler.filter(function (x) { return x.id === V2.odevAc; })[0], a = V2.v.ogrenciler[o.sube][+b.dataset.oi], t = V2.taslak['o' + o.id];
+      var once = t[a][0]; t[a][0] = b.dataset.d; if ((once === 'G') !== (b.dataset.d === 'G')) ciz(); else sec(b);
+    });
+    Array.prototype.forEach.call(el().querySelectorAll('.vb-onot'), function (i) {
+      i.addEventListener('input', function () { var o = V2.odevler.filter(function (x) { return x.id === V2.odevAc; })[0]; V2.taslak['o' + o.id][V2.v.ogrenciler[o.sube][+i.dataset.on]][1] = i.value; });
+    });
+    if ($('vbOKay')) $('vbOKay').addEventListener('click', function () {
+      var o = V2.odevler.filter(function (x) { return x.id === V2.odevAc; })[0], t = V2.taslak['o' + o.id];
+      o.kontrol = JSON.parse(JSON.stringify(t)); delete V2.taslak['o' + o.id];
+      var z = Object.keys(t).filter(function (a) { return t[a][0] !== 'G'; }).length;
+      demoTamam('Kontrol hazır' + (z ? '; ' + z + ' öğrencide eksik ya da yapılmadı var.' : '; herkes yapmış.'));
+      var b = $('vbOKay'); b.textContent = '‹ Ödevlere dön'; b.id = 'vbDon'; b.addEventListener('click', function () { V2.odevAc = null; V2.odevSek = 'kontrol'; ciz(); });
+    });
+    on('[data-ogun]', function (b) { V2.ogun = b.dataset.ogun; ciz(); });
+    on('[data-ya]', function (b) {
+      var sube = V2.v.subeler.filter(function (s) { return /YAŞ/i.test(s); })[0] || V2.v.subeler[0], a = V2.v.ogrenciler[sube][+b.dataset.ya];
+      V2.yemek[V2.ogun][a][+b.dataset.yj] = b.dataset.d; sec(b);
+    });
+    if ($('vbYHepsi')) $('vbYHepsi').addEventListener('click', function () { var t = V2.yemek[V2.ogun]; Object.keys(t).forEach(function (a) { t[a] = t[a].map(function () { return 'G'; }); }); ciz(); });
+    if ($('vbYKaydet')) $('vbYKaydet').addEventListener('click', function () { V2.yemekKayit[V2.ogun] = 1; ciz(); demoTamam('Öğün bilgisi hazır. Veli, menü ekranında her yiyeceğin yanında çocuğunun yeme durumunu görecek.'); });
   }
 })();
 </script>

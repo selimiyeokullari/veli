@@ -108,6 +108,40 @@
   .gecen { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--cizgi); } .gecen:first-child { border-top: 0; padding-top: 0; }
   .gecen b { display: block; font-size: 15px; } .gecen span { font-size: 13px; color: var(--gri); }
   .gecen em { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--gri); } .gecen em.ok2 { color: var(--yesil); }
+  /* ---- VBS ön izleme (yalnızca demo veli görünümü) ---- */
+  .vb-serit { background: #ef5488; border-radius: 20px; padding: 14px 10px 10px; margin-bottom: 18px; }
+  .vb-serit-bas { display: flex; align-items: center; gap: 8px; color: #2a0a18; font-weight: 800; font-size: 18px; padding: 0 6px 10px; }
+  .vb-serit-bas svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .vb-serit-bas span { margin-left: auto; background: #2a0a18; color: #fff; border-radius: 13px; min-width: 26px; height: 26px; display: grid; place-items: center; font-size: 14px; }
+  .vb-duy { background: #fff; border-radius: 14px; padding: 12px 14px; cursor: pointer; } .vb-duy + .vb-duy { margin-top: 8px; }
+  .vb-duy-ust { display: flex; align-items: center; gap: 10px; } .vb-duy-ust > div { flex: 1; min-width: 0; }
+  .vb-duy b { display: block; font-size: 15.5px; color: var(--lac); line-height: 1.3; } .vb-duy small { font-size: 12.5px; color: #6b7190; }
+  .vb-duy em { font-style: normal; font-size: 12px; font-weight: 700; background: #fdeaf0; color: #c4285d; border-radius: 9px; padding: 2px 8px; }
+  .vb-duy i { font-style: normal; color: #9a9db3; font-size: 20px; transition: transform .15s; } .vb-duy.acik i { transform: rotate(90deg); }
+  .vb-duy p { display: none; margin: 8px 0 0; font-size: 14.5px; color: #3b4068; line-height: 1.45; } .vb-duy.acik p { display: block; }
+  .vb-izgara .hz-kart em { font-style: normal; color: #9a9db3; font-size: 22px; }
+  .vb-k-odev .hz-ik { background: #ef5488 !important; } .vb-k-menu .hz-ik { background: #f08c00 !important; } .vb-k-yoklama .hz-ik { background: #2b8a3e !important; } .vb-k-online .hz-ik { background: #1c7ed6 !important; }
+  .vb-ornek { background: #fff6e0; color: #7a5200; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin: 0 0 12px; line-height: 1.4; }
+  .vb-k-alt { font-size: 13px; color: #6b7190; margin: -4px 0 8px; }
+  .vb-koyu { background: var(--lac); color: #fff; } .vb-koyu h3 { color: #fff; } .vb-koyu .vb-k-alt { color: #c9cdf0; }
+  .vb-od { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.15); } .vb-od b { display: block; font-size: 16px; } .vb-od span { display: block; font-size: 14.5px; margin-top: 2px; } .vb-od small { display: block; color: #ffc2d4; font-size: 13px; margin-top: 3px; }
+  .vb-cip { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+  .vb-cip button { border: 1px solid #e2e4ee; background: #fff; border-radius: 18px; padding: 7px 12px; font: inherit; font-size: 13.5px; font-weight: 600; color: #3b4068; }
+  .vb-cip button.sec { background: var(--lac); border-color: var(--lac); color: #fff; }
+  .vb-satir { padding: 10px 0; border-top: 1px solid #f0f1f6; } .vb-satir-ust { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .vb-satir b { color: var(--lac); } .vb-satir > span { display: block; font-size: 14.5px; margin-top: 3px; } .vb-satir i { color: #9a9db3; font-style: normal; } .vb-satir small { display: block; color: #6b7190; font-size: 13px; margin-top: 3px; }
+  .vb-dur { flex: none; display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 10px; padding: 2px 9px; white-space: nowrap; }
+  .vb-dur.ok { background: #e3f4ea; color: #1a7333; } .vb-dur.uy { background: #fff1d6; color: #8a5a00; } .vb-dur.no { background: #fdecec; color: #c62828; } .vb-dur.bk { background: #eef0f6; color: #6b7190; }
+  .vb-kalem { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid #f0f1f6; font-size: 14.5px; } .vb-kalem:first-of-type { border-top: 0; } .vb-kalem i { color: #9a9db3; font-style: normal; font-size: 13px; }
+  .vb-pembe { background: #fdeaf0; } .vb-ogun h4 { margin: 12px 0 4px; font-size: 14px; color: #c4285d; } .vb-ogun p { margin: 0; font-size: 14.5px; line-height: 1.45; } .vb-ogun p.vb-buyuk { font-size: 16px; }
+  .vb-pembe .vb-kalem { border-color: rgba(196,40,93,.12); }
+  .vb-gun.bugun { box-shadow: 0 0 0 2px var(--lac) inset; } .vb-gun-bas { display: flex; justify-content: space-between; align-items: baseline; } .vb-gun-bas b { font-size: 16px; color: var(--lac); } .vb-gun-bas span { font-size: 13px; color: #6b7190; }
+  .vb-ozet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; } .vb-ozet div { background: #f4f5fa; border-radius: 12px; padding: 10px 12px; } .vb-ozet b { display: block; font-size: 24px; color: var(--lac); } .vb-ozet span { font-size: 13px; color: #6b7190; }
+  .vb-izel { display: grid; grid-template-columns: 74px repeat(8, 1fr); gap: 3px; align-items: center; margin-top: 4px; font-size: 12.5px; }
+  .vb-izel em { font-style: normal; text-align: center; color: #9a9db3; font-size: 12px; }
+  .vb-izel i { font-style: normal; text-align: center; font-weight: 700; font-size: 11px; height: 26px; line-height: 26px; border-radius: 6px; }
+  .vb-izel i.ok { background: #e3f4ea; color: #1a7333; } .vb-izel i.uy { background: #ffd48a; color: #4a2c00; } .vb-izel i.no { background: #c62828; color: #fff; } .vb-izel i.bk { background: #dfe2ee; color: #3b4068; }
+  .vb-git { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
   .demo-serit { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #ef5488; color: #fff; font-size: 13px; padding: 9px 14px; }
   .demo-serit button { border: 0; background: rgba(255,255,255,.25); color: #fff; font-weight: 700; padding: 6px 12px; border-radius: 12px; }
   #demoSec { width: 100%; font-size: 15px; font-weight: 700; color: var(--lac); padding: 11px 12px; border: 1.5px solid var(--cizgi); border-radius: 12px; background: #fff; }
@@ -179,6 +213,7 @@
     <div id="hzAlan" class="gizli"></div>
     <button type="button" id="hzGeri" class="hz-geri gizli">‹ Hazırpınar ana ekranı</button>
     <div id="cocuklar" class="cipler gizli"></div>
+    <div id="vbsAlan" class="gizli"></div>
     <div id="lgsAlan"></div>
     <div class="sekmeler" id="sekmeler"><button data-s="son" class="secili">Son Deneme</button><button data-s="gelisim">Gelişim</button><button data-s="tum">Tümü</button><button data-s="takvim">Takvim</button></div>
     <div id="icerik"><div class="yukleniyor">Sonuçlar yükleniyor…</div></div>
@@ -294,6 +329,7 @@
   });
   function ciz() { acilisBitir();
     if (!D) return;
+    if (vbAktif()) vbsCiz();   // VBS ön izlemesi: yalnızca idarenin demo veli görünümünde
     var L = D.denemeler || [];
     $('lgsAlan').innerHTML = lgsKart() + yaklasanKart();
     yurtSekmeleri();
@@ -606,6 +642,165 @@
     var ds = $('dersSec'); if (ds) ds.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { DERS = b.dataset.d; ciz(); }); });
     document.querySelectorAll('[data-git]').forEach(function (k) { k.addEventListener('click', function () { $('sekmeler').querySelector('[data-s="' + k.dataset.git + '"]').click(); }); });
     document.querySelectorAll('.gecmis').forEach(function (k) { k.addEventListener('click', function () { ACIK[k.dataset.a] = !ACIK[k.dataset.a]; ciz(); }); });
+  }
+
+  // ================= VBS ön izleme =================
+  // YALNIZCA idarenin demo veli görünümünde (sonuc.html?demo=1) çalışır. Giriş yapan gerçek velilerde
+  // (şu an 8. sınıf velileri) bu bölüm hiç çizilmez; vbAktif() her girişte bunu denetler.
+  var VB = { ekran: '', menu: null, menuYuk: false, odevF: 'hepsi' };
+  var VBIK = {
+    odev: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 12l2 2 4-4M9 17h6"/>',
+    menu: '<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
+    yoklama: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+    deneme: '<path d="M4 20V4M4 20h16M8 15l4-5 3 3 5-7"/>',
+    online: '<rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M9 20h6M12 16v4M11 8.5l3.5 2-3.5 2z"/>',
+    duyuru: '<path d="M3 10v4h4l8 5V5L7 10zM19 9a4 4 0 0 1 0 6"/>'
+  };
+  var VBAD = { odev: 'Ödevlerim', menu: 'Haftalık menü', yoklama: 'Yoklama', deneme: 'Ölçme değerlendirme', online: 'Online hizmetler' };
+  function vbAktif() { return DEMO && !HZ; }
+  function vbCocuk() { return COCUKLAR.filter(function (x) { return x.ad === SECILI; })[0] || COCUKLAR[0] || { sube: '' }; }
+  function vbSeviye() { var s = String(vbCocuk().sube || ''); return /YAŞ/i.test(s) ? 0 : parseInt(s, 10) || 0; }
+  function vbOgunler() { return vbSeviye() <= 4 ? [['k', 'Kahvaltı'], ['o', 'Öğle yemeği'], ['i', 'İkindi kahvaltısı']] : [['k', 'Kahvaltı'], ['o', 'Öğle yemeği']]; }
+  function vbKalem(x) { return String(x || '').split(',').map(function (y) { return y.trim(); }).filter(String); }
+  var VB_ORNEK_MENU = [
+    { k: 'Haşlanmış yumurta, beyaz peynir, zeytin, domates, ekmek', o: 'Mercimek çorbası, Izgara köfte, Bulgur pilavı, Mevsim salata', i: 'Ayran, simit' },
+    { k: 'Menemen, kaşar peyniri, salatalık, ekmek', o: 'Ezogelin çorbası, Tavuk sote, Pirinç pilavı, Ayran', i: 'Süt, kurabiye' },
+    { k: 'Pankek, bal, tereyağı, süt', o: 'Yayla çorbası, Etli kuru fasulye, Pirinç pilavı, Turşu', i: 'Meyve tabağı, kraker' },
+    { k: 'Kaşarlı tost, domates, salatalık, ıhlamur', o: 'Domates çorbası, Fırın makarna, Yoğurt, Elma', i: 'Ayran, peynirli poğaça' },
+    { k: 'Haşlanmış yumurta, beyaz peynir, zeytin, ekmek', o: 'Tarhana çorbası, Fırında tavuk, Sebzeli bulgur, Sütlaç', i: 'Süt, kek' }];
+  // Örnek duyurular: k = kime (tum | ana | ilk | orta | d<sınıf> | şube)
+  var VB_DUYURU = [
+    { b: 'Haftalık Eğitim Bülteni yayınlandı', m: 'Bu haftanın bülteninde derslerde öğrenilenleri ve evde destek önerilerini bulabilirsiniz.', t: '23 Aralık', k: 'orta', yeni: true },
+    { b: 'Yılbaşı tatili: 1 Ocak Cuma okulumuz kapalıdır', m: 'Dersler 4 Ocak Pazartesi günü normal programla devam eder.', t: '22 Aralık', k: 'tum' },
+    { b: 'Yerli Malı Haftası etkinliğine teşekkürler', m: 'Hazırlıklara destek veren bütün velilerimize teşekkür ederiz.', t: '21 Aralık', k: 'ilk' },
+    { b: 'Anasınıfı veli toplantısı 30 Aralık Çarşamba', m: 'Toplantı saat 16.00’da sınıflarımızda yapılacaktır.', t: '22 Aralık', k: 'ana' },
+    { b: '8. sınıflar için deneme sınavı 26 Aralık Cumartesi', m: 'Sınav saat 10.00’da başlar. Öğrencilerimizin 09.45’te okulda olmasını rica ederiz.', t: '22 Aralık', k: 'd8' }];
+  function vbDuyurular() {
+    var sv = vbSeviye(), sb = vbCocuk().sube, kad = sv === 0 ? 'ana' : sv <= 4 ? 'ilk' : 'orta';
+    return VB_DUYURU.filter(function (d) { return d.k === 'tum' || d.k === kad || d.k === 'd' + sv || d.k === sb; });
+  }
+  function vbOdev() {
+    var sv = vbSeviye();
+    if (sv === 0) return { bugun: [['Değerler Eğitimi', 'Ailece “paylaşmak” üzerine kısa bir sohbet', 'Yarın']],
+      takip: [['22 Ara', 'Türkçe Dil Etkinliği', 'Sevdiği masalı anlatma', 'G', 'Masalı çok güzel anlattı.'], ['16 Ara', 'Matematik Etkinliği', 'Evdeki yuvarlak eşyaları sayma', 'T', 'Kartı getirmeyi unuttu.']] };
+    if (sv <= 4) return { bugun: [['Matematik', 'Çalışma kâğıdı, ön yüz', 'Yarın'], ['Türkçe', 'Okuma kitabından 15 sayfa', 'Yarın']],
+      takip: [['22 Ara', 'Hayat Bilgisi', 'Sağlıklı tabak resmi', 'G', 'Sınıf panosuna astık.'], ['21 Ara', 'Türkçe', 'Dikte çalışması', 'G', ''], ['18 Ara', 'Matematik', 'Ritmik sayma', 'B', ''], ['17 Ara', 'Türkçe', 'Hece birleştirme', 'T', 'İkinci sayfa kalmış.']] };
+    return { bugun: [['Matematik', 'Kitap s. 84-85, 1-10 arası sorular', 'Yarın'], ['Fen Bilimleri', 'Konu özeti çalışma kâğıdı', 'Cuma'], ['Türkçe', 'Paragraf testi, 20 soru', 'Yarın']],
+      takip: [['22 Ara', 'İngilizce', 'Unit kelime çalışması', 'G', ''], ['22 Ara', 'Matematik', 'Tekrar testi', 'T', 'Son 5 soru boş bırakılmış.'], ['21 Ara', 'Sosyal Bilgiler', 'Özet tablo', 'G', 'Tablo çok düzenli.'], ['21 Ara', 'Fen Bilimleri', 'Konu soruları', 'B', ''], ['17 Ara', 'Matematik', 'Çarpanlar ve katlar, 2 sayfa', 'Y', 'Ödev getirilmedi.']] };
+  }
+  var VB_ODV = { G: ['Yapıldı', 'ok'], T: ['Eksik', 'uy'], Y: ['Yapılmadı', 'no'], B: ['Kontrol bekliyor', 'bk'] };
+  var VB_YOK = { G: ['Geldi', 'ok', '✓'], T: ['Geç geldi', 'uy', 'Geç'], Y: ['Gelmedi', 'no', 'Yok'], M: ['İzinli', 'bk', 'İzin'] };
+  var VB_YEM = { G: ['Yedi', 'ok'], T: ['Kısmen yedi', 'uy'], Y: ['Yemedi', 'no'] };
+  function vbYoklama() {
+    var sv = vbSeviye();
+    var ders = sv === 0 ? ['Serbest oyun', 'Türkçe dil etkinliği', 'Matematik etkinliği', 'Sanat etkinliği', 'Oyun ve hareket', 'Müzik etkinliği', 'Değerler eğitimi', 'Fen ve doğa etkinliği']
+      : sv <= 4 ? ['Matematik', 'Türkçe', 'Türkçe', 'Hayat Bilgisi', 'İngilizce', 'Beden Eğitimi', 'Değerler Eğitimi', 'Etüt']
+      : ['Fen Bilimleri', 'İngilizce', 'Matematik', 'Matematik', 'Türkçe', 'Türkçe', 'Sosyal Bilgiler', 'Din Kültürü'];
+    return { ders: ders, bugun: 'TGGGGGGG', gec: [['22 Ara Sal', 'GGGGGGGG'], ['21 Ara Pzt', 'GGGGGGGG'], ['18 Ara Cum', 'GGGGGGMM'], ['17 Ara Per', 'GGGGGGGG'], ['16 Ara Çar', 'YYYYYYYY'], ['15 Ara Sal', 'GGGGGGGG'], ['14 Ara Pzt', 'TGGGGGGG']] };
+  }
+  function vbSay(s, h) { return s.split('').filter(function (x) { return x === h; }).length; }
+  function vbRozet(m, k) { var x = m[k]; return '<span class="vb-dur ' + x[1] + '">' + x[0] + '</span>'; }
+  function vbOrnek() { return '<div class="vb-ornek">Örnek görünüm · Öğretmenler bu bilgileri girmeye başladığında burada öğrencinin gerçek kayıtları yer alacak.</div>'; }
+  function vbMenuYukle() {
+    if (VB.menu || VB.menuYuk) return; VB.menuYuk = true;
+    api('api=vbsMenu&k=' + encodeURIComponent(K)).then(function (m) { VB.menu = m; if (vbAktif()) vbsCiz(); }).catch(function () { VB.menu = { dolu: false, gunler: [] }; });
+  }
+  function vbHafta() {   // dosyada bu hafta varsa onu, yoksa örnek menüyü verir
+    var m = VB.menu;
+    if (m && m.dolu) return { ornek: false, bugun: m.bugun, gunler: m.gunler };
+    var gn = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'], b = (m && m.bugun) || '';
+    var pzt = (m && m.gunler && m.gunler[0]) ? m.gunler[0].tarih : '';
+    return { ornek: true, bugun: b, gunler: VB_ORNEK_MENU.map(function (x, i) { return { tarih: pzt ? vbGunEkle(pzt, i) : '', gun: gn[i], k: x.k, o: x.o, i: x.i, not: '' }; }) };
+  }
+  function vbGunEkle(t, n) { var d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function vbBugunIndeks(H) { for (var i = 0; i < H.gunler.length; i++) if (H.gunler[i].tarih === H.bugun) return i; return Math.min(Math.max(new Date().getDay() - 1, 0), 4); }
+  function vbYemDurum(gi, k, n) {   // anasınıfı örnek yeme durumu: bugüne kadarki günler için
+    var p = ['G', 'G', 'T', 'G', 'Y', 'G'];
+    return Array.apply(null, Array(n)).map(function (_, j) { return p[(gi * 3 + j + (k === 'o' ? 1 : k === 'i' ? 2 : 0)) % p.length]; });
+  }
+  function vbsCiz() {
+    var alan = $('vbsAlan'); if (!alan) return;
+    var aktif = vbAktif();
+    alan.classList.toggle('gizli', !aktif);
+    if (!aktif) return;
+    vbMenuYukle();
+    var alt = !!VB.ekran;
+    ['lgsAlan', 'sekmeler', 'icerik', 'altNot'].forEach(function (i) { $(i).classList.toggle('gizli', alt || vbSeviye() === 0); });   // anasınıfında deneme yok
+    if (!alt) { alan.innerHTML = vbAna(); }
+    else alan.innerHTML = '<button type="button" class="hz-geri" id="vbGeri">‹ Ana sayfa</button><div class="baslik">' + VBAD[VB.ekran] + '</div>' + (VB.ekran === 'odev' ? vbOdevCiz() : VB.ekran === 'menu' ? vbMenuCiz() : VB.ekran === 'yoklama' ? vbYoklamaCiz() : vbOnlineCiz());
+    alan.querySelectorAll('[data-vb]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var h = b.dataset.vb;
+        if (h === 'deneme') { VB.ekran = ''; vbsCiz(); var s = $('sekmeler'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        VB.ekran = h; VB.odevF = 'hepsi'; vbsCiz(); window.scrollTo(0, 0);
+      });
+    });
+    if ($('vbGeri')) $('vbGeri').addEventListener('click', function () { VB.ekran = ''; vbsCiz(); window.scrollTo(0, 0); });
+    alan.querySelectorAll('[data-vf]').forEach(function (b) { b.addEventListener('click', function () { VB.odevF = b.dataset.vf; vbsCiz(); }); });
+    alan.querySelectorAll('.vb-duy').forEach(function (d) { d.addEventListener('click', function () { d.classList.toggle('acik'); }); });
+  }
+  function vbAna() {
+    var sv = vbSeviye(), L = vbDuyurular(), O = vbOdev(), Y = vbYoklama(), H = vbHafta(), bi = vbBugunIndeks(H), g = H.gunler[bi] || {};
+    var bk = O.takip.filter(function (x) { return x[3] === 'T' || x[3] === 'Y'; }).length, var_ = 8 - vbSay(Y.bugun, 'Y') - vbSay(Y.bugun, 'M');
+    var h = '';
+    if (L.length) h += '<div class="vb-serit"><div class="vb-serit-bas"><svg viewBox="0 0 24 24">' + VBIK.duyuru + '</svg>Duyurular<span>' + L.length + '</span></div>' +
+      L.map(function (d) { return '<div class="vb-duy"><div class="vb-duy-ust"><div><b>' + e(d.b) + '</b><small>' + e(d.t) + '</small></div>' + (d.yeni ? '<em>Yeni</em>' : '') + '<i>›</i></div><p>' + e(d.m) + '</p></div>'; }).join('') + '</div>';
+    var k = [['odev', 'Bugün ' + O.bugun.length + ' ödev verildi.' + (bk ? ' ' + bk + ' ödevde eksik var.' : '')],
+      ['menu', (g.gun ? g.gun + ': ' : 'Bugün: ') + vbKalem(g.o).slice(0, 2).join(', ').toLocaleLowerCase('tr')],
+      ['yoklama', 'Bugün 8 dersin ' + (var_ === 8 ? 'tamamında' : var_ + ' tanesinde') + ' okuldaydı.' + (vbSay(Y.bugun, 'T') ? ' Bir derse geç geldi.' : '')]];
+    if (sv > 0) k.push(['deneme', D && D.denemeler && D.denemeler.length ? 'Son deneme: ' + e(D.denemeler[D.denemeler.length - 1].ad) : 'Deneme sonuçları aşağıda']);
+    if (sv > 0) k.push(['online', [sv <= 4 && 'Morpa Kampüs', sv >= 4 && 'Okulistik'].filter(Boolean).join(' ve ')]);
+    h += '<div class="baslik">Hızlı işlemler</div><div class="vb-izgara">' + k.map(function (x) {
+      return '<button type="button" class="hz-kart vb-k-' + x[0] + '" data-vb="' + x[0] + '"><span class="hz-ik"><svg viewBox="0 0 24 24">' + VBIK[x[0]] + '</svg></span><div><b>' + VBAD[x[0]] + '</b><span>' + x[1] + '</span></div><em>›</em></button>';
+    }).join('') + '</div>';
+    h += sv > 0 ? '<div class="baslik">Ölçme değerlendirme</div>' : '';
+    return h;
+  }
+  function vbOdevCiz() {
+    var O = vbOdev(), n = function (s) { return O.takip.filter(function (x) { return x[3] === s; }).length; };
+    var L = O.takip.filter(function (x) { return VB.odevF === 'hepsi' || x[3] === VB.odevF; });
+    return vbOrnek() + '<div class="kart vb-koyu"><h3>Bugünün ödevleri</h3><p class="vb-k-alt">Ödevleri dersin öğretmeni girer.</p>' +
+      O.bugun.map(function (x) { return '<div class="vb-od"><b>' + e(x[0]) + '</b><span>' + e(x[1]) + '</span><small>Teslim: ' + e(x[2]) + '</small></div>'; }).join('') + '</div>' +
+      '<div class="kart"><h3>Ödev takibi</h3><p class="vb-k-alt">Her ödevin kontrolünü dersin öğretmeni işaretler.</p><div class="vb-cip">' +
+      [['hepsi', 'Hepsi ' + O.takip.length]].concat(Object.keys(VB_ODV).filter(n).map(function (s) { return [s, VB_ODV[s][0] + ' ' + n(s)]; })).map(function (b) {
+        return '<button type="button" data-vf="' + b[0] + '" class="' + (b[0] === VB.odevF ? 'sec' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>' +
+      L.map(function (x) { return '<div class="vb-satir"><div class="vb-satir-ust"><b>' + e(x[1]) + '</b>' + vbRozet(VB_ODV, x[3]) + '</div><span>' + e(x[2]) + ' <i>(' + e(x[0]) + ')</i></span>' + (x[4] ? '<small>Öğretmen notu: ' + e(x[4]) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+  }
+  function vbMenuCiz() {
+    var H = vbHafta(), bi = vbBugunIndeks(H), OG = vbOgunler(), ana = vbSeviye() === 0, g = H.gunler[bi];
+    function ogun(gun, gi, k, buyuk) {
+      var L = vbKalem(gun[k]); if (!L.length) return '';
+      var izle = ana && gi <= bi && !H.ornek ? false : ana && gi <= bi, dur = izle ? vbYemDurum(gi, k, L.length) : null;
+      if (gi === bi && k === 'i') dur = null;   // ikindi henüz işaretlenmedi
+      return '<div class="vb-ogun"><h4>' + OG.filter(function (o) { return o[0] === k; })[0][1] + '</h4>' + (dur || (ana && gi <= bi)
+        ? L.map(function (u, j) { return '<div class="vb-kalem"><span>' + e(u) + '</span>' + (dur ? vbRozet(VB_YEM, dur[j]) : '<span class="vb-dur bk">İşaretlenmedi</span>') + '</div>'; }).join('')
+        : '<p' + (buyuk ? ' class="vb-buyuk"' : '') + '>' + e(L.join(', ')) + '</p>') + '</div>';
+    }
+    var h = (H.ornek ? '<div class="vb-ornek">Bu hafta için menü dosyasında kayıt yok; örnek menü gösteriliyor. Menü girildiğinde burada kendiliğinden görünür.</div>' : '');
+    if (ana) h += '<p class="not" style="margin:0 0 10px">Öğretmen menüdeki her yiyecek için çocuğunuzun yeme durumunu Yedi, Kısmen yedi ya da Yemedi olarak işaretler.' + (H.ornek ? ' (Yeme durumları örnektir.)' : '') + '</p>';
+    if (g) h += '<div class="kart vb-pembe"><p class="vb-k-alt" style="margin:0">Bugün, ' + e(g.gun) + '</p>' + (g.not ? '<p><b>' + e(g.not) + '</b></p>' : '') + OG.map(function (o) { return ogun(g, bi, o[0], true); }).join('') + '</div>';
+    h += '<div class="baslik">Bu haftanın menüsü</div>' + H.gunler.map(function (x, i) {
+      return '<div class="kart vb-gun' + (i === bi ? ' bugun' : '') + '"><div class="vb-gun-bas"><b>' + e(x.gun) + '</b>' + (x.tarih ? '<span>' + tarih(x.tarih) + '</span>' : '') + '</div>' +
+        (x.not ? '<p><b>' + e(x.not) + '</b></p>' : '') + OG.map(function (o) { return ogun(x, i, o[0]); }).join('') + '</div>';
+    }).join('');
+    return h;
+  }
+  function vbYoklamaCiz() {
+    var Y = vbYoklama(), h = Y.gec.map(function (x) { return x[1]; });
+    var tam = h.filter(function (x) { return x === 'YYYYYYYY'; }).length, gm = h.reduce(function (t, x) { return t + (x === 'YYYYYYYY' ? 0 : vbSay(x, 'Y')); }, 0);
+    var iz = h.reduce(function (t, x) { return t + vbSay(x, 'M'); }, 0), gc = h.reduce(function (t, x) { return t + vbSay(x, 'T'); }, 0);
+    return vbOrnek() + '<div class="kart"><h3>Bugünün yoklaması</h3><p class="vb-k-alt">Her dersin yoklamasını o dersin öğretmeni alır: Geldi, Geç geldi, Gelmedi ya da İzinli.</p>' +
+      Y.ders.map(function (d, i) { return '<div class="vb-kalem"><span><i>' + (i + 1) + '. ders</i> &nbsp;<b>' + e(d) + '</b></span>' + vbRozet(VB_YOK, Y.bugun.charAt(i)) + '</div>'; }).join('') + '</div>' +
+      '<div class="kart"><h3>Geçmiş yoklama özeti</h3><p class="vb-k-alt">Son ' + Y.gec.length + ' okul günü</p><div class="vb-ozet">' +
+      [[tam, 'tam gün gelmedi'], [gm, 'gelmediği ders'], [iz, 'izinli ders'], [gc, 'geç geliş']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="vb-izel"><span></span>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<em>' + n + '</em>'; }).join('') + '</div>' +
+      Y.gec.map(function (x) { return '<div class="vb-izel"><span>' + e(x[0]) + '</span>' + x[1].split('').map(function (s, i) { return '<i class="' + VB_YOK[s][1] + '" title="' + (i + 1) + '. ders: ' + VB_YOK[s][0] + '">' + VB_YOK[s][2] + '</i>'; }).join('') + '</div>'; }).join('') + '</div>';
+  }
+  function vbOnlineCiz() {
+    var sv = vbSeviye(), L = [[sv >= 1 && sv <= 4, 'Morpa Kampüs', '1-4. sınıflar', 'Ders anlatımları, etkinlikler ve oyunlarla ilkokul içerikleri.', 'https://www.morpakampus.com'],
+      [sv >= 4, 'Okulistik', '4-8. sınıflar', 'Konu videoları, testler ve ödevlerle ders çalışma ortamı.', 'https://www.okulistik.com']].filter(function (x) { return x[0]; });
+    return L.map(function (x) { return '<div class="kart"><p class="vb-k-alt" style="margin:0">' + x[2] + '</p><h3 style="font-size:22px;margin:4px 0 6px">' + x[1] + '</h3><p style="margin:0">' + x[3] + '</p><a class="dugme vb-git" href="' + x[4] + '" target="_blank" rel="noopener">' + x[1] + ' sitesini aç</a></div>'; }).join('') +
+      '<p class="not">Düğme ilgili sitenin giriş sayfasını açar. Giriş, öğrencinin kendi kullanıcı adı ve şifresiyle yapılır.</p>';
   }
 
   // ---------- Açılış ----------
