@@ -3644,7 +3644,7 @@
     if (P.namaz) q.push(['namaz', 'yesil', 'Öğle · İkindi · B şubeleri', false]);
     q.push(['takdir', 'turuncu', 'Başarı · Gelişim · İstikrar', false]);
     q.push(['duyuru', 'pembe', 'Veli portalı duyuruları', false]);
-    q.push(['gorev', 'mavi', 'Yerine ders · ek ders takibi', false]);
+    if (P.gorev) q.push(['gorev', 'mavi', 'Yerine ders · ek ders takibi', false]);
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli dort">' + q.map(function (x) {
       return '<button type="button" data-oz="' + x[0] + '"><span class="y-hik ' + x[1] + '">' + ik(x[0]) + '</span><span class="y-hmetin"><b>' + BASLIK[x[0]] + '</b><i class="' + (x[3] ? 'uyari' : '') + '">' + e(x[2]) + '</i></span></button>';
     }).join('') + '</div>';
