@@ -602,6 +602,10 @@
   .y-demo-sinif button { margin: 0; border: 1px solid #e2e4ee; background: #fff; border-radius: 12px; padding: 10px 6px; text-align: center; }
   .y-demo-sinif button b { display: block; font-size: 14px; color: #262f6c; line-height: 1.25; } .y-demo-sinif button span { display: block; font-size: 11px; color: var(--soluk); font-weight: 500; margin-top: 2px; }
   .y-demo-geri { margin: 4px 0 0 !important; width: auto !important; border: 0 !important; background: none !important; color: #ef5488 !important; font-weight: 800; padding: 6px 2px !important; }
+  /* ---- Bülten: bu hafta ders yapılamadı ---- */
+  .b-yok-dug { width: 100%; margin: 2px 0 12px; padding: 11px 12px; border: 1.5px dashed #c9cde3; background: #f7f8fc; color: #3b4068; border-radius: 12px; font-weight: 700; font-size: 14.5px; }
+  .b-yok { background: #fff6e0; border-radius: 12px; padding: 12px 14px; color: #7a5200; } .b-yok b { display: block; font-size: 15px; } .b-yok span { display: block; font-size: 13.5px; margin-top: 3px; }
+  .b-yok-geri { width: 100%; margin-top: 10px; padding: 11px; border: 1px solid #e2e4ee; background: #fff; border-radius: 12px; font-weight: 700; color: #262f6c; font-size: 14.5px; }
 </style>
 </head>
 <body>
@@ -1845,7 +1849,13 @@
     B.girisler.forEach(function (g, i) {
       var ortak = g.ogretmenler.length > 1 ? '<div class="alt" style="margin-bottom:8px">Bu alanı ' + e(g.ogretmenler.join(', ')) + ' birlikte dolduruyor; kaydeden son metin geçerli olur.</div>' : '';
       h += '<div class="kart b-kart" id="bk' + i + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
-        '<h3 style="margin:0;color:#262f6c">' + e(g.ders) + ' · ' + e(g.sube) + (g.grup ? ' · ' + g.grup + '. grup' : '') + '</h3><span class="rozet ' + (g.dolu ? 'y' : 'k') + '" id="bd' + i + '">' + (g.dolu ? '✓ Tamam' : 'Bekliyor') + '</span></div>' + ortak +
+        '<h3 style="margin:0;color:#262f6c">' + e(g.ders) + ' · ' + e(g.sube) + (g.grup ? ' · ' + g.grup + '. grup' : '') + '</h3><span class="rozet ' + (g.yapilamadi ? 's' : g.dolu ? 'y' : 'k') + '" id="bd' + i + '">' + (g.yapilamadi ? 'Ders yapılamadı' : g.dolu ? '✓ Tamam' : 'Bekliyor') + '</span></div>' + ortak;
+      if (g.yapilamadi) {   // bu hafta ders yapılamadı: alanlar kapalı, bültende bu ders yer almaz
+        h += '<div class="b-yok"><b>Bu şubede bu hafta ders yapılamadı.</b><span>Bu ders, ' + e(g.sube) + ' bülteninde bu hafta yer almayacak.</span></div>' +
+          '<button type="button" class="b-yok-geri" data-geri="' + i + '">İşareti kaldır, bilgi gireceğim</button><div class="b-durum" id="bs' + i + '"></div></div>';
+        return;
+      }
+      h += '<button type="button" class="b-yok-dug" data-yok="' + i + '">Bu şubede bu hafta ders yapılamadı</button>' +
         [0, 1, 2].map(function (j) {
           return '<div class="alan"><label>' + (j + 1) + '. ' + BASLIK[j] + ' <span style="color:#c62828">*</span></label><textarea id="bt' + i + '_' + j + '">' + e(g.metin[j]) + '</textarea>' +
             '<div id="bu' + i + '_' + j + '" style="color:#c62828;font-size:13px;font-weight:600;margin-top:2px"></div></div>';
@@ -1857,6 +1867,18 @@
     $('bHafta').addEventListener('change', function () { bultenYukle($('bHafta').value); });
     Array.prototype.forEach.call(document.querySelectorAll('#bultenEkrani [data-i]'), function (b) {
       b.addEventListener('click', function () { bultenKaydet(+b.dataset.i, b); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#bultenEkrani [data-yok], #bultenEkrani [data-geri]'), function (b) {
+      b.addEventListener('click', function () {
+        var i = +(b.dataset.yok || b.dataset.geri), g = B.girisler[i], deger = !!b.dataset.yok;
+        if (deger && !confirm(g.ders + ' · ' + g.sube + '\n\nBu hafta bu şubede ders yapılamadı olarak işaretlensin mi? Bu ders o şubenin bülteninde bu hafta yer almayacak.')) return;
+        b.disabled = true; b.textContent = 'Kaydediliyor…';
+        api(null, { islem: 'bultenYapilamadi', k: K, hafta: B.hafta, ders: g.ders, sube: g.sube, grup: g.grup || 0, deger: deger }).then(function (c) {
+          g.yapilamadi = c.yapilamadi; g.dolu = c.dolu; if (!deger) g.metin = ['', '', ''];
+          var y = window.scrollY; bultenCiz(); window.scrollTo(0, y);
+          $('bs' + i).innerHTML = '<b style="color:#1a7333">✓ ' + (deger ? 'İşaretlendi' : 'İşaret kaldırıldı; üç alanı doldurup kaydedin') + '</b>';
+        }).catch(function (h) { b.disabled = false; b.textContent = deger ? 'Bu şubede bu hafta ders yapılamadı' : 'İşareti kaldır, bilgi gireceğim'; $('bs' + i).innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ:</b> ' + e(h.message); });
+      });
     });
   }
   function bultenKaydet(i, dugme) {
