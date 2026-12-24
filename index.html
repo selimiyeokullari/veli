@@ -620,6 +620,12 @@
   .gv-tablo { margin-top: 10px; font-size: 13.5px; }
   .gv-tr { display: grid; grid-template-columns: 1fr 44px 50px 40px 78px; gap: 6px; align-items: center; padding: 8px 0; border-top: 1px solid #f0f1f6; }
   .gv-tr span:not(:first-child) { text-align: center; } .gv-th { font-size: 11.5px; color: var(--soluk); font-weight: 700; border-top: 0; }
+  .gv-sube { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: #3b4068; padding: 0 0 8px; margin-top: -4px; }
+  .gv-sube i { font-style: normal; font-size: 12px; }
+  /* ---- İdare bülten kartı: girdiği / girmediği şubeler ---- */
+  .b-sat { font-size: 13.5px; color: #3b4068; margin-top: 5px; line-height: 1.45; }
+  .b-sat i { font-style: normal; font-weight: 800; font-size: 11.5px; border-radius: 7px; padding: 1px 7px; margin-right: 6px; display: inline-block; }
+  .b-sat i.k { background: #fdecea; color: #c62828; } .b-sat i.y { background: #e3f3e8; color: #1a7333; } .b-sat i.s { background: #fff3cd; color: #8a6100; }
 </style>
 </head>
 <body>
@@ -1202,9 +1208,13 @@
       '<div class="alt"><b>' + b.dolu + ' / ' + b.toplam + '</b> ders-şube girişi tamamlandı (%' + y + ')</div><div class="cubuk"><i style="width:' + y + '%"></i></div>';
     var eksik = b.ogretmenler.filter(function (o) { return o.eksik.length; });
     if (!eksik.length) h += '<div class="bos" style="color:#1a7333">Tüm girişler tamamlandı.</div>';
-    eksik.forEach(function (o) {
+    b.ogretmenler.forEach(function (o) {   // eksikler önce; her öğretmende girdiği, girmediği ve "ders yapılamadı" dediği şubeler ayrı satırlarda
+      var tm = o.tamam || [], yp = o.yapilamadi || [];
       h += '<div class="satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div class="ad">' + e(o.ad) + '</div>' +
-        '<span class="rozet k">' + o.eksik.length + ' eksik</span></div><div class="alt">' + e(o.eksik.join(' · ')) + '</div></div>';
+        (o.eksik.length ? '<span class="rozet k">' + o.eksik.length + ' eksik</span>' : '<span class="rozet y">✓ Tamam</span>') + '</div>' +
+        (o.eksik.length ? '<div class="b-sat"><i class="k">Girmediği</i>' + e(o.eksik.join(' · ')) + '</div>' : '') +
+        (tm.length ? '<div class="b-sat"><i class="y">Girdiği</i>' + e(tm.join(' · ')) + '</div>' : '') +
+        (yp.length ? '<div class="b-sat"><i class="s">Ders yapılamadı</i>' + e(yp.join(' · ')) + '</div>' : '') + '</div>';
     });
     return h + '</div>';
   }
@@ -4297,15 +4307,23 @@
   }
   function hesap(mod, k) {
     var r = donemAraligi(mod, k), T = {};
-    function t(a) { return T[a] || (T[a] = { ad: a, arti: 0, eksi: 0, borc: 0, alacak: 0, karsilik: 0 }); }
+    function t(a) { return T[a] || (T[a] = { ad: a, arti: 0, eksi: 0, borc: 0, alacak: 0, karsilik: 0, girdi: {}, giremedi: {} }); }
     var kay = G.v.kayitlar, detay = [];
     kay.forEach(function (x) {
+      if (x.tarih >= r[0] && x.tarih <= r[1]) {   // bu dönemde yerine girdiği / giremediği şubeler (tür fark etmeksizin)
+        var g = t(x.giren).girdi, m = t(x.giremeyen).giremedi; g[x.sube] = (g[x.sube] || 0) + 1; m[x.sube] = (m[x.sube] || 0) + 1;
+      }
       if (x.tur === 'Ek ders' && x.islem >= r[0] && x.islem <= r[1]) { t(x.giren).arti++; t(x.giremeyen).eksi++; detay.push(x); }
       if (x.tur === 'Değişim' && x.durum === 'Açık' && x.tarih <= r[1]) { t(x.giremeyen).borc++; t(x.giren).alacak++; }
       if (x.tur === 'Değişim' && x.durum !== 'Açık' && x.islem >= r[0] && x.islem <= r[1]) { t(x.giremeyen).karsilik++; detay.push(x); }
     });
-    var L = Object.keys(T).map(function (a) { return T[a]; }).filter(function (o) { return o.arti || o.eksi || o.borc || o.alacak; }).sort(function (a, b) { return (b.arti - b.eksi) - (a.arti - a.eksi) || a.ad.localeCompare(b.ad, 'tr'); });
+    var L = Object.keys(T).map(function (a) { return T[a]; }).filter(function (o) { return o.arti || o.eksi || o.borc || o.alacak || Object.keys(o.girdi).length || Object.keys(o.giremedi).length; }).sort(function (a, b) { return (b.arti - b.eksi) - (a.arti - a.eksi) || a.ad.localeCompare(b.ad, 'tr'); });
     return { aralik: r, L: L, detay: detay };
+  }
+  function subeYaz(m) { return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); }).map(function (s) { return s + (m[s] > 1 ? ' (' + m[s] + ')' : ''); }).join(', '); }
+  function subeSatir(o) {
+    var g = subeYaz(o.girdi), m = subeYaz(o.giremedi); if (!g && !m) return '';
+    return '<div class="gv-sube">' + (g ? '<span><i class="gv-arti">Yerine girdiği:</i> ' + e(g) + '</span>' : '') + (m ? '<span><i class="gv-eksi">Giremediği:</i> ' + e(m) + '</span>' : '') + '</div>';
   }
   function rapor() {
     var D = donemler(G.mod); if (D.indexOf(G.donem) < 0) G.donem = D[0];
@@ -4317,15 +4335,15 @@
     h += '<div class="gv-tablo"><div class="gv-tr gv-th"><span>Öğretmen</span><span>+ Ek</span><span>− Ders</span><span>Net</span><span>Açık değişim</span></div>' + R.L.map(function (o) {
       var n = o.arti - o.eksi;
       return '<div class="gv-tr"><span>' + e(adB(o.ad)) + '</span><span class="gv-arti">' + (o.arti ? '+' + o.arti : '—') + '</span><span class="gv-eksi">' + (o.eksi ? '−' + o.eksi : '—') + '</span><span><b class="' + (n > 0 ? 'gv-arti' : n < 0 ? 'gv-eksi' : '') + '">' + (n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '0') + '</b></span><span class="gv-acik">' +
-        [o.borc ? o.borc + ' borç' : '', o.alacak ? o.alacak + ' alacak' : ''].filter(String).join(' · ') + '</span></div>';
-    }).join('') + '</div><p class="bilgi" style="margin:8px 0 0">"+ Ek" ve "− Ders" bu dönemde yazılan ek dersler. "Açık değişim": karşılığı henüz verilmemiş değişimler (borç: derse girmesi gereken, alacak: yerine girmiş olan); karşılık verilene kadar sonraki dönemlere devreder.</p>' +
+        [o.borc ? o.borc + ' borç' : '', o.alacak ? o.alacak + ' alacak' : ''].filter(String).join(' · ') + '</span></div>' + subeSatir(o);
+    }).join('') + '</div><p class="bilgi" style="margin:8px 0 0">Öğretmen adının altında bu dönemde <span class="gv-arti">yerine girdiği</span> ve <span class="gv-eksi">giremediği</span> şubeler ders sayısıyla yazar. "+ Ek" ve "− Ders" bu dönemde yazılan ek dersler. "Açık değişim": karşılığı henüz verilmemiş değişimler (borç: derse girmesi gereken, alacak: yerine girmiş olan); karşılık verilene kadar sonraki dönemlere devreder.</p>' +
       '<button type="button" id="gvIndir" class="tk-indir" style="width:100%;margin-top:10px">⬇ Excel\'e indir</button></div>';
     if (R.detay.length) h += '<div class="kart"><h3>Bu dönemin işlemleri</h3>' + R.detay.map(function (x) { return satir(x, false); }).join('') + '</div>';
     return h;
   }
   function indir() {
     var R = hesap(G.mod, G.donem), ad = donemAd(G.mod, G.donem);
-    var S = [['Dönem', 'Öğretmen', '+ Ek ders', '− Ders', 'Net', 'Açık değişim (borç)', 'Açık değişim (alacak)']].concat(R.L.map(function (o) { return [ad, adB(o.ad), o.arti, o.eksi, o.arti - o.eksi, o.borc, o.alacak]; }));
+    var S = [['Dönem', 'Öğretmen', '+ Ek ders', '− Ders', 'Net', 'Açık değişim (borç)', 'Açık değişim (alacak)', 'Yerine girdiği şubeler', 'Giremediği şubeler']].concat(R.L.map(function (o) { return [ad, adB(o.ad), o.arti, o.eksi, o.arti - o.eksi, o.borc, o.alacak, subeYaz(o.girdi), subeYaz(o.giremedi)]; }));
     S.push([]); S.push(['Tarih', 'Ders saati', 'Şube', 'Ders', 'Giremeyen öğretmen', 'Neden', 'Yerine giren öğretmen', 'Tür', 'Durum', 'İşlem tarihi', 'Not', 'Kaydeden']);
     G.v.kayitlar.filter(function (x) { return R.detay.indexOf(x) >= 0 || (x.tur === 'Değişim' && x.durum === 'Açık' && x.tarih <= R.aralik[1]); }).forEach(function (x) {
       S.push([x.tarih, x.saat, x.sube, x.ders, adB(x.giremeyen), x.neden, adB(x.giren), x.tur, x.durum, x.islem, x.not, x.kim]);
