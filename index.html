@@ -4286,18 +4286,25 @@
     return '<div class="kart vb-form">' +
       '<div class="dy-iki"><div><label for="gvT">Tarih</label><input id="gvT" type="date" value="' + v.bugun + '"></div><div><label for="gvH">Ders saati</label>' +
       secim('gvH', ['1', '2', '3', '4', '5', '6', '7', '8'], 'Seçin', '', function (x) { return x + '. ders'; }) + '</div></div>' +
-      '<label for="gvS">Şube</label>' + secim('gvS', v.subeler, 'Şube seçin', '') +
-      '<label for="gvG">Derse giremeyen öğretmen</label>' + secim('gvG', v.ogretmenler, 'Öğretmen seçin', '', adB) +
-      '<label for="gvN">Neden</label>' + secim('gvN', v.nedenler, 'Neden seçin', 'İzinli') +
-      '<label for="gvD">Ders</label><input id="gvD" placeholder="Örn. Matematik">' +
-      '<label for="gvY">Yerine derse giren öğretmen</label>' + secim('gvY', v.ogretmenler, 'Öğretmen seçin', '', adB) +
-      '<label>Bu ders nasıl karşılanacak?</label><div class="gv-tur">' +
+      '<label>Kayıt türü</label><div class="gv-tur">' +
       '<button type="button" data-tur="degisim" class="sec"><b>Ders değişimi</b><span>Giremeyen öğretmen, sonradan yerine giren öğretmenin dersine girecek. Karşılık verilene kadar açık kalır.</span></button>' +
-      '<button type="button" data-tur="ek"><b>Ek ders</b><span>Değişim mümkün değil. Yerine girene <b>+1</b>, giremeyene <b>−1</b> yazılır.</span></button></div>' +
+      '<button type="button" data-tur="ek"><b>Ek ders</b><span>Değişim mümkün değil. Yerine girene <b>+1</b>, giremeyene <b>−1</b> yazılır.</span></button>' +
+      '<button type="button" data-tur="gorev"><b>Ek görev (etüt vb.)</b><span>Kimsenin yerine girmeden verilen görev. Öğretmene girilen saat kadar <b>+</b> yazılır; kimseye − yazılmaz.</span></button></div>' +
+      '<label for="gvS" id="gvSL">Şube</label>' + secim('gvS', v.subeler, 'Şube seçin', '') +
+      '<div id="gvYerine"><label for="gvG">Derse giremeyen öğretmen</label>' + secim('gvG', v.ogretmenler, 'Öğretmen seçin', '', adB) +
+      '<label for="gvN">Neden</label>' + secim('gvN', v.nedenler, 'Neden seçin', 'İzinli') + '</div>' +
+      '<div id="gvGorevAlan" class="gizli"><div class="dy-iki"><div><label for="gvGA">Görev</label>' + secim('gvGA', v.gorevler || ['Etüt', 'Diğer'], 'Görev seçin', 'Etüt') + '</div>' +
+      '<div><label for="gvAd">Kaç ders saati?</label><input id="gvAd" type="number" min="1" max="12" value="1" inputmode="numeric"></div></div></div>' +
+      '<label for="gvD" id="gvDL">Ders</label><input id="gvD" placeholder="Örn. Matematik">' +
+      '<label for="gvY" id="gvYL">Yerine derse giren öğretmen</label>' + secim('gvY', v.ogretmenler, 'Öğretmen seçin', '', adB) +
       '<label for="gvNot">Not (isteğe bağlı)</label><input id="gvNot" maxlength="300" placeholder="Örn. Seminer görevi">' +
       '<button type="button" id="gvKay" class="nm-kaydet">Kaydet</button><div id="gvDurum" class="nm-durum"></div></div>';
   }
   function satir(x, dug) {
+    if (x.tur === 'Ek görev') return '<div class="gv-satir"><div class="gv-ust"><b>' + kisa(x.tarih) + (x.saat ? ' · ' + e(x.saat) + '. ders' : '') + (x.sube ? ' · ' + e(x.sube) : '') + (x.ders ? ' · ' + e(x.ders) : '') +
+      '</b><span class="rozet y">Ek görev · +' + x.adet + '</span></div><div class="gv-kisi"><span class="gv-arti">' + e(adB(x.giren)) + '</span> <i>(' + e(x.neden) + (x.adet > 1 ? ', ' + x.adet + ' saat' : '') + ')</i></div>' +
+      (x.not ? '<div class="gv-not">' + e(x.not) + '</div>' : '') +
+      (dug ? '<div class="dy-dug">' + (G.sil === x.id ? '<button type="button" class="dy-sil" data-is="sil" data-id="' + e(x.id) + '">Evet, sil</button><button type="button" data-vaz="1">Vazgeç</button>' : '<button type="button" data-sor="' + e(x.id) + '">Sil</button>') + '</div>' : '') + '</div>';
     var rz = x.tur === 'Ek ders' ? ['Ek ders · +1 / −1', 'y'] : x.durum === 'Açık' ? ['Değişim · açık', 'k'] : ['Değişim · karşılık verildi', 'g'];
     return '<div class="gv-satir"><div class="gv-ust"><b>' + kisa(x.tarih) + (x.saat ? ' · ' + e(x.saat) + '. ders' : '') + ' · ' + e(x.sube) + (x.ders ? ' · ' + e(x.ders) : '') + '</b><span class="rozet ' + rz[1] + '">' + rz[0] + '</span></div>' +
       '<div class="gv-kisi"><span class="gv-eksi">' + e(adB(x.giremeyen)) + '</span> <i>(' + e(x.neden) + ')</i> → <span class="gv-arti">' + e(adB(x.giren)) + '</span></div>' +
@@ -4316,9 +4323,13 @@
   }
   function hesap(mod, k) {
     var r = donemAraligi(mod, k), T = {};
-    function t(a) { return T[a] || (T[a] = { ad: a, arti: 0, eksi: 0, borc: 0, alacak: 0, karsilik: 0, girdi: {}, giremedi: {} }); }
+    function t(a) { return T[a] || (T[a] = { ad: a, arti: 0, eksi: 0, borc: 0, alacak: 0, karsilik: 0, girdi: {}, giremedi: {}, gorev: {} }); }
     var kay = G.v.kayitlar, detay = [];
     kay.forEach(function (x) {
+      if (x.tur === 'Ek görev') {
+        if (x.islem >= r[0] && x.islem <= r[1]) { var o = t(x.giren); o.arti += x.adet; o.gorev[x.neden] = (o.gorev[x.neden] || 0) + x.adet; detay.push(x); }
+        return;
+      }
       if (x.tarih >= r[0] && x.tarih <= r[1]) {   // bu dönemde yerine girdiği / giremediği şubeler (tür fark etmeksizin)
         var g = t(x.giren).girdi, m = t(x.giremeyen).giremedi; g[x.sube] = (g[x.sube] || 0) + 1; m[x.sube] = (m[x.sube] || 0) + 1;
       }
@@ -4326,13 +4337,14 @@
       if (x.tur === 'Değişim' && x.durum === 'Açık' && x.tarih <= r[1]) { t(x.giremeyen).borc++; t(x.giren).alacak++; }
       if (x.tur === 'Değişim' && x.durum !== 'Açık' && x.islem >= r[0] && x.islem <= r[1]) { t(x.giremeyen).karsilik++; detay.push(x); }
     });
-    var L = Object.keys(T).map(function (a) { return T[a]; }).filter(function (o) { return o.arti || o.eksi || o.borc || o.alacak || Object.keys(o.girdi).length || Object.keys(o.giremedi).length; }).sort(function (a, b) { return (b.arti - b.eksi) - (a.arti - a.eksi) || a.ad.localeCompare(b.ad, 'tr'); });
+    var L = Object.keys(T).map(function (a) { return T[a]; }).filter(function (o) { return o.ad && (o.arti || o.eksi || o.borc || o.alacak || Object.keys(o.girdi).length || Object.keys(o.giremedi).length); }).sort(function (a, b) { return (b.arti - b.eksi) - (a.arti - a.eksi) || a.ad.localeCompare(b.ad, 'tr'); });
     return { aralik: r, L: L, detay: detay };
   }
   function subeYaz(m) { return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); }).map(function (s) { return s + (m[s] > 1 ? ' (' + m[s] + ')' : ''); }).join(', '); }
+  function gorevYaz(m) { return Object.keys(m || {}).map(function (k) { return k + ' ' + m[k] + ' saat'; }).join(', '); }
   function subeSatir(o) {
-    var g = subeYaz(o.girdi), m = subeYaz(o.giremedi); if (!g && !m) return '';
-    return '<div class="gv-sube">' + (g ? '<span><i class="gv-arti">Yerine girdiği:</i> ' + e(g) + '</span>' : '') + (m ? '<span><i class="gv-eksi">Giremediği:</i> ' + e(m) + '</span>' : '') + '</div>';
+    var g = subeYaz(o.girdi), m = subeYaz(o.giremedi), gr = gorevYaz(o.gorev); if (!g && !m && !gr) return '';
+    return '<div class="gv-sube">' + (g ? '<span><i class="gv-arti">Yerine girdiği:</i> ' + e(g) + '</span>' : '') + (gr ? '<span><i class="gv-arti">Ek görev:</i> ' + e(gr) + '</span>' : '') + (m ? '<span><i class="gv-eksi">Giremediği:</i> ' + e(m) + '</span>' : '') + '</div>';
   }
   function rapor() {
     var D = donemler(G.mod); if (D.indexOf(G.donem) < 0) G.donem = D[0];
@@ -4352,10 +4364,10 @@
   }
   function indir() {
     var R = hesap(G.mod, G.donem), ad = donemAd(G.mod, G.donem);
-    var S = [['Dönem', 'Öğretmen', '+ Ek ders', '− Ders', 'Net', 'Açık değişim (borç)', 'Açık değişim (alacak)', 'Yerine girdiği şubeler', 'Giremediği şubeler']].concat(R.L.map(function (o) { return [ad, adB(o.ad), o.arti, o.eksi, o.arti - o.eksi, o.borc, o.alacak, subeYaz(o.girdi), subeYaz(o.giremedi)]; }));
-    S.push([]); S.push(['Tarih', 'Ders saati', 'Şube', 'Ders', 'Giremeyen öğretmen', 'Neden', 'Yerine giren öğretmen', 'Tür', 'Durum', 'İşlem tarihi', 'Not', 'Kaydeden']);
+    var S = [['Dönem', 'Öğretmen', '+ Ek ders', '− Ders', 'Net', 'Açık değişim (borç)', 'Açık değişim (alacak)', 'Yerine girdiği şubeler', 'Ek görevler', 'Giremediği şubeler']].concat(R.L.map(function (o) { return [ad, adB(o.ad), o.arti, o.eksi, o.arti - o.eksi, o.borc, o.alacak, subeYaz(o.girdi), gorevYaz(o.gorev), subeYaz(o.giremedi)]; }));
+    S.push([]); S.push(['Tarih', 'Ders saati', 'Şube', 'Ders', 'Giremeyen öğretmen', 'Neden / görev', 'Yerine giren / görev verilen öğretmen', 'Tür', 'Durum', 'İşlem tarihi', 'Saat', 'Not', 'Kaydeden']);
     G.v.kayitlar.filter(function (x) { return R.detay.indexOf(x) >= 0 || (x.tur === 'Değişim' && x.durum === 'Açık' && x.tarih <= R.aralik[1]); }).forEach(function (x) {
-      S.push([x.tarih, x.saat, x.sube, x.ders, adB(x.giremeyen), x.neden, adB(x.giren), x.tur, x.durum, x.islem, x.not, x.kim]);
+      S.push([x.tarih, x.saat, x.sube, x.ders, x.giremeyen ? adB(x.giremeyen) : '', x.neden, adB(x.giren), x.tur, x.durum, x.islem, x.tur === 'Değişim' ? '' : (x.adet || 1), x.not, x.kim]);
     });
     var csv = '\ufeff' + S.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -4367,17 +4379,27 @@
     on('#gvMod [data-m]', function (b) { G.mod = b.dataset.m; G.donem = ''; ciz(); });
     if ($('gvDonem')) $('gvDonem').addEventListener('change', function () { G.donem = this.value; ciz(); });
     if ($('gvIndir')) $('gvIndir').addEventListener('click', indir);
-    on('.gv-tur [data-tur]', function (b) { Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('sec', x === b); }); });
+    on('.gv-tur [data-tur]', function (b) {
+      Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('sec', x === b); });
+      var gv = b.dataset.tur === 'gorev';
+      $('gvYerine').classList.toggle('gizli', gv); $('gvGorevAlan').classList.toggle('gizli', !gv);
+      $('gvSL').textContent = gv ? 'Şube (isteğe bağlı)' : 'Şube'; $('gvDL').textContent = gv ? 'Ders (isteğe bağlı)' : 'Ders';
+      $('gvYL').textContent = gv ? 'Görev verilen öğretmen' : 'Yerine derse giren öğretmen';
+    });
     function dersDoldur() { var a = $('gvG').value + '|' + $('gvS').value, L = G.v.dersler[a]; if (L && L.length && !$('gvD').value.trim()) $('gvD').value = L[0]; }
     if ($('gvG')) { $('gvG').addEventListener('change', dersDoldur); $('gvS').addEventListener('change', dersDoldur); }
     if ($('gvKay')) $('gvKay').addEventListener('click', function () {
       var t = G.el.querySelector('.gv-tur .sec'), dd = { tarih: $('gvT').value, saat: $('gvH').value, sube: $('gvS').value, giremeyen: $('gvG').value, neden: $('gvN').value || 'Diğer',
         ders: $('gvD').value.trim(), giren: $('gvY').value, tur: t ? t.dataset.tur : 'degisim', not: $('gvNot').value.trim() };
-      var hata = !dd.tarih ? 'Tarihi seçin.' : !dd.sube ? 'Şubeyi seçin.' : !dd.giremeyen ? 'Derse giremeyen öğretmeni seçin.' : !dd.giren ? 'Yerine derse giren öğretmeni seçin.' : dd.giren === dd.giremeyen ? 'Giremeyen ve yerine giren öğretmen aynı olamaz.' : '';
+      if (dd.tur === 'gorev') { dd.giremeyen = ''; dd.gorevAd = $('gvGA').value; dd.adet = +$('gvAd').value || 0; }
+      var hata = dd.tur === 'gorev'
+        ? (!dd.tarih ? 'Tarihi seçin.' : !dd.giren ? 'Görev verilen öğretmeni seçin.' : !dd.gorevAd ? 'Görevi seçin.' : dd.adet < 1 || dd.adet > 12 ? 'Saat sayısını 1 ile 12 arasında girin.' : '')
+        : (!dd.tarih ? 'Tarihi seçin.' : !dd.sube ? 'Şubeyi seçin.' : !dd.giremeyen ? 'Derse giremeyen öğretmeni seçin.' : !dd.giren ? 'Yerine derse giren öğretmeni seçin.' : dd.giren === dd.giremeyen ? 'Giremeyen ve yerine giren öğretmen aynı olamaz.' : '');
       if (hata) { $('gvDurum').innerHTML = '<b style="color:#c62828">' + hata + '</b>'; return; }
       var b = $('gvKay'); b.disabled = true; b.textContent = 'Kaydediliyor…';
       api(null, { islem: 'gorevKaydet', k: K, d: dd }).then(function () {
-        G.msj = '✓ Kaydedildi: ' + e(adB(dd.giremeyen)) + ' → ' + e(adB(dd.giren)) + ' · ' + (dd.tur === 'ek' ? 'Ek ders (+1 / −1)' : 'Ders değişimi (açık)');
+        G.msj = dd.tur === 'gorev' ? '✓ Kaydedildi: ' + e(adB(dd.giren)) + ' · ' + e(dd.gorevAd) + ' (+' + dd.adet + ')'
+          : '✓ Kaydedildi: ' + e(adB(dd.giremeyen)) + ' → ' + e(adB(dd.giren)) + ' · ' + (dd.tur === 'ek' ? 'Ek ders (+1 / −1)' : 'Ders değişimi (açık)');
         return yukle(function () { window.scrollTo(0, 0); });
       }).catch(function (x) { b.disabled = false; b.textContent = 'Kaydet'; $('gvDurum').innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ:</b> ' + e(x.message); });
     });
