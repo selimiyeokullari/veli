@@ -4290,14 +4290,14 @@
       '<button type="button" data-tur="degisim" class="sec"><b>Ders değişimi</b><span>Giremeyen öğretmen, sonradan yerine giren öğretmenin dersine girecek. Karşılık verilene kadar açık kalır.</span></button>' +
       '<button type="button" data-tur="ek"><b>Ek ders</b><span>Değişim mümkün değil. Yerine girene <b>+1</b>, giremeyene <b>−1</b> yazılır.</span></button>' +
       '<button type="button" data-tur="gorev"><b>Ek görev (etüt vb.)</b><span>Kimsenin yerine girmeden verilen görev. Öğretmene girilen saat kadar <b>+</b> yazılır; kimseye − yazılmaz.</span></button></div>' +
-      '<label for="gvS" id="gvSL">Şube</label>' + secim('gvS', v.subeler, 'Şube seçin', '') +
+      '<div id="gvSAlan"><label for="gvS">Şube</label>' + secim('gvS', v.subeler, 'Şube seçin', '') + '</div>' +
       '<div id="gvYerine"><label for="gvG">Derse giremeyen öğretmen</label>' + secim('gvG', v.ogretmenler, 'Öğretmen seçin', '', adB) +
       '<label for="gvN">Neden</label>' + secim('gvN', v.nedenler, 'Neden seçin', 'İzinli') + '</div>' +
       '<div id="gvGorevAlan" class="gizli"><div class="dy-iki"><div><label for="gvGA">Görev</label>' + secim('gvGA', v.gorevler || ['Etüt', 'Diğer'], 'Görev seçin', 'Etüt') + '</div>' +
       '<div><label for="gvAd">Kaç ders saati?</label><input id="gvAd" type="number" min="1" max="12" value="1" inputmode="numeric"></div></div></div>' +
       '<label for="gvD" id="gvDL">Ders</label><input id="gvD" placeholder="Örn. Matematik">' +
       '<label for="gvY" id="gvYL">Yerine derse giren öğretmen</label>' + secim('gvY', v.ogretmenler, 'Öğretmen seçin', '', adB) +
-      '<label for="gvNot">Not (isteğe bağlı)</label><input id="gvNot" maxlength="300" placeholder="Örn. Seminer görevi">' +
+      '<label for="gvNot" id="gvNotL">Not (isteğe bağlı)</label><input id="gvNot" maxlength="300" placeholder="Örn. Seminer görevi">' +
       '<button type="button" id="gvKay" class="nm-kaydet">Kaydet</button><div id="gvDurum" class="nm-durum"></div></div>';
   }
   function satir(x, dug) {
@@ -4383,7 +4383,9 @@
       Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('sec', x === b); });
       var gv = b.dataset.tur === 'gorev';
       $('gvYerine').classList.toggle('gizli', gv); $('gvGorevAlan').classList.toggle('gizli', !gv);
-      $('gvSL').textContent = gv ? 'Şube (isteğe bağlı)' : 'Şube'; $('gvDL').textContent = gv ? 'Ders (isteğe bağlı)' : 'Ders';
+      $('gvSAlan').classList.toggle('gizli', gv); $('gvDL').textContent = gv ? 'Ders (isteğe bağlı)' : 'Ders';
+      $('gvNotL').textContent = gv ? 'Görev ayrıntısı (zorunlu)' : 'Not (isteğe bağlı)';
+      $('gvNot').placeholder = gv ? 'Örn. 8/A LGS matematik etüdü, 16.30-17.50' : 'Örn. Seminer görevi';
       $('gvYL').textContent = gv ? 'Görev verilen öğretmen' : 'Yerine derse giren öğretmen';
     });
     function dersDoldur() { var a = $('gvG').value + '|' + $('gvS').value, L = G.v.dersler[a]; if (L && L.length && !$('gvD').value.trim()) $('gvD').value = L[0]; }
@@ -4391,9 +4393,9 @@
     if ($('gvKay')) $('gvKay').addEventListener('click', function () {
       var t = G.el.querySelector('.gv-tur .sec'), dd = { tarih: $('gvT').value, saat: $('gvH').value, sube: $('gvS').value, giremeyen: $('gvG').value, neden: $('gvN').value || 'Diğer',
         ders: $('gvD').value.trim(), giren: $('gvY').value, tur: t ? t.dataset.tur : 'degisim', not: $('gvNot').value.trim() };
-      if (dd.tur === 'gorev') { dd.giremeyen = ''; dd.gorevAd = $('gvGA').value; dd.adet = +$('gvAd').value || 0; }
+      if (dd.tur === 'gorev') { dd.giremeyen = ''; dd.sube = ''; dd.gorevAd = $('gvGA').value; dd.adet = +$('gvAd').value || 0; }
       var hata = dd.tur === 'gorev'
-        ? (!dd.tarih ? 'Tarihi seçin.' : !dd.giren ? 'Görev verilen öğretmeni seçin.' : !dd.gorevAd ? 'Görevi seçin.' : dd.adet < 1 || dd.adet > 12 ? 'Saat sayısını 1 ile 12 arasında girin.' : '')
+        ? (!dd.tarih ? 'Tarihi seçin.' : !dd.giren ? 'Görev verilen öğretmeni seçin.' : !dd.gorevAd ? 'Görevi seçin.' : dd.adet < 1 || dd.adet > 12 ? 'Saat sayısını 1 ile 12 arasında girin.' : !dd.not ? 'Görev ayrıntısını yazın.' : '')
         : (!dd.tarih ? 'Tarihi seçin.' : !dd.sube ? 'Şubeyi seçin.' : !dd.giremeyen ? 'Derse giremeyen öğretmeni seçin.' : !dd.giren ? 'Yerine derse giren öğretmeni seçin.' : dd.giren === dd.giremeyen ? 'Giremeyen ve yerine giren öğretmen aynı olamaz.' : '');
       if (hata) { $('gvDurum').innerHTML = '<b style="color:#c62828">' + hata + '</b>'; return; }
       var b = $('gvKay'); b.disabled = true; b.textContent = 'Kaydediliyor…';
