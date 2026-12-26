@@ -642,6 +642,16 @@
   .et-bek .et-tarih { color: #8a5a00; }
   .et-ip { font-size: 12px; color: #7a7f99; margin: 2px 0 6px; line-height: 1.4; }
   .ap-grup.et-bek { border-left-color: #f0a020 !important; background: #fffaf0; }
+
+.ap-gunler { grid-template-columns: repeat(15, 1fr); }
+.ap-gunler button { grid-column: span 3; }
+.ap-gunler button.hf { grid-column: span 5; }
+.ap-ay { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; font-size: 13px; color: #5a6080; }
+.ap-ay label { font-weight: 700; }
+.ap-ay select { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #dfe2ee; border-radius: 10px; font-size: 14px; background: #fff; color: #262f6c; }
+.ap-tablo.ap-aytab > div { grid-template-columns: minmax(0,1fr) repeat(var(--n, 4), 34px) 42px; }
+.ap-gel { font-style: normal; color: #c62828; font-size: 11px; white-space: nowrap; }
+.ap-csv { width: 100%; margin-top: 12px; border: 1px solid #dfe2ee; background: #fff; color: #262f6c; font-weight: 700; padding: 11px; border-radius: 12px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -3432,16 +3442,66 @@
     if (!d.siniflar.length) { el.innerHTML = '<div class="bos">Bu hafta için puan tablosu bulunamadı.</div>'; return; }
     var S = d.siniflar.filter(function (x) { return x.sinif === AP.sinif; })[0];
     var h = '<div class="ap-cipler">' + d.siniflar.map(function (x) { return '<button type="button" data-aps="' + e(x.sinif) + '" class="' + (x.sinif === AP.sinif ? 'sec' : '') + '">' + e(x.sinif) + '</button>'; }).join('') + '</div>';
-    h += '<div class="ap-gunler">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Haftalık', 'Sonuçlar'].map(function (g, i) {
+    h += '<div class="ap-gunler">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Haftalık', 'Aylık', 'Sonuçlar'].map(function (g, j) {
+      var i = j === 6 ? 7 : j === 7 ? 6 : j;   // 7 = Aylık (6 Sonuçlar olarak kalır)
       return '<button type="button" data-apg="' + i + '" class="' + (i === AP.gun ? 'sec' : '') + (i >= 5 ? ' hf' : '') + (i === 6 ? ' sn' : '') + '">' + g + '</button>'; }).join('') + '</div>';
     if (d.kapsam === 'ogr') h = '<p class="bilgi" style="margin:0 2px 8px">Yalnızca sınıf öğretmeni / mentörü olduğunuz öğrencileri görüyorsunuz. Ortalamalar bu öğrencilere göredir; sınıf sonucu tüm sınıf üzerinden hesaplanır.</p>' + h;
     if (AP.gun === 6) h = h.replace('<div class="ap-cipler">', '<div class="ap-cipler gizli">') + apSonucHtml(d);
+    else if (AP.gun === 7) h += apAylikHtml();
     else if (AP.gun < 5) h += apGunHtml(S, AP.gun); else h += apHaftaHtml(S);
     el.innerHTML = h;
     Array.prototype.forEach.call(el.querySelectorAll('[data-aps]'), function (b) { b.addEventListener('click', function () { AP.sinif = b.getAttribute('data-aps'); AP.acik = -1; apCiz(); }); });
     Array.prototype.forEach.call(el.querySelectorAll('[data-apg]'), function (b) { b.addEventListener('click', function () { AP.gun = Number(b.getAttribute('data-apg')); AP.acik = -1; apCiz(); }); });
     Array.prototype.forEach.call(el.querySelectorAll('[data-apd]'), function (b) { b.addEventListener('click', function () { var i = Number(b.getAttribute('data-apd')); AP.acik = AP.acik === i ? -1 : i; apCiz(); }); });
     if (AP.gun === 6) etutBagla(el, d);
+    if (AP.gun === 7) apAylikBagla(el);
+  }
+  // ---- Aylık ortalamalar ----
+  function apAylikYukle(ay) {
+    AP.aylikYuk = ay || '-';
+    api('api=atolyeAylik&k=' + encodeURIComponent(K) + '&ay=' + encodeURIComponent(ay || '')).then(function (v) {
+      AP.aylik = v; AP.aylikYuk = ''; if (AP.gun === 7) { var y = window.scrollY; apCiz(); window.scrollTo(0, y); }
+    }).catch(function (x) { AP.aylikYuk = ''; AP.aylik = { hata: x.message }; if (AP.gun === 7) apCiz(); });
+  }
+  var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  function ayAd(a) { var p = String(a).split('-'); return AYLAR[Number(p[1]) - 1] + ' ' + p[0]; }
+  function apAylikHtml() {
+    var M = AP.aylik;
+    if (!M) { if (!AP.aylikYuk) apAylikYukle(''); return '<div class="bos">Aylık ortalamalar hesaplanıyor…</div>'; }
+    if (M.hata) return '<div class="bos">' + e(M.hata) + '</div>';
+    var h = '<div class="ap-ay"><label>Ay</label><select id="apAySec">' + M.aylar.map(function (a) { return '<option value="' + a + '"' + (a === M.ay ? ' selected' : '') + '>' + ayAd(a) + '</option>'; }).join('') + '</select>' +
+      (AP.aylikYuk ? '<span>Yükleniyor…</span>' : '') + '</div>';
+    var S = M.siniflar.filter(function (x) { return x.sinif === AP.sinif; })[0];
+    if (!S) return h + '<div class="bos">' + e(AP.sinif) + ' için ' + ayAd(M.ay) + ' ayında puan bulunmuyor.</div>';
+    var hepsi = []; S.ogrenciler.forEach(function (o) { if (o.ort != null) hepsi.push(o.ort); });
+    var so = apOrt(hepsi);
+    h += '<div class="ap-ozet"><span>' + e(S.sinif) + ' · ' + ayAd(M.ay) + ' sınıf ortalaması</span><b class="' + apRenk(so) + '">' + (so == null ? '—' : apSayi(so)) + '</b></div>';
+    if (S.ilkokul) h += '<p class="bilgi" style="margin:0 2px 8px">İlkokulda ödül sistemi yoktur; yalnızca haftalık ve aylık ortalamalar izlenir.</p>';
+    if (M.haftalar.some(function (x) { return !x.tamam; })) h += '<p class="bilgi" style="margin:0 2px 8px">⏳ Ay içindeki son hafta henüz tamamlanmadı; ortalamalar şu ana kadar girilen puanlara göredir.</p>';
+    var kisa = function (ad) { return String(ad).split(/[- ]/)[0]; };
+    var HI = M.haftalar.map(function (x, i) { return i; }).filter(function (i) { return S.ogrenciler.some(function (o) { return o.h[i] != null; }); });
+    var sat = S.ogrenciler.slice().sort(function (a, b) { return (b.ort == null ? -1 : b.ort) - (a.ort == null ? -1 : a.ort); });
+    h += '<div class="ap-alt">Öğrencilerin aylık ortalaması</div><div class="ap-tablo ap-aytab" style="--n:' + HI.length + '"><div class="ap-bas"><span>Öğrenci</span>' + HI.map(function (i) { var x = M.haftalar[i]; return '<i title="' + e(x.ad) + '">' + e(kisa(x.ad)) + '</i>'; }).join('') + '<b>Ay</b></div>' +
+      sat.map(function (o) {
+        return '<div><span>' + e(o.ad) + (o.gel ? ' <em class="ap-gel">' + o.gel + ' gelmedi</em>' : '') + '</span>' + HI.map(function (i) { var x = o.h[i]; return '<i class="' + apRenk(x) + '">' + (x == null ? '—' : apSayi(x)) + '</i>'; }).join('') +
+          '<b class="' + apRenk(o.ort) + '">' + (o.ort == null ? '—' : apSayi(o.ort)) + '</b></div>';
+      }).join('') + '</div>';
+    h += '<div class="ap-alt">Derslerin aylık ortalaması</div><div class="ap-liste">' + S.dersler.map(function (x) {
+      return '<div><span><b>' + e(x.ders) + '</b> <i style="color:#7a7f99;font-style:normal;font-size:12px">' + e(x.ogretmen || '') + ' · ' + x.saat + ' ders saati</i></span><b class="' + apRenk(x.ort) + '">' + (x.ort == null ? '—' : apSayi(x.ort)) + '</b></div>'; }).join('') + '</div>';
+    h += '<button type="button" class="ap-csv" id="apAyCsv">⬇️ Excel (CSV) indir</button>';
+    return h;
+  }
+  function apAylikBagla(el) {
+    var s = el.querySelector('#apAySec'); if (s) s.addEventListener('change', function () { apAylikYukle(s.value); apCiz(); });
+    var c = el.querySelector('#apAyCsv'); if (c) c.addEventListener('click', function () {
+      var M = AP.aylik, S = M.siniflar.filter(function (x) { return x.sinif === AP.sinif; })[0]; if (!S) return;
+      var q = function (v) { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var sayi = function (v) { return v == null ? '' : String(v).replace('.', ','); };
+      var L = [['Şube', 'Okul no', 'Öğrenci'].concat(M.haftalar.map(function (x) { return x.ad; }), ['Aylık ortalama', 'Puanlanan ders', 'Gelmediği ders']).map(q).join(';')];
+      S.ogrenciler.forEach(function (o) { L.push([S.sinif, o.no, o.ad].map(q).concat(o.h.map(sayi), [sayi(o.ort), o.n, o.gel]).join(';')); });
+      var b = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'Ders ici puanlar ' + S.sinif.replace('/', '-') + ' ' + ayAd(M.ay) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    });
   }
   // ---- Etüt ödülü katılımı: girdi / girmedi işareti ----
   function etutBagla(el, d) {
@@ -3511,11 +3571,12 @@
   }
   function apSonucHtml(d) {
     var O = d.olcek || { bireysel: [[0, 'Disiplin kurulu gündem bileti'], [10, 'Atölye dersleri ve beden eğitiminde etüt ödülü'], [12, '2 atölye dersinde etüt ödülü'], [14, '1 atölye dersinde etüt ödülü'], [16, 'Derse devam']], sinif: [[0, 4], [0.75, 3], [0.8, 2], [0.85, 1], [0.9, 0]], ekKriter: 0.5, haftaninSinifi: 0.95 };
-    var SON = d.siniflar.map(function (S) { var r = apSinifSonuc(S, O); r.sinif = S.sinif; return r; });
+    var SON = d.siniflar.filter(function (S) { return !S.ilkokul; }).map(function (S) { var r = apSinifSonuc(S, O); r.sinif = S.sinif; return r; });
+    var ILK = d.siniflar.filter(function (S) { return S.ilkokul; });
     var renk = ['dis', 'e3', 'e2', 'e1', 'dev'], hs = SON.filter(function (x) { return x.haftaninSinifi; });
     var h = '';
     if (d.guncel && !d.tamamlandi) h += '<div class="ap-uyari">⏳ Hafta henüz tamamlanmadı; sonuçlar şu ana kadar girilen puanlara göredir. Kesin sonuçlar haftanın son dersinden sonra oluşur.</div>';
-    h += '<div class="ap-sn-ust">' + (hs.length ? '🏆 <b>Haftanın Sınıfı:</b> ' + hs.map(function (x) { return e(x.sinif); }).join(', ') + ' <span>(sınıf oranı %' + Math.round(O.haftaninSinifi * 100) + ' ve üzeri · özel ikram)</span>' : 'Bu hafta <b>Haftanın Sınıfı</b> seçilmedi <span>(sınıf oranı %' + Math.round(O.haftaninSinifi * 100) + ' ve üzeri olmalı)</span>') + '</div>';
+    if (SON.length) h += '<div class="ap-sn-ust">' + (hs.length ? '🏆 <b>Haftanın Sınıfı:</b> ' + hs.map(function (x) { return e(x.sinif); }).join(', ') + ' <span>(sınıf oranı %' + Math.round(O.haftaninSinifi * 100) + ' ve üzeri · özel ikram)</span>' : 'Bu hafta <b>Haftanın Sınıfı</b> seçilmedi <span>(sınıf oranı %' + Math.round(O.haftaninSinifi * 100) + ' ve üzeri olmalı)</span>') + '</div>';
     var BK = AP.etut && AP.etut.hafta === d.hafta ? AP.etut.bekleyen : null;
     if (BK && BK.length) h += '<div class="ap-grup et-bek"><div class="ap-grup-bas">⏳ Bekleyen ödül etütleri <small>' + BK.length + ' öğrenci · önceki haftalar</small></div>' +
       '<p class="et-ip">Önceki haftalarda ödül kazanıp henüz etüde girmediği işaretlenmemiş öğrenciler. Telafi etüdüne girince işaretleyin.</p>' +
@@ -3524,12 +3585,12 @@
           '<span>' + e(o.ad) + ' <i>' + e(o.sube) + '</i><em class="et-tarih">' + e(o.hafta) + ' · ' + e(o.odul) + '</em></span><b>' + apSayi(o.puan) + '</b></div>';
       }).join('') + '</div>';
     // Sınıf özetleri
-    h += '<div class="ap-alt">Sınıflar</div><div class="ap-liste">' + SON.map(function (x) {
+    if (SON.length) h += '<div class="ap-alt">Sınıflar</div><div class="ap-liste">' + SON.map(function (x) {
       var ac = x.oran == null ? 'Puan yok' : x.haftaninSinifi ? '🏆 Haftanın Sınıfı' : x.sinifEtudu ? x.sinifEtudu + ' ders sınıf etüdü' : x.etutDers && !x.ekOk ? 'Sınıf etüdü yok (ek kriter sağlanmadı)' : 'Sınıf etüdü yok';
       return '<div><span><b>' + e(x.sinif) + '</b> <i style="color:#7a7f99;font-style:normal;font-size:12px">sınıf oranı ' + (x.oran == null ? '—' : '%' + Math.round(x.oran * 1000) / 10) + ' · ' + (x.tumN != null ? x.tumN : x.n) + ' öğrenci</i></span><span class="ap-snrozet' + (x.haftaninSinifi ? ' hs' : x.sinifEtudu ? ' et' : '') + '">' + ac + '</span></div>';
     }).join('') + '</div>';
     // Bireysel ödül / sonuç listesi (tüm sınıflar)
-    h += '<div class="ap-alt">Öğrenci sonuçları</div>';
+    if (SON.length) h += '<div class="ap-alt">Öğrenci sonuçları</div>';
     O.bireysel.slice().reverse().forEach(function (b, ri) {
       var k = O.bireysel.length - 1 - ri, L = [];
       SON.forEach(function (x) { x.ogr.forEach(function (o) { if (o.sev === k) L.push({ ad: o.ad, s: x.sinif, o: o.o }); }); });
@@ -3547,12 +3608,22 @@
         }).join('') + '</div>';
     });
     // İsim isim haftalık ortalamalar (sınıf sınıf)
-    h += '<div class="ap-alt">Haftalık puan ortalamaları</div>';
+    if (SON.length) h += '<div class="ap-alt">Haftalık puan ortalamaları</div>';
     SON.forEach(function (x) {
       var L = x.ogr.slice().sort(function (a, b) { return (b.o == null ? -1 : b.o) - (a.o == null ? -1 : a.o); });
       h += '<div class="ap-grup"><div class="ap-grup-bas">' + e(x.sinif) + ' <small>' + (x.oran == null ? '' : 'sınıf ortalaması ' + apSayi(x.n ? x.ogr.filter(function (o) { return o.o != null; }).reduce(function (a, o) { return a + o.o; }, 0) / x.n : 0)) + '</small></div>' +
         L.map(function (o) { return '<div><span>' + e(o.ad) + ' <i class="ap-sev ' + (renk[o.sev] || 'yok') + '">' + e(o.ad2) + '</i></span><b class="' + apRenk(o.o) + '">' + (o.o == null ? '—' : apSayi(o.o)) + '</b></div>'; }).join('') + '</div>';
     });
+    if (ILK.length) {
+      h += '<div class="ap-alt">İlkokul · haftalık puan ortalamaları</div><p class="bilgi" style="margin:0 2px 8px">İlkokulda ödül, sınıf etüdü ve haftanın sınıfı uygulanmaz; yalnızca ortalamalar izlenir. Aylık ortalamalar için <b>Aylık</b> sekmesine bakın.</p>';
+      ILK.forEach(function (S) {
+        var L = S.ogrenciler.map(function (o) { return { ad: o.ad, o: apOrt(o.p), g: o.p.length && o.p.every(function (x) { return x === 'G'; }) }; })
+          .sort(function (a, b) { return (b.o == null ? -1 : b.o) - (a.o == null ? -1 : a.o); });
+        var so = apOrt(L.map(function (x) { return x.o; }));
+        h += '<div class="ap-grup"><div class="ap-grup-bas">' + e(S.sinif) + ' <small>' + (so == null ? 'puan yok' : 'sınıf ortalaması ' + apSayi(so)) + '</small></div>' +
+          L.map(function (o) { return '<div><span>' + e(o.ad) + (o.g ? ' <i class="ap-sev yok">Tüm hafta gelmedi</i>' : '') + '</span><b class="' + apRenk(o.o) + '">' + (o.o == null ? '—' : apSayi(o.o)) + '</b></div>'; }).join('') + '</div>';
+      });
+    }
     return h;
   }
   function apHaftaHtml(S) {
