@@ -652,6 +652,28 @@
 .ap-tablo.ap-aytab > div { grid-template-columns: minmax(0,1fr) repeat(var(--n, 4), 34px) 42px; }
 .ap-gel { font-style: normal; color: #c62828; font-size: 11px; white-space: nowrap; }
 .ap-csv { width: 100%; margin-top: 12px; border: 1px solid #dfe2ee; background: #fff; color: #262f6c; font-weight: 700; padding: 11px; border-radius: 12px; font-size: 14px; }
+
+.zc-bas { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #7a7f99; margin: 14px 0 6px; }
+.zc-kap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e6e8f0; border-radius: 12px; }
+table.zc { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+table.zc th, table.zc td { padding: 7px 6px; text-align: center; border-bottom: 1px solid #eef0f5; white-space: nowrap; }
+table.zc th { background: #f5f6fa; color: #5a6080; font-weight: 700; font-size: 12px; }
+table.zc th small { display: block; font-weight: 600; font-size: 10px; color: #f0558a; }
+table.zc th:first-child, table.zc td:first-child { position: sticky; left: 0; background: #fff; text-align: left; z-index: 1; max-width: 132px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid #eef0f5; }
+table.zc th:first-child { background: #f5f6fa; }
+table.zc tr:last-child td { border-bottom: 0; }
+td.zc-g, span.zc-g { color: #1b7a3a; font-weight: 800; }
+td.zc-g { background: #e9f7ee; cursor: pointer; }
+td.zc-g small { font-size: 10px; margin-left: 2px; }
+td.zc-t, span.zc-t { color: #a56a00; font-weight: 800; }
+td.zc-t { background: #fff5dc; }
+td.zc-y, span.zc-y { color: #c62828; font-weight: 800; }
+td.zc-y { background: #fdecec; }
+td.zc-n, span.zc-n { color: #9aa0b5; }
+td.zc-top { font-weight: 800; color: #1b7a3a; }
+td.zc-top.eks { color: #c62828; }
+.zc-acik { font-size: 12px; color: #7a7f99; margin: 6px 2px 10px; line-height: 1.6; }
+.zc-acik span { margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -2162,7 +2184,7 @@
     if (!z || !z.length) return '';
     var g = z.filter(function (x) { return x.durum === 'gonderildi'; }).length;
     var h = '<div class="kart" id="zumreKart"><h3>Zümre tutanakları · bu hafta</h3><div class="alt"><b>' + g + ' / ' + z.length + '</b> zümre bu hafta tutanak gönderdi</div>' +
-      '<div class="cubuk"><i style="width:' + Math.round(g * 100 / z.length) + '%"></i></div>';
+      '<div class="cubuk"><i style="width:' + Math.round(g * 100 / z.length) + '%"></i></div>' + zCizelgeHtml(z);
     z.forEach(function (x, i) {
       var r = x.durum === 'gonderildi' ? '<span class="rozet y">✓ ' + trTarih(x.tarih).slice(0, 5) + '</span>' : (x.durum === 'taslak' ? '<span class="rozet s">Taslak</span>' : '<span class="rozet k">Yok</span>');
       h += '<div class="satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><div class="ad">' + e(x.ad) + '</div>' +
@@ -2171,6 +2193,26 @@
           x.tutanaklar.map(function (t) { return '<button type="button" class="geri" style="display:block;padding:6px 0;font-size:14px" data-tid="' + e(t.id) + '">📄 No ' + e(t.no) + ' · ' + trTarih(t.tarih) + '</button>'; }).join('') + '</details>' : '') + '</div>';
     });
     return h + '</div>';
+  }
+  // Hangi zümre hangi haftanın tutanağını gönderdi: zümre × hafta çizelgesi
+  function zCizelgeHtml(z) {
+    var H = (z[0] && z[0].cz) || []; if (!H.length) return '';
+    var AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    var et = function (d) { var p = d.split('-'); return Number(p[2]) + ' ' + AY[Number(p[1]) - 1]; };
+    var son = H.length - 1, kapanan = H.filter(function (x, i) { return i < son && x.d !== 'tatil'; }).length;
+    var h = '<div class="zc-bas">Haftalık çizelge</div><div class="zc-kap"><table class="zc"><thead><tr><th>Zümre</th>' +
+      H.map(function (x, i) { return '<th' + (i === son ? ' class="zc-bu"' : '') + '>' + et(x.pzt) + (i === son ? '<small>bu hafta</small>' : '') + '</th>'; }).join('') + '<th>Toplam</th></tr></thead><tbody>';
+    z.forEach(function (x) {
+      var C = x.cz || [], tam = 0, sayi = 0;
+      h += '<tr><td><b>' + e(x.ad) + '</b></td>' + C.map(function (c, i) {
+        if (c.d !== 'tatil' && (i < son || c.d === 'g')) sayi++;
+        if (c.d === 'g') { tam++; return '<td class="zc-g" data-tid="' + e(c.id) + '" title="No ' + e(c.no) + ' · ' + e(c.tarih) + '">✓' + (c.n > 1 ? '<small>' + c.n + '</small>' : '') + '</td>'; }
+        if (c.d === 't') return '<td class="zc-t" title="Taslak">T</td>';
+        if (c.d === 'tatil') return '<td class="zc-n">Tatil</td>';
+        return i === son ? '<td class="zc-n">·</td>' : '<td class="zc-y">✗</td>';
+      }).join('') + '<td class="zc-top' + (tam < sayi ? ' eks' : '') + '">' + tam + '/' + sayi + '</td></tr>';
+    });
+    return h + '</tbody></table></div><div class="zc-acik"><span class="zc-g">✓</span> gönderildi <span class="zc-t">T</span> taslak <span class="zc-y">✗</span> yok <span class="zc-n">·</span> bu hafta henüz yok · ✓ işaretine dokunarak tutanağı açabilirsiniz</div>';
   }
   function zumreKartBagla() {
     Array.prototype.forEach.call(document.querySelectorAll('#zumreKart [data-tid]'), function (b) {
