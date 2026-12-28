@@ -674,6 +674,8 @@ td.zc-top { font-weight: 800; color: #1b7a3a; }
 td.zc-top.eks { color: #c62828; }
 .zc-acik { font-size: 12px; color: #7a7f99; margin: 6px 2px 10px; line-height: 1.6; }
 .zc-acik span { margin-left: 6px; }
+
+.rozet.u { background: #f3e8fb; color: #7b3fa8; }
 </style>
 </head>
 <body>
@@ -1418,7 +1420,7 @@ td.zc-top.eks { color: #c62828; }
       Object.keys(grup).forEach(function (dn) {
         h += '<div class="alt" style="margin:8px 0 2px;font-weight:700;color:#262f6c">' + e(dn) + ' (bitiş ' + trTarih(grup[dn][0][1]) + ')</div>';
         grup[dn].forEach(function (b) {
-          var rc = /apıldı/.test(b[4]) ? 'y' : (b[4] === 'Eksik' ? 'k' : (b[4] === 'Devam ediyor' ? 's' : ''));
+          var rc = /apıldı/.test(b[4]) ? 'y' : (b[4] === 'Eksik' ? 'k' : (b[4] === 'Devam ediyor' ? 's' : (b[4] === 'Ulaşılamadı' ? 'u' : '')));
           h += '<div class="satir"><div>' + e(b[3]) + ' <span class="alt">(' + e(b[2]) + ')</span></div><span class="rozet ' + rc + '">' + e(b[4]) + '</span></div>';
         });
       });
@@ -1493,7 +1495,7 @@ td.zc-top.eks { color: #c62828; }
       var BAS_SON = h.length;
       if (d.beklenen.length) {
         h += '<div class="kart"><h3>Takvimdeki aramalar</h3>' + d.beklenen.map(function (b) {
-          var c = /apıldı/.test(b[3]) ? 'y' : (b[3] === 'Eksik' ? 'k' : (b[3] === 'Devam ediyor' ? 's' : ''));
+          var c = /apıldı/.test(b[3]) ? 'y' : (b[3] === 'Eksik' ? 'k' : (b[3] === 'Devam ediyor' ? 's' : (b[3] === 'Ulaşılamadı' ? 'u' : '')));
           return '<div class="satir"><div><div class="ad" style="font-size:14px">' + e(b[1]) + '</div><div class="alt">' + e(b[0]) + ' · bitiş ' + trTarih(b[2]) + '</div></div><span class="rozet ' + c + '">' + e(b[3]) + '</span></div>';
         }).join('') + '</div>';
       }
