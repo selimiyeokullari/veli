@@ -676,6 +676,9 @@ td.zc-top.eks { color: #c62828; }
 .zc-acik span { margin-left: 6px; }
 
 .rozet.u { background: #f3e8fb; color: #7b3fa8; }
+
+.kutular.uc { grid-template-columns: repeat(3, 1fr); }
+.kutular.uc .kutu span { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -3693,7 +3696,10 @@ td.zc-top.eks { color: #c62828; }
     var og = (P.ogretmenler || []).filter(function (x) { return x.eksik > 0; })
       .sort(function (a, b) { return ((a.zSira == null ? 99 : a.zSira) - (b.zSira == null ? 99 : b.zSira)) || b.eksik - a.eksik || a.ad.localeCompare(b.ad, 'tr'); });
     var dn = (P.donemler || []).filter(function (d) { return d.eksik > 0; });
-    var h = '<div class="kart"><h3>Öğretmenlere göre</h3><p class="bilgi" style="margin:-4px 0 8px">Süresi dolduğu hâlde görüşme notu girilmemiş takvim aramaları. Öğretmene dokununca eksik öğrenciler açılır.</p>';
+    var o = P.ozet || {}, basl = (o.yapildi || 0) + (o.eksik || 0) + (o.devam || 0), oran = basl ? Math.round((o.yapildi || 0) * 100 / basl) : 0;
+    var h = '<div class="kutular uc">' + kutu(o.eksik || 0, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.devam || 0, 'Süren dönemde bekleyen', 'turuncu') +
+      kutu('%' + oran, 'Tamamlanma (başlamış dönemler)', 'yesil') + '</div>';
+    h += '<div class="kart"><h3>Öğretmenlere göre</h3><p class="bilgi" style="margin:-4px 0 8px">Süresi dolduğu hâlde görüşme notu girilmemiş takvim aramaları. Öğretmene dokununca eksik öğrenciler açılır.</p>';
     if (!og.length) h += '<div class="bos" style="color:#1a7333">Süresi dolmuş dönemlerde eksik arama yok.</div>';
     var oncekiZ = null;
     og.forEach(function (x) {
@@ -3807,11 +3813,10 @@ td.zc-top.eks { color: #c62828; }
   }
   ozetCiz = function () {
     if (OZ) return altSayfa(OZ);
-    var o = P.ozet, basl = o.yapildi + o.eksik + o.devam, oran = basl ? Math.round(o.yapildi * 100 / basl) : 0;
+    var o = P.ozet;
     var h = '<div class="kutular">' +
       kutu(o.buHafta, 'Bu hafta girilen görüşme') + kutu(o.sonDonemNot != null ? o.sonDonemNot : o.son7, o.sonDonemNot != null ? 'Son arama dönemi' + (o.sonDonemAd ? '<br><small>' + e(o.sonDonemAd) + '</small>' : '') : 'Son 7 gün') +
-      kutu(o.eksik, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.devam, 'Süren dönemde bekleyen', 'turuncu') +
-      kutu(o.takip, 'Takip gerektiren not', 'turuncu') + kutu('%' + oran, 'Tamamlanma (başlamış dönemler)', 'yesil') + '</div>';
+      kutu(o.eksik, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.takip, 'Takip gerektiren not', 'turuncu') + '</div>';
     var q = [];
     if (P.zumre && P.zumre.length) { var g = P.zumre.filter(function (x) { return x.durum === 'gonderildi'; }).length; q.push(['zumre', 'pembe', g + '/' + P.zumre.length + ' bu hafta', g < P.zumre.length]); }
     if (P.bulten) q.push(['bulten', 'yesil', '%' + (P.bulten.toplam ? Math.round(P.bulten.dolu * 100 / P.bulten.toplam) : 0) + ' tamam', P.bulten.dolu < P.bulten.toplam]);
@@ -3840,7 +3845,7 @@ td.zc-top.eks { color: #c62828; }
     if (kt[0]) { kt[0].classList.add('tik'); kt[0].addEventListener('click', function () { OZ = 'hafta'; altSayfa(OZ); window.scrollTo(0, 0); }); }
     if (kt[1] && o.sonDonemNot != null) { kt[1].classList.add('tik'); kt[1].addEventListener('click', function () { OZ = 'donem'; altSayfa(OZ); window.scrollTo(0, 0); }); }
     if (kt[2]) { kt[2].classList.add('tik'); kt[2].addEventListener('click', function () { OZ = 'eksik'; altSayfa(OZ); window.scrollTo(0, 0); }); }
-    if (kt[4]) { kt[4].classList.add('tik'); kt[4].addEventListener('click', function () { $('bant').className = 'bant'; sekmeGoster('takip'); }); }
+    if (kt[3]) { kt[3].classList.add('tik'); kt[3].addEventListener('click', function () { $('bant').className = 'bant'; sekmeGoster('takip'); }); }
   };
 })();
 </script>
