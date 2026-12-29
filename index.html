@@ -4585,14 +4585,14 @@ td.zc-top.eks { color: #c62828; }
 <script>
 /* ================= ÖĞRETMEN İZNİ: yalnızca idare paneli ================= */
 (function () {
-  var Z = { v: null, el: null, geri: null, sek: 'yeni', tam: true, msj: '', sil: null, filtre: '' };
+  var Z = { v: null, el: null, geri: null, sek: 'yeni', tam: true, msj: '', sil: null, filtre: '', duz: null };
   var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   var GUN = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
   function d(t) { return new Date(t + 'T12:00:00'); }
   function kisa(t) { if (!t) return ''; var x = d(t); return x.getDate() + ' ' + AY[x.getMonth()].slice(0, 3) + ' ' + GUN[x.getDay()]; }
   function adB(a) { return String(a).split(' ').map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' '); }
   window.izinAc = function (el, geri) {
-    Z.el = el; Z.geri = geri; Z.msj = ''; Z.sil = null;
+    Z.el = el; Z.geri = geri; Z.msj = ''; Z.sil = null; Z.duz = null;
     el.innerHTML = bas() + '<div class="kart bos">Yükleniyor…</div>'; bagGeri(); window.scrollTo(0, 0);
     yukle();
   };
@@ -4605,26 +4605,28 @@ td.zc-top.eks { color: #c62828; }
   function sure(x) { return x.tam ? (x.bas === x.bit ? 'Tam gün' : x.gun + ' gün (' + kisa(x.bas) + ' – ' + kisa(x.bit) + ')') : x.dersler + '. dersler'; }
   function ciz() {
     var h = bas() + '<p class="bilgi" style="margin:-4px 0 10px">Bu bölüm yalnızca idare panelinde görünür.</p>' +
-      '<div class="nm-seg nm-sek" id="izSek">' + [['yeni', 'İzin gir'], ['gecmis', 'Geçmiş izinler']].map(function (x) {
+      '<div class="nm-seg nm-sek" id="izSek">' + [['yeni', Z.duz ? 'İzni düzenle' : 'İzin gir'], ['gecmis', 'Geçmiş izinler']].map(function (x) {
         return '<button type="button" data-s="' + x[0] + '" class="' + (Z.sek === x[0] ? 'sec' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (Z.msj) { h += '<div class="gv-msj">' + Z.msj + '</div>'; Z.msj = ''; }
     h += Z.sek === 'yeni' ? yeni() : gecmis();
     Z.el.innerHTML = h; bagGeri(); bagla();
   }
   function yeni() {
-    var v = Z.v;
-    return '<div class="kart vb-form">' +
-      '<label for="izO">İzin isteyen öğretmen</label><select id="izO"><option value="">Öğretmen seçin</option>' + v.ogretmenler.map(function (o) { return '<option value="' + e(o) + '">' + e(adB(o)) + '</option>'; }).join('') + '</select>' +
+    var v = Z.v, x = Z.duz, A = x ? x.bas : v.bugun, B = x ? x.bit : v.bugun, DS = x && !x.tam ? x.dersler.split(/\s*,\s*/).map(Number) : [];
+    return (x ? '<div class="gv-msj" style="background:#fff5dc;color:#8a6100">✎ ' + e(adB(x.ogretmen)) + ' öğretmenin ' + e(kisa(x.bas)) + ' tarihli iznini düzenliyorsunuz.</div>' : '') +
+      '<div class="kart vb-form">' +
+      '<label for="izO">İzin isteyen öğretmen</label><select id="izO"><option value="">Öğretmen seçin</option>' + v.ogretmenler.map(function (o) { return '<option value="' + e(o) + '"' + (x && x.ogretmen === o ? ' selected' : '') + '>' + e(adB(o)) + '</option>'; }).join('') + '</select>' +
       '<label>İzin süresi</label><div class="nm-seg" id="izTur">' + [['tam', 'Tam gün'], ['ders', 'Belirli dersler']].map(function (x) {
         return '<button type="button" data-t="' + x[0] + '" class="' + ((x[0] === 'tam') === Z.tam ? 'sec' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       (Z.tam
-        ? '<div class="dy-iki"><div><label for="izA">İlk gün</label><input id="izA" type="date" value="' + v.bugun + '"></div><div><label for="izB">Son gün</label><input id="izB" type="date" value="' + v.bugun + '"></div></div>' +
+        ? '<div class="dy-iki"><div><label for="izA">İlk gün</label><input id="izA" type="date" value="' + A + '"></div><div><label for="izB">Son gün</label><input id="izB" type="date" value="' + B + '"></div></div>' +
           '<p class="bilgi" style="margin:4px 0 0">Tek günlük izinde iki tarihi aynı bırakın. Hafta sonları sayılmaz.</p>'
-        : '<label for="izA">Tarih</label><input id="izA" type="date" value="' + v.bugun + '"><label>İzinli olduğu dersler</label><div class="iz-ders">' +
-          [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button type="button" data-d="' + n + '">' + n + '. ders</button>'; }).join('') + '</div>') +
-      '<label for="izS">İzin sebebi</label><select id="izS"><option value="">Sebep seçin</option>' + v.sebepler.map(function (s) { return '<option>' + e(s) + '</option>'; }).join('') + '</select>' +
-      '<label for="izN">Açıklama (isteğe bağlı)</label><input id="izN" maxlength="300" placeholder="Örn. Doktor randevusu">' +
-      '<button type="button" id="izKay" class="nm-kaydet">İzni kaydet</button><div id="izDurum" class="nm-durum"></div></div>';
+        : '<label for="izA">Tarih</label><input id="izA" type="date" value="' + A + '"><label>İzinli olduğu dersler</label><div class="iz-ders">' +
+          [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button type="button" data-d="' + n + '"' + (DS.indexOf(n) >= 0 ? ' class="sec"' : '') + '>' + n + '. ders</button>'; }).join('') + '</div>') +
+      '<label for="izS">İzin sebebi</label><select id="izS"><option value="">Sebep seçin</option>' + v.sebepler.map(function (s) { return '<option' + (x && x.sebep === s ? ' selected' : '') + '>' + e(s) + '</option>'; }).join('') + '</select>' +
+      '<label for="izN">Açıklama (isteğe bağlı)</label><input id="izN" maxlength="300" placeholder="Örn. Doktor randevusu" value="' + e(x ? x.aciklama : '') + '">' +
+      '<button type="button" id="izKay" class="nm-kaydet">' + (x ? 'Değişiklikleri kaydet' : 'İzni kaydet') + '</button>' +
+      (x ? '<button type="button" id="izVaz" class="ap-csv" style="margin-top:8px">Vazgeç</button>' : '') + '<div id="izDurum" class="nm-durum"></div></div>';
   }
   function gecmis() {
     var v = Z.v, T = {};
@@ -4641,14 +4643,19 @@ td.zc-top.eks { color: #c62828; }
           return '<div class="gv-satir"><div class="gv-ust"><b>' + kisa(x.bas) + '</b><span class="rozet ' + (x.tam ? 'k' : 'y') + '">' + e(sure(x)) + '</span></div>' +
             '<div class="gv-kisi">' + e(x.sebep) + (x.aciklama ? ' · <i>' + e(x.aciklama) + '</i>' : '') + '</div>' +
             '<div class="dy-dug">' + (Z.sil === x.id ? '<button type="button" class="dy-sil" data-evet="' + e(x.id) + '">Evet, sil</button><button type="button" data-vaz="1">Vazgeç</button>'
-              : '<button type="button" data-sor="' + e(x.id) + '">Sil</button>') + '</div></div>';
+              : '<button type="button" data-duz="' + e(x.id) + '">Düzenle</button><button type="button" data-sor="' + e(x.id) + '">Sil</button>') + '</div></div>';
         }).join('') + '</div>';
     });
     return h;
   }
   function on(sel, f) { Array.prototype.forEach.call(Z.el.querySelectorAll(sel), function (b) { b.addEventListener('click', function () { f(b); }); }); }
   function bagla() {
-    on('#izSek [data-s]', function (b) { Z.sek = b.dataset.s; Z.sil = null; ciz(); });
+    on('#izSek [data-s]', function (b) { Z.sek = b.dataset.s; Z.sil = null; if (Z.sek === 'gecmis') Z.duz = null; ciz(); });
+    on('[data-duz]', function (b) {
+      Z.duz = Z.v.kayitlar.filter(function (x) { return x.id === b.dataset.duz; })[0] || null;
+      if (!Z.duz) return; Z.tam = Z.duz.tam; Z.sek = 'yeni'; Z.sil = null; ciz(); window.scrollTo(0, 0);
+    });
+    if ($('izVaz')) $('izVaz').addEventListener('click', function () { Z.duz = null; Z.sek = 'gecmis'; ciz(); });
     on('#izTur [data-t]', function (b) { Z.tam = b.dataset.t === 'tam'; var o = $('izO').value, s = $('izS').value, n = $('izN').value; ciz(); $('izO').value = o; $('izS').value = s; $('izN').value = n; });
     on('.iz-ders [data-d]', function (b) { b.classList.toggle('sec'); });
     if ($('izA') && $('izB')) $('izA').addEventListener('change', function () { if (!$('izB').value || $('izB').value < this.value) $('izB').value = this.value; });
@@ -4656,13 +4663,15 @@ td.zc-top.eks { color: #c62828; }
     if ($('izKay')) $('izKay').addEventListener('click', function () {
       var dd = { ogretmen: $('izO').value, tam: Z.tam, bas: $('izA').value, bit: Z.tam ? $('izB').value : $('izA').value, sebep: $('izS').value, aciklama: $('izN').value.trim(),
         dersler: Array.prototype.map.call(Z.el.querySelectorAll('.iz-ders .sec'), function (b) { return +b.dataset.d; }) };
+      if (Z.duz) dd.id = Z.duz.id;
       var hata = !dd.ogretmen ? 'Öğretmeni seçin.' : !dd.bas ? 'Tarihi seçin.' : Z.tam && dd.bit < dd.bas ? 'Son gün, ilk günden önce olamaz.' : !Z.tam && !dd.dersler.length ? 'İzinli olduğu dersleri işaretleyin.' : !dd.sebep ? 'İzin sebebini seçin.' : '';
       if (hata) { $('izDurum').innerHTML = '<b style="color:#c62828">' + hata + '</b>'; return; }
       var b = $('izKay'); b.disabled = true; b.textContent = 'Kaydediliyor…';
       api(null, { islem: 'izinKaydet', k: K, d: dd }).then(function (r) {
-        Z.msj = '✓ İzin kaydedildi: ' + e(adB(dd.ogretmen)) + ' · ' + (Z.tam ? r.gun + ' gün (' + r.saat + ' ders saati)' : dd.dersler.join(', ') + '. dersler');
+        var duzenle = !!Z.duz; if (duzenle) { Z.duz = null; Z.sek = 'gecmis'; }
+        Z.msj = (duzenle ? '✓ İzin güncellendi: ' : '✓ İzin kaydedildi: ') + e(adB(dd.ogretmen)) + ' · ' + (Z.tam ? r.gun + ' gün (' + r.saat + ' ders saati)' : dd.dersler.join(', ') + '. dersler');
         return yukle(function () { window.scrollTo(0, 0); });
-      }).catch(function (x) { b.disabled = false; b.textContent = 'İzni kaydet'; $('izDurum').innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ:</b> ' + e(x.message); });
+      }).catch(function (x) { b.disabled = false; b.textContent = Z.duz ? 'Değişiklikleri kaydet' : 'İzni kaydet'; $('izDurum').innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ:</b> ' + e(x.message); });
     });
     on('[data-sor]', function (b) { Z.sil = b.dataset.sor; ciz(); });
     on('[data-vaz]', function () { Z.sil = null; ciz(); });
