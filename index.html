@@ -4960,8 +4960,8 @@ table.pg-mat input { width: 18px; height: 18px; }
   // ---------- Çizim ----------
   function ciz() {
     var S = [['sinif', 'Sınıf'], ['ogretmen', 'Öğretmen'], ['bos', 'Boş Öğretmen'], ['nobet', 'Nöbet']];
-    if (PG.yon) S.push(['tanim', 'Tanımlar']);
-    S.push(['kayit', 'Kayıt']);
+    if (PG.yon) S.push(['tanim', 'Tanımlar'], ['kayit', 'Kayıt']);   // değişiklik kaydı yalnızca yöneticide
+    if (!PG.yon && (PG.sek === 'kayit' || PG.sek === 'tanim')) PG.sek = 'sinif';
     var h = bas() + '<p class="bilgi" style="margin:-4px 0 10px">' + (PG.yon ? 'Programı ve nöbet çizelgesini düzenleme yetkiniz var. Her değişiklik anında kaydedilir ve kayıt altına alınır.' : 'Programları ve nöbet çizelgesini görüntülüyorsunuz. Değişiklikleri yalnızca yetkili yönetici yapabilir.') + '</p>' +
       '<div class="nm-seg nm-sek pg-sek" id="pgSek">' + S.map(function (x) { return '<button type="button" data-s="' + x[0] + '" class="' + (PG.sek === x[0] ? 'sec' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (PG.msj) { h += '<div class="gv-msj">' + PG.msj + '</div>'; PG.msj = ''; }
@@ -5194,7 +5194,7 @@ table.pg-mat input { width: 18px; height: 18px; }
       '<div class="pg-dug ikili"><button type="button" id="pgKur">Kuralları kaydet</button><button type="button" id="pgDag">Boşları otomatik doldur</button><button type="button" id="pgDag2" class="kir">Tümünü yeniden dağıt</button></div>' +
       '<p class="bilgi" style="margin:6px 0 0">Otomatik dağıtım; nöbet tutabilecek öğretmenler listesine, yer uygunluklarına (Tanımlar › Nöbet) ve bu kurallara göre nöbetleri en az nöbeti olandan başlayarak eşit dağıtır.</p></div>';
     var E = sirala(N.eligible && N.eligible.length ? N.eligible : PG.V.teachers);
-    h += '<div class="kart"><h3>Öğretmen başına nöbet</h3><div class="pg-ozet">' + E.map(function (t) { return '<div><span>' + e(adB(t)) + '</span><b class="' + (S[t] ? '' : 'k') + '">' + (S[t] || 0) + '</b></div>'; }).join('') + '</div></div>';
+    if (PG.yon) h += '<div class="kart"><h3>Öğretmen başına nöbet</h3><div class="pg-ozet">' + E.map(function (t) { return '<div><span>' + e(adB(t)) + '</span><b class="' + (S[t] ? '' : 'k') + '">' + (S[t] || 0) + '</b></div>'; }).join('') + '</div></div>';
     return h;
   }
   function nobetDuzHtml() {
