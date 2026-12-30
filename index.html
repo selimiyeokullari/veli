@@ -4958,13 +4958,13 @@ table.pg-mat input { width: 18px; height: 18px; }
   // ---------- Sınıf programı ----------
   function sinifHtml() {
     var V = PG.V, c = PG.sube, h = '<div class="kart"><label for="pgSb">Şube</label>' + secim('pgSb', V.classes.map(function (x) { return [x.id, x.id + (x.ogr ? ' · ' + x.ogr.split(',').map(kisaAd).join(', ') : '')]; }), c) + '</div>';
-    if (PG.tasi) h += '<div class="gv-msj" style="background:#fff5dc;color:#8a6100">↔ <b>' + e(etiket(PG.tasi)) + '</b> taşınıyor: hedef hücreye dokunun (dolu hücreyle yer değiştirir). <button type="button" id="pgTasiVaz" class="pg-mini">Vazgeç</button></div>';
+    if (PG.tasi) h += '<div class="gv-msj" style="background:#fff5dc;color:#8a6100">↔ <b>' + e(etiket(PG.tasi)) + '</b> taşınıyor: hedef hücreye dokunun (dolu hücreyle yer değiştirir). Başka şubeyle değiştirmek için yukarıdan şubeyi seçin.' + (PG.tasi.c !== c ? ' <b>Şu an ' + e(c) + ' gösteriliyor.</b>' : '') + ' <button type="button" id="pgTasiVaz" class="pg-mini">Vazgeç</button></div>';
     h += '<div class="pg-kap"><table class="pg-tab"><thead><tr><th></th>' + GK.map(function (g) { return '<th>' + g + '</th>'; }).join('') + '</tr></thead><tbody>';
     for (var p = 1; p <= 8; p++) {
       h += '<tr><th class="pg-sa"><b>' + p + '</b><small>' + zil(dilim(c, p)).replace('–', '<br>') + '</small></th>';
       for (var d = 0; d < 5; d++) {
         var l = ders(c, d, p), s = PG.sec && PG.sec.d === d && PG.sec.p === p;
-        h += '<td><button type="button" class="pg-h' + (l ? '' : ' bos') + (s ? ' sec' : '') + (PG.tasi && PG.tasi.d === d && PG.tasi.p === p ? ' tasi' : '') + '" data-d="' + d + '" data-p="' + p + '"' +
+        h += '<td><button type="button" class="pg-h' + (l ? '' : ' bos') + (s ? ' sec' : '') + (PG.tasi && PG.tasi.c === c && PG.tasi.d === d && PG.tasi.p === p ? ' tasi' : '') + '" data-d="' + d + '" data-p="' + p + '"' +
           (l ? ' style="border-left-color:' + renk(l.s) + ';background:' + renk(l.s) + '14"' : '') + '>' +
           (l ? '<b>' + e(kis(l.s)) + '</b><i>' + e(l.t.map(kisaAd).join(', ') || '—') + '</i>' : (PG.yon ? '+' : '')) + '</button></td>';
       }
@@ -5005,7 +5005,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     return h;
   }
   function sinifBagla() {
-    degis('#pgSb', function (x) { PG.sube = x.value; PG.sec = null; PG.tasi = null; ciz(); });
+    degis('#pgSb', function (x) { PG.sube = x.value; PG.sec = null; ciz(); });   // taşıma açıksa korunur: başka şubeyle değişim
     if ($('pgTasiVaz')) $('pgTasiVaz').addEventListener('click', function () { PG.tasi = null; ciz(); });
     on('.pg-h', function (b) {
       var d = +b.dataset.d, p = +b.dataset.p;
@@ -5042,18 +5042,25 @@ table.pg-mat input { width: 18px; height: 18px; }
     PG.sec = null; kaydet(D);
   }
   function tasi(d, p) {
-    var T = PG.tasi, c = T.c, kaynak = ders(c, T.d, T.p), hedef = ders(c, d, p);
-    if (T.d === d && T.p === p) { PG.tasi = null; ciz(); return; }
+    var T = PG.tasi, ca = T.c, cb = PG.sube, kaynak = ders(ca, T.d, T.p), hedef = ders(cb, d, p);
+    if (ca === cb && T.d === d && T.p === p) { PG.tasi = null; ciz(); return; }
     if (!kaynak) { PG.tasi = null; ciz(); return; }
+    var farkli = ca !== cb, eskiK = etiket(kaynak), eskiH = hedef ? etiket(hedef) : cb + ' ' + GK[d] + ' ' + p + '. ders';
+    // önce yerleştir, çakışmayı yeni duruma göre hesapla; onay gelmezse geri al
+    kaynak.c = cb; kaynak.d = d; kaynak.p = p;
+    if (hedef) { hedef.c = ca; hedef.d = T.d; hedef.p = T.p; }
     var cak = [];
-    kaynak.t.forEach(function (x) { mesgul(x, d, dilim(c, p), kaynak).filter(function (m) { return !hedef || m !== c + ' ' + adB(hedef.s); }).forEach(function (m) { cak.push(adB(x) + ': ' + m); }); });
-    if (hedef) hedef.t.forEach(function (x) { mesgul(x, T.d, dilim(c, T.p), hedef).filter(function (m) { return m !== c + ' ' + adB(kaynak.s); }).forEach(function (m) { cak.push(adB(x) + ': ' + m); }); });
-    var soru = hedef ? etiket(kaynak) + ' (' + dersYaz(kaynak) + ') ile ' + etiket(hedef) + ' (' + dersYaz(hedef) + ') yer değiştirsin mi?' : etiket(kaynak) + ' → ' + GUN[d] + ' ' + p + '. derse taşınsın mı?';
-    if (!confirm(soru + (cak.length ? '\n\nÇakışma:\n• ' + cak.join('\n• ') : ''))) return;
-    var ayr = hedef ? etiket(kaynak) + ' ⇄ ' + etiket(hedef) + ': ' + dersYaz(kaynak) + ' ⇄ ' + dersYaz(hedef) : etiket(kaynak) + ' → ' + c + ' ' + GK[d] + ' ' + p + '. ders: ' + dersYaz(kaynak);
-    if (hedef) { hedef.d = T.d; hedef.p = T.p; }
-    kaynak.d = d; kaynak.p = p; PG.tasi = null;
-    kaydet([{ bolum: 'Ders programı', islem: hedef ? 'Dersler yer değiştirdi' : 'Ders taşındı', ayr: ayr + (cak.length ? ' [çakışma onaylandı]' : '') }]);
+    [kaynak, hedef].forEach(function (l) { if (!l) return; l.t.forEach(function (x) { mesgul(x, l.d, dilim(l.c, l.p), l).forEach(function (m) { cak.push(adB(x) + ' (' + etiket(l) + '): ' + m); }); }); });
+    var soru = hedef ? eskiK + ' (' + dersYaz(kaynak) + ') ile ' + eskiH + ' (' + dersYaz(hedef) + ') yer değiştirsin mi?' : eskiK + ' (' + dersYaz(kaynak) + ') → ' + eskiH + ' saatine taşınsın mı?';
+    if (farkli) soru += '\n\nDikkat: dersler şube değiştiriyor; iki şubenin haftalık ders saatleri de değişir.';
+    if (!confirm(soru + (cak.length ? '\n\nÇakışma:\n• ' + cak.join('\n• ') : ''))) {
+      kaynak.c = ca; kaynak.d = T.d; kaynak.p = T.p;
+      if (hedef) { hedef.c = cb; hedef.d = d; hedef.p = p; }
+      ciz(); return;
+    }
+    var ayr = hedef ? eskiK + ' ⇄ ' + eskiH + ': ' + dersYaz(kaynak) + ' ⇄ ' + dersYaz(hedef) : eskiK + ' → ' + eskiH + ': ' + dersYaz(kaynak);
+    PG.tasi = null;
+    kaydet([{ bolum: 'Ders programı', islem: hedef ? (farkli ? 'Şubeler arası yer değiştirme' : 'Dersler yer değiştirdi') : (farkli ? 'Ders başka şubeye taşındı' : 'Ders taşındı'), ayr: ayr + (cak.length ? ' [çakışma onaylandı: ' + cak.join('; ') + ']' : '') }]);
   }
 
   // ---------- Öğretmen programı ----------
