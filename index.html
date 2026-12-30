@@ -4959,16 +4959,16 @@ table.pg-mat input { width: 18px; height: 18px; }
 
   // ---------- Çizim ----------
   function ciz() {
-    var S = [['sinif', 'Sınıf'], ['ogretmen', 'Öğretmen'], ['nobet', 'Nöbet']];
+    var S = [['sinif', 'Sınıf'], ['ogretmen', 'Öğretmen'], ['bos', 'Boş Öğretmen'], ['nobet', 'Nöbet']];
     if (PG.yon) S.push(['tanim', 'Tanımlar']);
     S.push(['kayit', 'Kayıt']);
     var h = bas() + '<p class="bilgi" style="margin:-4px 0 10px">' + (PG.yon ? 'Programı ve nöbet çizelgesini düzenleme yetkiniz var. Her değişiklik anında kaydedilir ve kayıt altına alınır.' : 'Programları ve nöbet çizelgesini görüntülüyorsunuz. Değişiklikleri yalnızca yetkili yönetici yapabilir.') + '</p>' +
       '<div class="nm-seg nm-sek pg-sek" id="pgSek">' + S.map(function (x) { return '<button type="button" data-s="' + x[0] + '" class="' + (PG.sek === x[0] ? 'sec' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (PG.msj) { h += '<div class="gv-msj">' + PG.msj + '</div>'; PG.msj = ''; }
-    h += PG.sek === 'sinif' ? sinifHtml() : PG.sek === 'ogretmen' ? ogretmenHtml() : PG.sek === 'nobet' ? nobetHtml() : PG.sek === 'tanim' ? tanimHtml() : kayitHtml();
+    h += PG.sek === 'sinif' ? sinifHtml() : PG.sek === 'ogretmen' ? ogretmenHtml() : PG.sek === 'bos' ? bosHtml() : PG.sek === 'nobet' ? nobetHtml() : PG.sek === 'tanim' ? tanimHtml() : kayitHtml();
     PG.el.innerHTML = h; bagGeri();
     on('#pgSek [data-s]', function (b) { PG.sek = b.dataset.s; PG.sec = null; PG.tasi = null; PG.nsec = null; ciz(); });
-    if (PG.sek === 'sinif') sinifBagla(); else if (PG.sek === 'ogretmen') ogretmenBagla(); else if (PG.sek === 'nobet') nobetBagla(); else if (PG.sek === 'tanim') tanimBagla(); else kayitBagla();
+    if (PG.sek === 'sinif') sinifBagla(); else if (PG.sek === 'ogretmen') ogretmenBagla(); else if (PG.sek === 'bos') bosBagla(); else if (PG.sek === 'nobet') nobetBagla(); else if (PG.sek === 'tanim') tanimBagla(); else kayitBagla();
   }
   function on(sel, f) { Array.prototype.forEach.call(PG.el.querySelectorAll(sel), function (b) { b.addEventListener('click', function (ev) { ev.preventDefault(); f(b); }); }); }
   function degis(sel, f) { var x = PG.el.querySelector(sel); if (x) x.addEventListener('change', function () { f(x); }); }
@@ -5080,6 +5080,45 @@ table.pg-mat input { width: 18px; height: 18px; }
     var ayr = hedef ? eskiK + ' ⇄ ' + eskiH + ': ' + dersYaz(kaynak) + ' ⇄ ' + dersYaz(hedef) : eskiK + ' → ' + eskiH + ': ' + dersYaz(kaynak);
     PG.tasi = null;
     kaydet([{ bolum: 'Ders programı', islem: hedef ? (farkli ? 'Şubeler arası yer değiştirme' : 'Dersler yer değiştirdi') : (farkli ? 'Ders başka şubeye taşındı' : 'Ders taşındı'), ayr: ayr + (cak.length ? ' [çakışma onaylandı: ' + cak.join('; ') + ']' : '') }]);
+  }
+
+  // ---------- Boş öğretmen bul (yalnızca okuma) ----------
+  function bosVarsayilan() {
+    if (PG.bd != null) return;
+    var V = PG.V, b = new Date((PG.v.bugun || '') + 'T12:00:00').getDay() - 1, n = new Date(), dk = n.getHours() * 60 + n.getMinutes();
+    PG.bd = b >= 0 && b <= 4 ? b : 0; PG.bz = 0; PG.bb = ''; PG.bk = '';
+    (V.bells || []).forEach(function (x, i) { var t = String(x[2] || '').split(':'); if (t.length === 2 && dk > +t[0] * 60 + +t[1] && i + 1 < V.bells.length) PG.bz = i + 1; });
+  }
+  function bosHtml() {
+    bosVarsayilan();
+    var V = PG.V, d = PG.bd, z = PG.bz, TI = V.tinfo || {};
+    var branslar = sirala(Object.keys(TI).map(function (t) { return TI[t].brans; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }));
+    var h = '<div class="kart"><div class="pg-sat">' + secim('pgBd', GUN.map(function (g, i) { return [String(i), g]; }), String(d)) +
+      secim('pgBz', (V.bells || []).map(function (b, i) { return [String(i), String(b[0]).replace(' (B şb.)', ' (B şubeleri)') + '. ders · ' + b[1] + '–' + b[2]]; }), String(z)) + '</div>' +
+      '<div class="pg-sat" style="margin-top:6px">' + secim('pgBb', [['', 'Tüm branşlar']].concat(branslar.map(function (x) { return [x, adB(x)]; })), PG.bb) +
+      secim('pgBk', [['', 'Tüm kademeler'], ['İlkokul', 'İlkokul'], ['Ortaokul', 'Ortaokul'], ['Karma', 'Karma']], PG.bk) + '</div></div>';
+    var bos = [], dolu = [];
+    V.teachers.forEach(function (t) {
+      var ti = TI[t] || {}; if ((ti.rol || 'Öğretmen') !== 'Öğretmen') return;
+      if (PG.bb && ti.brans !== PG.bb) return;
+      if (PG.bk && ti.kademe !== PG.bk) return;
+      var m = mesgul(t, d, z, null); (m.length ? dolu : bos).push({ t: t, ti: ti, m: m });
+    });
+    bos.sort(function (a, b) { return (a.ti.kademe || '').localeCompare(b.ti.kademe || '', 'tr') || (a.ti.brans || '').localeCompare(b.ti.brans || '', 'tr') || a.t.localeCompare(b.t, 'tr'); });
+    var b = (V.bells || [])[z] || [];
+    h += '<div class="kart"><h3>' + GUN[d] + ' ' + e(String(b[0] || '')) + '. ders <small style="color:#7a7f99;font-weight:600">' + e((b[1] || '') + '–' + (b[2] || '')) + '</small></h3>' +
+      '<p class="bilgi" style="margin:0 0 8px">' + bos.length + ' öğretmen boş · ' + dolu.length + ' öğretmen derste veya müsait değil</p>' +
+      (bos.length ? '<div class="pg-bos-l">' + bos.map(function (x) { return '<button type="button" class="iyi" data-bo="' + e(x.t) + '">' + e(adB(x.t)) + '<small>' + e(adB(x.ti.brans || '')) + (x.ti.kademe ? ' · ' + e(x.ti.kademe) : '') + '</small></button>'; }).join('') + '</div>' : '<div class="bos">Bu saatte boş öğretmen yok.</div>') + '</div>';
+    if (dolu.length) h += '<details class="kart"><summary style="font-weight:700;color:#262f6c">Bu saatte dolu olanlar (' + dolu.length + ')</summary><div class="pg-log" style="margin-top:8px">' +
+      dolu.sort(function (a, b) { return a.t.localeCompare(b.t, 'tr'); }).map(function (x) { return '<div><b>' + e(adB(x.t)) + '</b><span>' + e(x.m.join(', ')) + '</span></div>'; }).join('') + '</div></details>';
+    return h + '<p class="bilgi" style="margin:4px 2px">Ders programından okunur; programı değiştirmez. Bir öğretmene dokununca haftalık programı açılır.</p>';
+  }
+  function bosBagla() {
+    degis('#pgBd', function (x) { PG.bd = +x.value; ciz(); });
+    degis('#pgBz', function (x) { PG.bz = +x.value; ciz(); });
+    degis('#pgBb', function (x) { PG.bb = x.value; ciz(); });
+    degis('#pgBk', function (x) { PG.bk = x.value; ciz(); });
+    on('[data-bo]', function (b) { PG.ogr = b.dataset.bo; PG.sek = 'ogretmen'; ciz(); window.scrollTo(0, 0); });
   }
 
   // ---------- Öğretmen programı ----------
