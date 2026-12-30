@@ -774,6 +774,9 @@ table.pg-mat input { width: 18px; height: 18px; }
 .pm-sat.nob { background: #fff4e6; border-radius: 8px; padding: 8px; }
 .pm-sat.nob b, .pm-sat.nob span { color: #c2410c; }
 .y-nobet-ik svg, .y-nobet-ik svg * { stroke: #fff !important; fill: none !important; }
+#pmSek { background: #e4e7f2; padding: 4px; border-radius: 14px; gap: 4px; flex-wrap: nowrap; }
+#pmSek button { flex: 1; border: 0; background: transparent; border-radius: 11px; padding: 10px 6px; font-size: 14px; font-weight: 700; color: #5b6285; }
+#pmSek button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
 </style>
 </head>
 <body>
@@ -5446,34 +5449,48 @@ table.pg-mat input { width: 18px; height: 18px; }
   function kayitBagla() { degis('#pgLF', function (x) { PG.lf = x.value; ciz(); }); $('pgIndir2').addEventListener('click', indir); }
 
   // ================= Öğretmen: Ders Programım / Nöbetlerim =================
-  window.programimAc = function (el, geri, mod) {
-    el.innerHTML = '<button type="button" class="y-geri" id="pmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">' + (mod === 'nobet' ? 'Nöbetlerim' : 'Ders Programım') + '</h2><div class="kart bos">Yükleniyor…</div>';
+  window.programimAc = function (el, geri) {
+    var bas = '<button type="button" class="y-geri" id="pmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">Ders Programım</h2>';
+    el.innerHTML = bas + '<div class="kart bos">Yükleniyor…</div>';
     var g = function () { $('pmGeri').addEventListener('click', function () { if (geri) geri(); }); }; g();
     api('api=programim&k=' + encodeURIComponent(K)).then(function (v) {
-      var bg = new Date((v.bugun || '') + 'T12:00:00').getDay() - 1, h = '<button type="button" class="y-geri" id="pmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">' + (mod === 'nobet' ? 'Nöbetlerim' : 'Ders Programım') + '</h2>';
-      if (mod === 'nobet') {
-        h += v.nobet.length ? '<div class="kart">' + v.nobet.map(function (n) {
-          var lt = n.vakit === 'Öğle' ? '' : '';
-          return '<div class="pm-sat' + (n.d === bg ? ' bugun' : '') + '"><b>' + GUN[n.d] + (n.d === bg ? ' <i class="rozet y">Bugün</i>' : '') + '</b><span>' + e(n.yer) + ' · ' + e(n.vakit) + ' nöbeti' + lt + '</span></div>'; }).join('') + '</div>'
-          : '<div class="kart bos">Bu hafta nöbetiniz bulunmuyor.</div>';
-        h += '<p class="bilgi" style="margin:6px 2px">Nöbet çizelgesi haftalıktır; değişiklikler idare tarafından yapılır.</p>';
-      } else {
-        var N = (v.nobet || []).filter(function (n) { return n.d === bg; }), top = 0, sira = [0, 1, 2, 3, 4];
-        if (bg >= 0 && bg <= 4) sira = [bg].concat(sira.filter(function (x) { return x !== bg; }));   // bugün en üstte
+      var bg = new Date((v.bugun || '') + 'T12:00:00').getDay() - 1, sek = 'ben', S = v.siniflar || [];
+      var N = (v.nobet || []).filter(function (n) { return n.d === bg; });
+      function gunler(dersler, satir, ekBugun, bosYazi) {   // bugün en üstte, diğer günler altta
+        var h = '', sira = [0, 1, 2, 3, 4];
+        if (bg >= 0 && bg <= 4) sira = [bg].concat(sira.filter(function (x) { return x !== bg; }));
         sira.forEach(function (d, si) {
           if (si === 0 && d === bg) h += '<h2 class="y-bolum">Bugün</h2>';
           if (si === 1 && sira[0] === bg) h += '<h2 class="y-bolum">Haftanın diğer günleri</h2>';
-          var L = v.dersler.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: x.p + '. ders · ' + x.sube, alt: adB(x.ders) + (x.diger.length ? ' (' + x.diger.map(kisaAd).join(', ') + ' ile)' : '') }; })
-            .concat(v.toplantilar.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: 'Toplantı', alt: adB(x.ad), top: 1 }; }))
-            .sort(function (a, b) { return a.bas.localeCompare(b.bas); });
-          top += v.dersler.filter(function (x) { return x.d === d; }).length;
-          h += '<div class="kart pm-gun' + (d === bg ? ' bugun' : '') + '"><h3>' + GUN[d] + (d === bg ? ' <i class="rozet y">Bugün</i>' : '') + ' <small style="color:#7a7f99;font-weight:600">· ' + v.dersler.filter(function (x) { return x.d === d; }).length + ' ders</small></h3>' +
-            (d === bg && N.length ? N.map(function (n) { return '<div class="pm-sat nob"><b>' + e(n.vakit) + '</b><span><em>Nöbet</em>' + e(n.yer) + ' nöbeti</span></div>'; }).join('') : '') +
-            (L.length ? L.map(function (x) { return '<div class="pm-sat' + (x.top ? ' top' : '') + '"><b>' + e(x.bas) + '<small>' + e(x.bit) + '</small></b><span><em>' + e(x.ust) + '</em>' + e(x.alt) + '</span></div>'; }).join('') : '<div class="bos">Dersiniz yok.</div>') + '</div>';
+          var L = satir(d), n = dersler.filter(function (x) { return x.d === d; }).length;
+          h += '<div class="kart pm-gun' + (d === bg ? ' bugun' : '') + '"><h3>' + GUN[d] + (d === bg ? ' <i class="rozet y">Bugün</i>' : '') + ' <small style="color:#7a7f99;font-weight:600">· ' + n + ' ders</small></h3>' +
+            (d === bg && ekBugun ? ekBugun : '') +
+            (L.length ? L.map(function (x) { return '<div class="pm-sat' + (x.top ? ' top' : '') + '"><b>' + e(x.bas) + '<small>' + e(x.bit) + '</small></b><span><em>' + e(x.ust) + '</em>' + e(x.alt) + '</span></div>'; }).join('') : '<div class="bos">' + bosYazi + '</div>') + '</div>';
         });
-        h = h.replace('</h2>', '</h2><p class="bilgi" style="margin:-4px 0 10px">Haftalık ' + top + ' ders saati.</p>');
+        return h;
       }
-      el.innerHTML = h; g(); window.scrollTo(0, 0);
+      function ciz() {
+        var h = bas;
+        if (S.length) h += '<div class="pg-tsek" id="pmSek"><button type="button" data-k="ben" class="' + (sek === 'ben' ? 'sec' : '') + '">Programım</button>' +
+          S.map(function (c, i) { return '<button type="button" data-k="' + i + '" class="' + (String(i) === sek ? 'sec' : '') + '">' + e(c.sube) + ' sınıfım</button>'; }).join('') + '</div>';
+        if (sek === 'ben') {
+          h += '<p class="bilgi" style="margin:-4px 0 10px">Haftalık ' + v.dersler.length + ' ders saati.</p>';
+          h += gunler(v.dersler, function (d) {
+            return v.dersler.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: x.p + '. ders · ' + x.sube, alt: adB(x.ders) + (x.diger.length ? ' (' + x.diger.map(kisaAd).join(', ') + ' ile)' : '') }; })
+              .concat(v.toplantilar.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: 'Toplantı', alt: adB(x.ad), top: 1 }; }))
+              .sort(function (a, b) { return a.bas.localeCompare(b.bas); });
+          }, N.map(function (n) { return '<div class="pm-sat nob"><b>' + e(n.vakit) + '</b><span><em>Nöbet</em>' + e(n.yer) + ' nöbeti</span></div>'; }).join(''), 'Dersiniz yok.');
+        } else {
+          var C = S[+sek];
+          h += '<p class="bilgi" style="margin:-4px 0 10px">' + e(C.sube) + ' sınıfının haftalık programı · ' + C.dersler.length + ' ders saati.</p>';
+          h += gunler(C.dersler, function (d) {
+            return C.dersler.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: x.p + '. ders', alt: adB(x.ders) + (x.ogr.length ? ' · ' + x.ogr.map(kisaAd).join(', ') : '') }; });
+          }, '', 'Ders yok.');
+        }
+        el.innerHTML = h; g();
+        Array.prototype.forEach.call(el.querySelectorAll('#pmSek [data-k]'), function (b) { b.addEventListener('click', function () { sek = b.dataset.k; ciz(); }); });
+      }
+      ciz(); window.scrollTo(0, 0);
     }).catch(function (x) { el.innerHTML = '<button type="button" class="y-geri" id="pmGeri">‹ Ana sayfa</button><div class="kart">' + e(x.message) + '</div>'; g(); });
   };
 

@@ -71,6 +71,17 @@
   .di-s { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #f0f1f6; } .di-s:first-of-type { border-top: 0; }
   .di-s > div { flex: 1; } .di-s b { display: block; font-size: 15px; } .di-s span { font-size: 12.5px; color: #6b7190; }
   .di-s em { font-style: normal; font-size: 22px; font-weight: 800; color: var(--lac); min-width: 56px; text-align: right; } .di-s em small { font-size: 12px; color: #8a90ad; }
+  .sekmeler button.gizli { display: none; }
+  .vp-gun h3 { margin: 0 0 6px; font-size: 16px; color: var(--lac); display: flex; align-items: center; gap: 8px; }
+  .vp-gun h3 em { font-style: normal; font-size: 11.5px; background: #e6f4ea; color: #1e7b3a; border-radius: 20px; padding: 2px 8px; }
+  .vp-gun.bugun { border: 2px solid var(--lac); }
+  .vp-sat { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eef0f5; }
+  .vp-sat:last-child { border-bottom: 0; }
+  .vp-sat > b { min-width: 50px; color: var(--lac); font-size: 14px; }
+  .vp-sat > b small { display: block; color: #8a90aa; font-size: 11px; font-weight: 600; }
+  .vp-sat span { display: flex; flex-direction: column; font-size: 14.5px; font-weight: 700; color: #262f6c; }
+  .vp-sat span i { font-style: normal; font-size: 11.5px; color: #8a90aa; font-weight: 700; }
+  .vp-sat span small { font-size: 12.5px; color: #5b6285; font-weight: 600; }
   .sekmeler button.secili { background: #fff; color: var(--lac); box-shadow: 0 1px 4px rgba(38,47,108,.15); }
   .baslik { font-size: 13px; color: var(--gri); font-weight: 700; margin: 4px 2px 10px; text-transform: uppercase; letter-spacing: .4px; }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -120,7 +131,7 @@
   .vb-duy i { font-style: normal; color: #9a9db3; font-size: 20px; transition: transform .15s; } .vb-duy.acik i { transform: rotate(90deg); }
   .vb-duy p { display: none; margin: 8px 0 0; font-size: 14.5px; color: #3b4068; line-height: 1.45; } .vb-duy.acik p { display: block; }
   .vb-izgara .hz-kart em { font-style: normal; color: #9a9db3; font-size: 22px; }
-  .vb-k-odev .hz-ik { background: #ef5488 !important; } .vb-k-menu .hz-ik { background: #f08c00 !important; } .vb-k-yoklama .hz-ik { background: #2b8a3e !important; } .vb-k-online .hz-ik { background: #1c7ed6 !important; }
+  .vb-k-odev .hz-ik { background: #ef5488 !important; } .vb-k-menu .hz-ik { background: #f08c00 !important; } .vb-k-yoklama .hz-ik { background: #2b8a3e !important; } .vb-k-online .hz-ik { background: #1c7ed6 !important; } .vb-k-program .hz-ik { background: #262f6c !important; }
   .vb-ornek { background: #fff6e0; color: #7a5200; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin: 0 0 12px; line-height: 1.4; }
   .vb-k-alt { font-size: 13px; color: #6b7190; margin: -4px 0 8px; }
   .vb-koyu { background: var(--lac); color: #fff; } .vb-koyu h3 { color: #fff; } .vb-koyu .vb-k-alt { color: #c9cdf0; }
@@ -583,6 +594,18 @@
       '<div class="yk-bilgi"><small>Yaklaşan deneme</small><b>' + e(y.ad || 'Deneme sınavı') + '</b><span>' + gunAdi(y.tarih) + (y.saat ? ' · ' + e(y.saat) : '') + (y.yayin ? ' · ' + e(y.yayin) : '') + '</span></div>' +
       '<em class="' + (n <= 2 ? 'yakin' : '') + '">' + kalanYazi(n) + '</em></div>';
   }
+  // Öğrencinin şubesine ait haftalık ders programı
+  function programCiz(P) {
+    var GN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'], bg = new Date((D.bugun || '') + 'T12:00:00').getDay() - 1;
+    var h = '<div class="baslik">' + e(P.sube) + ' haftalık ders programı</div>';
+    var sira = [0, 1, 2, 3, 4]; if (bg >= 0 && bg <= 4) sira = [bg].concat(sira.filter(function (x) { return x !== bg; }));
+    sira.forEach(function (d) {
+      var L = P.dersler.filter(function (x) { return x.d === d; });
+      h += '<div class="kart vp-gun' + (d === bg ? ' bugun' : '') + '"><h3>' + GN[d] + (d === bg ? ' <em>Bugün</em>' : '') + '</h3>' +
+        (L.length ? L.map(function (x) { return '<div class="vp-sat"><b>' + e(x.bas) + '<small>' + e(x.bit) + '</small></b><span><i>' + x.p + '. ders</i>' + e(x.ders) + (x.ogr.length ? '<small>' + e(x.ogr.join(', ')) + '</small>' : '') + '</span></div>'; }).join('') : '<p style="color:#6b7190;margin:0">Ders yok.</p>') + '</div>';
+    });
+    return h + '<p style="color:#6b7190;font-size:12.5px;margin:4px 2px 0">Ders programında değişiklik olduğunda burası kendiliğinden güncellenir.</p>';
+  }
   function takvimCiz(L) {
     var Y = yaklasanlar(), G = (D.takvim || []).filter(function (x) { return gunFark(x.tarih) < 0; }).reverse(), h = '';
     var sonuclu = {}; L.forEach(function (x) { sonuclu[x.ad] = x; });
@@ -668,7 +691,8 @@
     online: '<rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M9 20h6M12 16v4M11 8.5l3.5 2-3.5 2z"/>',
     duyuru: '<path d="M3 10v4h4l8 5V5L7 10zM19 9a4 4 0 0 1 0 6"/>'
   };
-  var VBAD = { odev: 'Ödevlerim', menu: 'Haftalık menü', yoklama: 'Yoklama', deneme: 'Ölçme değerlendirme', online: 'Online hizmetler' };
+  VBIK.program = '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M14 13h3"/>';
+  var VBAD = { program: 'Haftalık Ders Programı', odev: 'Ödevlerim', menu: 'Haftalık menü', yoklama: 'Yoklama', deneme: 'Ölçme değerlendirme', online: 'Online hizmetler' };
   function vbAktif() { return DEMO && !HZ; }
   function vbCocuk() { return COCUKLAR.filter(function (x) { return x.ad === SECILI; })[0] || COCUKLAR[0] || { sube: '' }; }
   function vbSeviye() { var s = String(vbCocuk().sube || ''); return /YAŞ/i.test(s) ? 0 : parseInt(s, 10) || 0; }
@@ -736,7 +760,7 @@
     var alt = !!VB.ekran;
     ['lgsAlan', 'sekmeler', 'icerik', 'altNot'].forEach(function (i) { $(i).classList.toggle('gizli', alt || vbSeviye() === 0); });   // anasınıfında deneme yok
     if (!alt) { alan.innerHTML = vbAna(); }
-    else alan.innerHTML = '<button type="button" class="hz-geri" id="vbGeri">‹ Ana sayfa</button><div class="baslik">' + VBAD[VB.ekran] + '</div>' + (VB.ekran === 'odev' ? vbOdevCiz() : VB.ekran === 'menu' ? vbMenuCiz() : VB.ekran === 'yoklama' ? vbYoklamaCiz() : vbOnlineCiz());
+    else alan.innerHTML = '<button type="button" class="hz-geri" id="vbGeri">‹ Ana sayfa</button><div class="baslik">' + VBAD[VB.ekran] + '</div>' + (VB.ekran === 'program' ? (D && D.program ? programCiz(D.program).replace(/<div class="baslik">[^<]*<\/div>/, '') : '<div class="kart">Ders programı bulunamadı.</div>') : VB.ekran === 'odev' ? vbOdevCiz() : VB.ekran === 'menu' ? vbMenuCiz() : VB.ekran === 'yoklama' ? vbYoklamaCiz() : vbOnlineCiz());
     alan.querySelectorAll('[data-vb]').forEach(function (b) {
       b.addEventListener('click', function () {
         var h = b.dataset.vb;
@@ -757,6 +781,10 @@
     var k = [['odev', 'Bugün ' + O.bugun.length + ' ödev verildi.' + (bk ? ' ' + bk + ' ödevde eksik var.' : '')],
       ['menu', (g.gun ? g.gun + ': ' : 'Bugün: ') + vbKalem(g.o).slice(0, 2).join(', ').toLocaleLowerCase('tr')],
       ['yoklama', 'Bugün 8 dersin ' + (var_ === 8 ? 'tamamında' : var_ + ' tanesinde') + ' okuldaydı.' + (vbSay(Y.bugun, 'T') ? ' Bir derse geç geldi.' : '')]];
+    if (D && D.program) {   // haftalık ders programı: yalnızca demo veli görünümünde
+      var pg = new Date((D.bugun || '') + 'T12:00:00').getDay() - 1, pl = D.program.dersler.filter(function (x) { return x.d === pg; });
+      k.unshift(['program', pl.length ? 'Bugün ' + pl.length + ' ders · ilk ders ' + e(pl[0].bas) + ' ' + e(pl[0].ders) : e(D.program.sube) + ' sınıfının haftalık programı']);
+    }
     if (sv > 0) k.push(['deneme', D && D.denemeler && D.denemeler.length ? 'Son deneme: ' + e(D.denemeler[D.denemeler.length - 1].ad) : 'Deneme sonuçları aşağıda']);
     if (sv > 0) k.push(['online', [sv <= 4 && 'Morpa Kampüs', sv >= 4 && 'Okulistik'].filter(Boolean).join(' ve ')]);
     h += '<div class="baslik">Hızlı işlemler</div><div class="vb-izgara">' + k.map(function (x) {
