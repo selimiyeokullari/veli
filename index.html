@@ -2894,7 +2894,8 @@ table.pg-mat input { width: 18px; height: 18px; }
     if (d.namaz) q.push(['namaz', 'ay', 'Namaz Yoklaması', 'yesil']);
     if (d.takdir) q.push(['takdir', 'odul', 'Takdir Belgeleri', 'turuncu']);
     if (d.gorev) q.push(['gorev', 'gorev', 'Ders Görevlendirme', 'mavi']);
-    if (d.program) q.push(['programim', 'takvim', 'Ders Programım', 'mavi'], ['nobetlerim', 'nobet', 'Nöbetlerim', 'turuncu']);   // şimdilik yalnızca demo
+    if (d.program === 'tam') q.push(['programtum', 'takvim', 'Ders Programı ve Nöbet', 'mavi']);   // rehber: idare gibi, yalnızca görüntüleme
+    else if (d.program) q.push(['programim', 'takvim', 'Ders Programım', 'mavi'], ['nobetlerim', 'nobet', 'Nöbetlerim', 'turuncu']);
     if (d.vbs) {   // VBS ön izlemesi: yalnızca demo öğretmen modunda
       q.push(['vbs-yoklama', 'yoklama', 'Yoklama', 'mavi'], ['vbs-odev', 'odev', 'Ödev', 'pembe']);
       if (d.vbs.ana) q.push(['vbs-yemek', 'yemek', 'Yemek Takibi', 'yesil']);
@@ -2967,6 +2968,7 @@ table.pg-mat input { width: 18px; height: 18px; }
         if (g === 'gg-ay' && window.gecmisAc) gecmisAc({ ay: d.bugun.slice(0, 7) });
         else if (g === 'gg-takip' && window.gecmisAc) gecmisAc({ takip: gunEkle(d.bugun, -30) });
         else if (g === 'aramalar') aramalarCiz(d);
+        else if (g === 'programtum' && window.programAc) window.programAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if ((g === 'programim' || g === 'nobetlerim') && window.programimAc) window.programimAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, g === 'nobetlerim' ? 'nobet' : 'ders');
         else if (g === 'gorev' && window.gorevAc) window.gorevAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if (g.indexOf('vbs-') === 0 && window.vbsAc) window.vbsAc(g.slice(4), function () { anaCiz(d); window.scrollTo(0, 0); });
@@ -4905,8 +4907,8 @@ table.pg-mat input { width: 18px; height: 18px; }
   function dersYaz(l) { return l ? adB(l.s) + (l.t.length ? ' (' + l.t.map(adB).join(', ') + ')' : '') : 'boş'; }
 
   // ---------- Açılış / yükleme ----------
-  window.programAc = function (el, geri) {
-    PG.el = el; PG.geri = geri; PG.sec = null; PG.tasi = null; PG.nsec = null; PG.oto = null;
+  window.programAc = function (el, geri, geriAd) {
+    PG.el = el; PG.geri = geri; PG.geriAd = geriAd || '‹ Özet'; PG.sec = null; PG.tasi = null; PG.nsec = null; PG.oto = null;
     el.innerHTML = bas() + '<div class="kart bos">Yükleniyor…</div>'; bagGeri(); window.scrollTo(0, 0); yukle();
   };
   function yukle(sonra) {
@@ -4921,7 +4923,7 @@ table.pg-mat input { width: 18px; height: 18px; }
       ciz(); if (sonra) sonra();
     }).catch(function (x) { PG.el.innerHTML = bas() + '<div class="kart">' + e(x.message) + '</div>'; bagGeri(); });
   }
-  function bas() { return '<button type="button" class="y-geri" id="pgGeri">‹ Özet</button><h2 class="y-bolum" style="margin-top:0">Ders Programı ve Nöbet</h2>'; }
+  function bas() { return '<button type="button" class="y-geri" id="pgGeri">' + e(PG.geriAd || '‹ Özet') + '</button><h2 class="y-bolum" style="margin-top:0">Ders Programı ve Nöbet</h2>'; }
   function bagGeri() { $('pgGeri').addEventListener('click', function () { if (PG.geri) PG.geri(); }); }
   // Her değişiklik anında kaydedilir; değişiklik kaydına (tarih, saat, kişi) işlenir
   function kaydet(D, sonra) {
