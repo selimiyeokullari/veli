@@ -763,6 +763,17 @@ table.pg-mat input { width: 18px; height: 18px; }
 .pm-sat span em { font-style: normal; font-size: 12px; color: #7a7f99; font-weight: 700; }
 .pm-sat.top span { color: #8a6100; }
 .pm-sat.bugun { background: #f5f7ff; border-radius: 8px; padding: 8px; }
+
+.y-nobet { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, #e8590c, #f08c00); color: #fff; border-radius: 16px; padding: 14px 16px; margin: 4px 0 14px; box-shadow: 0 6px 18px rgba(232,89,12,.28); animation: yNobet 1.6s ease-in-out 2; }
+.y-nobet-ik { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; flex: none; }
+.y-nobet-ik svg { width: 24px; height: 24px; stroke: #fff; }
+.y-nobet small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.y-nobet b { display: block; font-size: 17px; margin: 1px 0 2px; }
+.y-nobet span { font-size: 14px; font-weight: 600; }
+@keyframes yNobet { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+.pm-sat.nob { background: #fff4e6; border-radius: 8px; padding: 8px; }
+.pm-sat.nob b, .pm-sat.nob span { color: #c2410c; }
+.y-nobet-ik svg, .y-nobet-ik svg * { stroke: #fff !important; fill: none !important; }
 </style>
 </head>
 <body>
@@ -2870,6 +2881,9 @@ table.pg-mat input { width: 18px; height: 18px; }
     $('ogretmen').textContent = (d.ad || '') + (d.gorevler && d.gorevler.length ? ' · ' + d.gorevler.join(' · ') : '');
     $('yTarih').innerHTML = ik('takvim') + uzunTarih(d.bugun); ustAyarla();
     var h = '', fark = d.gorusme.buAy - d.gorusme.gecenAy;
+    // Nöbet hatırlatması: nöbetin olduğu gün en üstte
+    if (d.nobet && d.nobet.length) h += '<div class="y-nobet" role="alert"><span class="y-nobet-ik">' + ik('nobet') + '</span><div><small>Nöbet Hatırlatması</small><b>Bugün nöbetçisiniz</b><span>' +
+      d.nobet.map(function (n) { return e(n.yer) + ' · ' + e(n.vakit) + ' nöbeti'; }).join('<br>') + '</span></div></div>';
     // Eksik işlerim
     if (d.eksik.length) {
       h += '<h2 class="y-bolum">Eksik İşlerim</h2><div class="kart y-liste">' + d.eksik.map(function (x) {
@@ -2895,7 +2909,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     if (d.takdir) q.push(['takdir', 'odul', 'Takdir Belgeleri', 'turuncu']);
     if (d.gorev) q.push(['gorev', 'gorev', 'Ders Görevlendirme', 'mavi']);
     if (d.program === 'tam') q.push(['programtum', 'takvim', 'Ders Programı ve Nöbet', 'mavi']);   // rehber: idare gibi, yalnızca görüntüleme
-    else if (d.program) q.push(['programim', 'takvim', 'Ders Programım', 'mavi'], ['nobetlerim', 'nobet', 'Nöbetlerim', 'turuncu']);
+    else if (d.program) q.push(['programim', 'takvim', 'Ders Programım', 'mavi']);
     if (d.vbs) {   // VBS ön izlemesi: yalnızca demo öğretmen modunda
       q.push(['vbs-yoklama', 'yoklama', 'Yoklama', 'mavi'], ['vbs-odev', 'odev', 'Ödev', 'pembe']);
       if (d.vbs.ana) q.push(['vbs-yemek', 'yemek', 'Yemek Takibi', 'yesil']);
@@ -5444,15 +5458,19 @@ table.pg-mat input { width: 18px; height: 18px; }
           : '<div class="kart bos">Bu hafta nöbetiniz bulunmuyor.</div>';
         h += '<p class="bilgi" style="margin:6px 2px">Nöbet çizelgesi haftalıktır; değişiklikler idare tarafından yapılır.</p>';
       } else {
-        var top = 0;
-        for (var d = 0; d < 5; d++) {
+        var N = (v.nobet || []).filter(function (n) { return n.d === bg; }), top = 0, sira = [0, 1, 2, 3, 4];
+        if (bg >= 0 && bg <= 4) sira = [bg].concat(sira.filter(function (x) { return x !== bg; }));   // bugün en üstte
+        sira.forEach(function (d, si) {
+          if (si === 0 && d === bg) h += '<h2 class="y-bolum">Bugün</h2>';
+          if (si === 1 && sira[0] === bg) h += '<h2 class="y-bolum">Haftanın diğer günleri</h2>';
           var L = v.dersler.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: x.p + '. ders · ' + x.sube, alt: adB(x.ders) + (x.diger.length ? ' (' + x.diger.map(kisaAd).join(', ') + ' ile)' : '') }; })
             .concat(v.toplantilar.filter(function (x) { return x.d === d; }).map(function (x) { return { bas: x.bas, bit: x.bit, ust: 'Toplantı', alt: adB(x.ad), top: 1 }; }))
             .sort(function (a, b) { return a.bas.localeCompare(b.bas); });
           top += v.dersler.filter(function (x) { return x.d === d; }).length;
           h += '<div class="kart pm-gun' + (d === bg ? ' bugun' : '') + '"><h3>' + GUN[d] + (d === bg ? ' <i class="rozet y">Bugün</i>' : '') + ' <small style="color:#7a7f99;font-weight:600">· ' + v.dersler.filter(function (x) { return x.d === d; }).length + ' ders</small></h3>' +
+            (d === bg && N.length ? N.map(function (n) { return '<div class="pm-sat nob"><b>' + e(n.vakit) + '</b><span><em>Nöbet</em>' + e(n.yer) + ' nöbeti</span></div>'; }).join('') : '') +
             (L.length ? L.map(function (x) { return '<div class="pm-sat' + (x.top ? ' top' : '') + '"><b>' + e(x.bas) + '<small>' + e(x.bit) + '</small></b><span><em>' + e(x.ust) + '</em>' + e(x.alt) + '</span></div>'; }).join('') : '<div class="bos">Dersiniz yok.</div>') + '</div>';
-        }
+        });
         h = h.replace('</h2>', '</h2><p class="bilgi" style="margin:-4px 0 10px">Haftalık ' + top + ' ders saati.</p>');
       }
       el.innerHTML = h; g(); window.scrollTo(0, 0);
