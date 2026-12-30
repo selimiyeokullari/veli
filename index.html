@@ -679,6 +679,12 @@ td.zc-top.eks { color: #c62828; }
 
 .kutular.uc { grid-template-columns: repeat(3, 1fr); }
 .kutular.uc .kutu span { font-size: 12px; }
+
+.nm-sube button.nm-tum { font-weight: 800; }
+.nm-tsube { scroll-margin-top: 12px; }
+
+.nm-durumlar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.nm-arac button.y { border-color: #f3c4c4; color: #c62828; background: #fdecec; }
 </style>
 </head>
 <body>
@@ -3883,22 +3889,112 @@ td.zc-top.eks { color: #c62828; }
     el.innerHTML = '<button type="button" class="y-geri" id="nmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">Namaz Yoklaması</h2>' + nmSek('al') + '<div class="kart bos">Yükleniyor…</div>';
     $('nmGeri').addEventListener('click', function () { if (NM.geri) NM.geri(); }); nmSekBagla();
     api('api=namaz&k=' + encodeURIComponent(K) + '&t=' + encodeURIComponent(tarih || '')).then(function (v) {
-      NM.v = v; if (!NM.vakit || !tarih) NM.vakit = vakitVarsay(v); if (!NM.sube) NM.sube = v.subeler[0].sube;
+      NM.v = v; if (!NM.vakit || !tarih) NM.vakit = vakitVarsay(v); NM.sube = TUM;   // şube sekmeleri yok: tüm şubeler tek ekranda
       nmSecimYukle(); nmCiz();
     }).catch(function (x) { el.innerHTML += '<div class="kart">' + e(x.message) + '</div>'; });
   }
+  var TUM = 'Tümü';
   function nmSube() { return NM.v.subeler.filter(function (s) { return s.sube === NM.sube; })[0]; }
   function nmGirildi(sube, vakit) { var s = NM.v.subeler.filter(function (x) { return x.sube === sube; })[0]; return s && Object.keys(s.kayit[vakit]).length > 0; }
-  function nmSecimYukle() { var s = nmSube(); NM.d = {}; var k = s.kayit[NM.vakit] || {}; Object.keys(k).forEach(function (a) { NM.d[a] = k[a]; }); NM.kirli = false; }
-  function nmCiz() {
-    var v = NM.v, s = nmSube(), el = $('anaEkrani');
-    var h = '<button type="button" class="y-geri" id="nmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">Namaz Yoklaması</h2>' + nmSek('al') +
+  function nmSecimYukle() {
+    if (NM.sube === TUM) {   // tüm şubeler: şube başına ayrı işaret tablosu
+      NM.dt = {}; NM.v.subeler.forEach(function (x) { var k = x.kayit[NM.vakit] || {}, m = NM.dt[x.sube] = {}; Object.keys(k).forEach(function (a) { m[a] = k[a]; }); });
+      NM.kirli = false; return;
+    }
+    var s = nmSube(); NM.d = {}; var k = s.kayit[NM.vakit] || {}; Object.keys(k).forEach(function (a) { NM.d[a] = k[a]; }); NM.kirli = false; }
+  function nmUst(v) {
+    return '<button type="button" class="y-geri" id="nmGeri">‹ Ana sayfa</button><h2 class="y-bolum" style="margin-top:0">Namaz Yoklaması</h2>' + nmSek('al') +
       '<div class="kart nm-ust"><label>Tarih</label><input type="date" id="nmTarih" value="' + v.tarih + '" max="' + v.bugun + '">' +
       '<div class="nm-seg" id="nmVakit">' + v.vakitler.map(function (x) { return '<button type="button" data-v="' + x + '" class="' + (x === NM.vakit ? 'sec' : '') + '">' + x + '</button>'; }).join('') + '</div>' +
-      '<div class="nm-seg nm-sube" id="nmSubeler">' + v.subeler.map(function (x) {
+      '<div class="nm-durumlar">' + v.subeler.map(function (x) {
         var ok = nmGirildi(x.sube, NM.vakit);
-        return '<button type="button" data-s="' + x.sube + '" class="' + (x.sube === NM.sube ? 'sec' : '') + '">' + x.sube + (ok ? ' <i>✓</i>' : '') + '</button>';
+        return '<span class="rozet ' + (ok ? 'y' : 'k') + '">' + e(x.sube) + (ok ? ' ✓' : ' alınmadı') + '</span>';
       }).join('') + '</div></div>';
+  }
+  function nmUstBagla(v) {
+    $('nmGeri').addEventListener('click', function () { if (NM.kirli && !confirm('Kaydedilmemiş yoklama var. Çıkılsın mı?')) return; if (NM.geri) NM.geri(); });
+    nmSekBagla();
+    $('nmTarih').addEventListener('change', function () {
+      if (NM.kirli && !confirm('Kaydedilmemiş yoklama var. Tarih değiştirilsin mi?')) { this.value = v.tarih; return; }
+      if (this.value > v.bugun) this.value = v.bugun; nmYukle(this.value);
+    });
+    bagla('#nmVakit [data-v]', function (b) { degis(function () { NM.vakit = b.dataset.v; }); });
+    bagla('#nmSubeler [data-s]', function (b) { degis(function () { NM.sube = b.dataset.s; }); });
+  }
+  // ---- Tümü: tüm şubeler tek ekranda alt alta ----
+  function nmTumCiz() {
+    var v = NM.v, el = $('anaEkrani'), h = nmUst(v);
+    h += '<div class="kart"><div class="nm-bas"><b>Tüm şubeler · ' + e(NM.vakit) + ' namazı</b></div>' +
+      '<div class="nm-arac"><button type="button" id="nmHepsi">Herkesi "Geldi" işaretle</button><button type="button" id="nmHicbiri" class="y">Herkesi "Gelmedi" işaretle</button></div><div class="nm-arac"><span id="nmSay"></span></div></div>';
+    v.subeler.forEach(function (x, si) {
+      var gir = nmGirildi(x.sube, NM.vakit);
+      h += '<div class="kart nm-tsube" id="nmts' + si + '"><div class="nm-bas"><b>' + e(x.sube) + ' <small style="color:#7a7f99;font-weight:600">· ' + x.ogrenciler.length + ' öğrenci</small></b>' +
+        '<span class="rozet ' + (gir ? 'y' : 'k') + '">' + (gir ? '✓ Alındı' : 'Alınmadı') + '</span></div>';
+      if (!x.ogrenciler.length) { h += '<div class="bos">Öğrenci listesi bulunamadı.</div></div>'; return; }
+      h += '<div class="nm-arac"><button type="button" data-sh="' + si + '" data-dd="Geldi">' + e(x.sube) + ' tümü "Geldi"</button><button type="button" data-sh="' + si + '" data-dd="Gelmedi" class="y">' + e(x.sube) + ' tümü "Gelmedi"</button></div>';
+      x.ogrenciler.forEach(function (a, i) {
+        var cur = (NM.dt[x.sube] || {})[a];
+        h += '<div class="nm-ogr" id="nmo' + si + '_' + i + '"><div class="nm-ad">' + (i + 1) + '. ' + e(a) + '</div><div class="nm-dur">' +
+          DUR.map(function (d) { return '<button type="button" data-si="' + si + '" data-i="' + i + '" data-d="' + d[0] + '" class="nm-' + d[1] + (cur === d[0] ? ' sec' : '') + '">' + d[2] + '</button>'; }).join('') + '</div></div>';
+      });
+      h += '</div>';
+    });
+    h += '<div class="kart"><button type="button" id="nmKaydet" class="nm-kaydet">Tüm şubeleri kaydet</button><div id="nmDurum" class="nm-durum"></div>' +
+      '<p class="bilgi" style="margin:8px 0 0">Hiç işaretlenmemiş şube kaydedilmez (atlanır). Bir şubede işaretleme başladıysa o şubenin tüm öğrencileri işaretlenmelidir.</p></div>';
+    el.innerHTML = h; nmUstBagla(v);
+    var isaret = function (si, i, d) {
+      var x = v.subeler[si], a = x.ogrenciler[i]; (NM.dt[x.sube] = NM.dt[x.sube] || {})[a] = d; NM.kirli = true;
+      var row = $('nmo' + si + '_' + i); row.classList.remove('eksik');
+      Array.prototype.forEach.call(row.querySelectorAll('.nm-dur button'), function (y) { y.classList.toggle('sec', y.dataset.d === d); });
+    };
+    bagla('.nm-dur button', function (b) { isaret(+b.dataset.si, +b.dataset.i, b.dataset.d); tumSay(); });
+    bagla('[data-sh]', function (b) { var si = +b.dataset.sh; v.subeler[si].ogrenciler.forEach(function (a, i) { isaret(si, i, b.dataset.dd); }); tumSay(); });
+    var herkes = function (d) { v.subeler.forEach(function (x, si) { x.ogrenciler.forEach(function (a, i) { isaret(si, i, d); }); }); tumSay(); };
+    $('nmHepsi').addEventListener('click', function () { herkes('Geldi'); });
+    $('nmHicbiri').addEventListener('click', function () { herkes('Gelmedi'); });
+    $('nmKaydet').addEventListener('click', tumKaydet);
+    tumSay();
+  }
+  function tumSay() {
+    var c = { Geldi: 0, Gelmedi: 0 }, bos = 0;
+    NM.v.subeler.forEach(function (x) { var m = NM.dt[x.sube] || {}; x.ogrenciler.forEach(function (a) { if (!m[a]) bos++; else if (c[m[a]] != null) c[m[a]]++; }); });
+    $('nmSay').innerHTML = '<b class="g">' + c.Geldi + ' geldi</b> · <b class="y">' + c.Gelmedi + ' gelmedi</b>' + (bos ? ' · <b class="k">' + bos + ' işaretsiz</b>' : '');
+  }
+  function tumKaydet() {
+    var v = NM.v, gonder = [], hata = [], ilk = null;
+    v.subeler.forEach(function (x, si) {
+      var m = NM.dt[x.sube] || {}, isaretli = x.ogrenciler.filter(function (a) { return m[a]; }).length;
+      if (!isaretli) return;
+      if (isaretli < x.ogrenciler.length) {
+        x.ogrenciler.forEach(function (a, i) { var b = !m[a]; $('nmo' + si + '_' + i).classList.toggle('eksik', b); if (b && !ilk) ilk = $('nmo' + si + '_' + i); });
+        hata.push(x.sube + ' (' + (x.ogrenciler.length - isaretli) + ' işaretsiz)'); return;
+      }
+      var dur = {}; x.ogrenciler.forEach(function (a) { dur[a] = m[a]; }); gonder.push({ x: x, dur: dur });
+    });
+    if (hata.length) { $('nmDurum').innerHTML = '<b style="color:#c62828">KAYDEDİLMEDİ – eksik işaret var:</b> ' + e(hata.join(', ')); if (ilk) ilk.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (!gonder.length) { $('nmDurum').innerHTML = '<b style="color:#c62828">Hiçbir şubede işaretleme yapılmadı.</b>'; return; }
+    var dg = $('nmKaydet'); dg.disabled = true; dg.textContent = 'Kaydediliyor…'; $('nmDurum').textContent = '';
+    var sonuc = [], i = 0;
+    (function sira() {
+      if (i >= gonder.length) {
+        NM.kirli = false; nmCiz();
+        var atl = v.subeler.filter(function (x) { return !gonder.some(function (g) { return g.x === x; }); }).map(function (x) { return x.sube; });
+        $('nmDurum').innerHTML = '<b style="color:#1a7333">✓ KAYDEDİLDİ</b><br>' + sonuc.map(e).join('<br>') + (atl.length ? '<br><span style="color:#8a6100">Atlanan (işaretlenmemiş): ' + e(atl.join(', ')) + '</span>' : '');
+        return;
+      }
+      var g = gonder[i];
+      api(null, { islem: 'namazKaydet', k: K, tarih: v.tarih, vakit: NM.vakit, sube: g.x.sube, durumlar: g.dur }).then(function (c) {
+        g.x.kayit[NM.vakit] = g.dur; sonuc.push(g.x.sube + ': ' + c.sayilar['Geldi'] + ' geldi, ' + c.sayilar['Gelmedi'] + ' gelmedi'); i++; sira();
+      }).catch(function (x) {
+        dg.disabled = false; dg.textContent = 'Tüm şubeleri kaydet';
+        $('nmDurum').innerHTML = (sonuc.length ? '<b style="color:#1a7333">Kaydedilen:</b> ' + sonuc.map(e).join(', ') + '<br>' : '') + '<b style="color:#c62828">' + e(g.x.sube) + ' KAYDEDİLMEDİ:</b> ' + e(x.message);
+      });
+    })();
+  }
+  function nmCiz() {
+    if (NM.sube === TUM) return nmTumCiz();
+    var v = NM.v, s = nmSube(), el = $('anaEkrani');
+    var h = nmUst(v);
     var girildi = nmGirildi(NM.sube, NM.vakit);
     h += '<div class="kart"><div class="nm-bas"><b>' + e(NM.sube) + ' · ' + e(NM.vakit) + ' namazı</b><span class="rozet ' + (girildi ? 'y' : 'k') + '">' + (girildi ? '✓ Alındı' : 'Alınmadı') + '</span></div>';
     if (!s.ogrenciler.length) h += '<div class="bos">Bu şubenin öğrenci listesi bulunamadı.</div>';
@@ -3911,15 +4007,7 @@ td.zc-top.eks { color: #c62828; }
       h += '<button type="button" id="nmKaydet" class="nm-kaydet">Yoklamayı kaydet</button><div id="nmDurum" class="nm-durum"></div>';
     }
     h += '</div>';
-    el.innerHTML = h;
-    $('nmGeri').addEventListener('click', function () { if (NM.kirli && !confirm('Kaydedilmemiş yoklama var. Çıkılsın mı?')) return; if (NM.geri) NM.geri(); });
-    nmSekBagla();
-    $('nmTarih').addEventListener('change', function () {
-      if (NM.kirli && !confirm('Kaydedilmemiş yoklama var. Tarih değiştirilsin mi?')) { this.value = v.tarih; return; }
-      if (this.value > v.bugun) this.value = v.bugun; nmYukle(this.value);
-    });
-    bagla('#nmVakit [data-v]', function (b) { degis(function () { NM.vakit = b.dataset.v; }); });
-    bagla('#nmSubeler [data-s]', function (b) { degis(function () { NM.sube = b.dataset.s; }); });
+    el.innerHTML = h; nmUstBagla(v);
     if (!s.ogrenciler.length) return;
     bagla('.nm-dur button', function (b) {
       var a = s.ogrenciler[+b.dataset.i]; NM.d[a] = b.dataset.d; NM.kirli = true;
