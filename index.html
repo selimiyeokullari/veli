@@ -827,6 +827,11 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 #kiZt button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
 .ki-sat small.ki-zn { color: #5a6080; font-weight: 500; }
 .ki-form textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #dfe2ee; border-radius: 10px; font-size: 14px; font-family: inherit; }
+.od-ulas { width: 100%; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #e6dcf5; background: #f7f2fd; color: #5b2a9e; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 700; text-align: left; }
+.od-ulas b { font-size: 16px; white-space: nowrap; } .od-ulas b small { font-size: 12px; color: #8a6fb0; }
+.od-ulas:not(.var) { background: #f4f5f9; border-color: #e6e8f0; color: #5a6080; }
+.ul-ic { padding: 10px 0 10px 10px; border-bottom: 1px solid #eef0f5; }
+.ul-ic:last-child { border-bottom: 0; }
 </style>
 </head>
 <body>
@@ -1582,7 +1587,15 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         '<div class="kart"><h3>' + e(d.ad) + '</h3>' + (d.donem ? '<div class="alt" style="margin:-4px 0 10px;font-weight:600;color:#262f6c">' + e(d.donem) + '</div>' : '') +
         '<div class="kutular" style="margin:0">' +
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
-        kutu(i.eksik || 0, 'Eksik arama', i.eksik ? 'kirmizi' : 'yesil') + kutu(i.devam || 0, 'Süren dönemde bekleyen', 'turuncu') + '</div></div>';
+        kutu(i.eksik || 0, 'Eksik arama', i.eksik ? 'kirmizi' : 'yesil') + kutu(i.devam || 0, 'Süren dönemde bekleyen', 'turuncu') + '</div>';
+      var UL = d.ulas || [], ulAcik = UL.filter(function (x) { return !x.ulasildi; }).length;
+      h += '<button type="button" class="od-ulas' + (ulAcik ? ' var' : '') + '" id="dUlas"><span>☎ Arayıp ulaşılamadığı veliler</span><b>' + ulAcik + (UL.length > ulAcik ? ' <small>/ ' + UL.length + '</small>' : '') + ' ›</b></button></div>';
+      h += '<div class="kart gizli" id="dUlasKart"><h3>Ulaşılamayan veliler' + (d.donem ? ' · bu dönem' : '') + '</h3>' + (UL.length ? UL.map(function (x) {
+        return '<div class="ul-kayit ul-ic' + (x.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(x.ogr) + ' <span style="font-weight:600;color:#6a6f88">(' + e(x.sube) + ')</span></b>' +
+          '<span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
+          '<div class="ul-alt">' + e(x.kisi) + (x.veli ? ' (' + e(x.veli) + ')' : '') + ' arandı · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
+          (x.not ? '<div class="ul-not">' + e(x.not) + '</div>' : '') + '</div>';
+      }).join('') : '<div class="bos">Bu öğretmenin ulaşılamadı olarak işaretlediği veli yok.</div>') + '</div>';
       h += perfKart(d.donem ? 'Bu dönemdeki performans' : 'Veli iletişim performansı', i.zorunlu || 0, i.zYap || 0, i.zGec || 0, i.devam || 0, true);
       h += '<div class="kart"><h3>' + (d.donem ? 'Bu dönemdeki aramalar' : 'Bekleyen aramalar') + '</h3>';
       if (!d.bekleyen.length) h += '<div class="bos">' + (d.donem ? 'Bu dönem takip dışı ya da öğretmene atanmış arama yok.' : 'Bekleyen ya da eksik arama yok.') + '</div>';
@@ -1603,6 +1616,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
       $('pIcerik').innerHTML = h + '</div>';
       $('gGeri').addEventListener('click', ogretmenlerCiz);
       $('dDonem').addEventListener('change', function () { ogretmenDetay(d.ad, $('dDonem').value); });
+      $('dUlas').addEventListener('click', function () { var k = $('dUlasKart'); k.classList.toggle('gizli'); if (!k.classList.contains('gizli')) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     }).catch(function (h) { $('pIcerik').innerHTML += '<div class="kart">' + e(h.message) + '</div>'; });
   }
 
