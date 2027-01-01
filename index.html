@@ -833,6 +833,37 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 .od-ulas:not(.var) { background: #f4f5f9; border-color: #e6e8f0; color: #5a6080; }
 .ul-ic { padding: 10px 0 10px 10px; border-bottom: 1px solid #eef0f5; }
 .ul-ic:last-child { border-bottom: 0; }
+
+/* ===== Kurumsal İletişim — renkli tema (A · Canlı Renkler) ===== */
+body.ki-govde { background: #f4f6fb; }
+body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 55%, #ef5488 130%); border-bottom: 0; border-radius: 0 0 26px 26px; }
+.ki-tema { --kr: #262f6c; --kr2: #ef5488; }
+.ki-tema.s-bugun { --kr: #ef5488; } .ki-tema.s-on { --kr: #2f6fed; } .ki-tema.s-ky { --kr: #16a36a; } .ki-tema.s-zy { --kr: #f08c00; } .ki-tema.s-rapor { --kr: #7c4dff; } .ki-tema.s-hedef { --kr: #d6336c; }
+.ki-tema .kart { border-radius: 18px; box-shadow: 0 6px 18px rgba(38,47,108,.08); border-top: 5px solid var(--kr); }
+.ki-tema .kart h3 { color: var(--kr); }
+.ki-tema #kiSek { background: #fff; border-radius: 18px; padding: 6px; gap: 4px; box-shadow: 0 6px 18px rgba(38,47,108,.08); }
+.ki-tema #kiSek button { border: 0; border-radius: 14px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #5a6080; line-height: 1.15; }
+.ki-tema .ki-sek button::before { font-size: 20px; line-height: 1; }
+.ki-tema .ki-sek button[data-s=bugun]::before { content: "📅"; } .ki-tema .ki-sek button[data-s=on]::before { content: "📝"; } .ki-tema .ki-sek button[data-s=ky]::before { content: "🔁"; }
+.ki-tema .ki-sek button[data-s=zy]::before { content: "🤝"; } .ki-tema .ki-sek button[data-s=rapor]::before { content: "📊"; } .ki-tema .ki-sek button[data-s=hedef]::before { content: "🎯"; }
+.ki-tema #kiSek button.sec { background: var(--kr); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.ki-tema .ki-sat { border-radius: 12px; padding: 10px; margin: 4px 0; border: 0; background: #f7f8fc; border-left: 4px solid var(--kr); }
+.ki-tema .ki-sat:last-child { border-bottom: 0; }
+.ki-tema .ki-r { padding: 4px 10px; }
+.ki-tema .ki-r.y { background: #16a36a; color: #fff; } .ki-tema .ki-r.m { background: #2f6fed; color: #fff; } .ki-tema .ki-r.t { background: #f59f00; color: #fff; } .ki-tema .ki-r.k { background: #e03131; color: #fff; }
+.ki-tema .ki-subeler button { border: 0; background: linear-gradient(135deg, #e9fbf2, #d3f5e5); border-radius: 16px; }
+.ki-tema .ki-subeler button:nth-child(4n+2) { background: linear-gradient(135deg, #eaf1ff, #d8e6ff); }
+.ki-tema .ki-subeler button:nth-child(4n+3) { background: linear-gradient(135deg, #fff3e6, #ffe4c7); }
+.ki-tema .ki-subeler button:nth-child(4n+4) { background: linear-gradient(135deg, #f3edff, #e6dbff); }
+.ki-tema .ki-subeler button.sec { background: linear-gradient(135deg, #16a36a, #0f7a50); }
+.ki-tema .nm-kaydet, .ki-tema #kiYeni, .ki-tema #kiZyYeni { background: linear-gradient(120deg, var(--kr), var(--kr2)); color: #fff; border: 0; border-radius: 14px; font-weight: 800; }
+.ki-tema .ki-gb { background: #fff; border: 2px solid #eef1fb; border-radius: 16px; }
+.ki-tema .ki-gb h4, .ki-tema .ki-aile > b, .ki-tema .ki-aile-b { color: var(--kr); }
+.ki-tema .ki-aile { background: #fff; border: 2px solid #eef1fb; border-radius: 16px; }
+.ki-tema input, .ki-tema select, .ki-tema textarea { border-radius: 12px; border-color: #e3e7f5; background: #fbfcff; }
+.ki-tema .ki-eksik { border-color: #d32f2f !important; background: #fff5f5 !important; }
+.ki-tema .kutu { border-radius: 16px; box-shadow: 0 4px 12px rgba(38,47,108,.07); }
+.ki-tema .kutu b { color: var(--kr); }
 </style>
 </head>
 <body>
@@ -1135,6 +1166,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 
   function kiBasla() {   // Kurumsal İletişim hesabının tek ekranı
     var el = $('zumreEkrani');
+    document.body.classList.add('ki-govde');
     if (!window.kiAc) {   // sayfa yenilendiğinde oturum, modül betiği yüklenmeden önce açılabiliyor: hazır olunca aç
       el.innerHTML = '<div class="kart bos">Yükleniyor…</div>';
       var dene = 0, t = setInterval(function () {
@@ -5776,6 +5808,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function trT(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : (s || ''); }
   function kopya(o) { return JSON.parse(JSON.stringify(o)); }
   function sec(id, L, v, bos) { return '<select id="' + id + '">' + (bos != null ? '<option value="">' + e(bos) + '</option>' : '') + L.map(function (x) { var d = Array.isArray(x) ? x : [x, x]; return '<option value="' + e(d[0]) + '"' + (String(d[0]) === String(v || '') ? ' selected' : '') + '>' + e(d[1]) + '</option>'; }).join('') + '</select>'; }
+  function sar(h, sek) { return '<div class="ki-tema s-' + sek + '">' + h + '</div>'; }   // renkli tema: sekmeye göre vurgu rengi
   function on(sel, f) { Array.prototype.forEach.call(KI.el.querySelectorAll(sel), function (b) { b.addEventListener('click', function (ev) { f(b, ev); }); }); }
   function val(id) { var x = $(id); return x ? x.value : ''; }
   var ROZ = { 'Kayıt Oldu': 'y', 'Kayıt Yeniledi': 'y', 'Olumlu': 'm', 'Kayıt Olacak': 'm', 'Değerlendiriyor': 't', 'Kararsız': 't', 'Olumsuz': 'k', 'Kayıt Olmayacak': 'k' };
@@ -5798,7 +5831,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function bagGeri() { var g = $('kiGeri'); if (g) g.addEventListener('click', function () { KI.geri(); }); }
   function yukle() {
     return api('api=ki&k=' + encodeURIComponent(K)).then(function (v) { KI.v = v; ciz(); })
-      .catch(function (x) { KI.el.innerHTML = bas() + '<div class="kart"><b>Yüklenemedi.</b><br>' + e(x.message) + '</div>'; bagGeri(); });
+      .catch(function (x) { KI.el.innerHTML = sar(bas() + '<div class="kart"><b>Yüklenemedi.</b><br>' + e(x.message) + '</div>', 'bugun'); bagGeri(); });
   }
   function kaydet(d, msj) {
     if (KI.v && KI.v.demo) return Promise.reject(new Error('Demo modunda kayıt yapılmaz.'));
@@ -5807,13 +5840,13 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 
   function ciz() {
     var v = KI.v, h = bas();
-    if (KI.duz) { KI.el.innerHTML = h + (KI.duz.bolum === 'on' ? onForm() : KI.duz.bolum === 'zy' ? zyForm() : kyForm()); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else if (KI.duz.bolum === 'zy') zyFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
+    if (KI.duz) { KI.el.innerHTML = sar(h + (KI.duz.bolum === 'on' ? onForm() : KI.duz.bolum === 'zy' ? zyForm() : kyForm()), KI.duz.bolum); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else if (KI.duz.bolum === 'zy') zyFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
     var nb = v.bugunListe.length, S = [['bugun', 'Bugün' + (nb ? ' (' + nb + ')' : '')], ['on', 'Ön Kayıt'], ['ky', 'Kayıt Yenileme'], ['zy', 'Ziyaret'], ['rapor', 'Rapor']];
     if (v.idare) S.push(['hedef', 'Hedefler']);
     h += '<div class="pg-tsek ki-sek" id="kiSek">' + S.map(function (x) { return '<button type="button" data-s="' + x[0] + '" class="' + (KI.sek === x[0] ? 'sec' : '') + '">' + e(x[1]) + '</button>'; }).join('') + '</div>';
     if (KI.msj) { h += '<div class="gv-msj">' + e(KI.msj) + '</div>'; KI.msj = ''; }
     h += KI.sek === 'bugun' ? bugunHtml() : KI.sek === 'on' ? onListe() : KI.sek === 'ky' ? kyListe() : KI.sek === 'zy' ? zyListe() : KI.sek === 'rapor' ? raporHtml() : hedefHtml();
-    KI.el.innerHTML = h; bagGeri();
+    KI.el.innerHTML = sar(h, KI.sek); bagGeri();
     on('#kiSek [data-s]', function (b) { KI.sek = b.dataset.s; KI.ara = ''; KI.fDurum = ''; ciz(); });
     on('[data-ac]', function (b) { ac(b.dataset.bolum, b.dataset.ac); });
     var ly = $('kiListeYaz'); if (ly) ly.addEventListener('click', function () { ly.disabled = true; ly.textContent = 'Güncelleniyor…'; kaydet({ tur: 'listeYaz' }, '✓ Sınıf listeleri güncellendi.').catch(function (x) { ly.disabled = false; ly.textContent = 'Şimdi güncelle'; alert(x.message); }); });
