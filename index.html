@@ -1576,14 +1576,15 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
       (takip === 'Evet' && sonraki ? '<div class="metin" style="margin-top:4px"><b>Sonraki adım:</b> ' + e(sonraki) + '</div>' : '') +
       '<details><summary>Görüşme notu</summary><div class="metin">' + e(metin) + '</div></details></div>';
   }
-  function ogretmenDetay(ad, donem) {
+  function ogretmenDetay(ad, donem, geri) {   // geri: [etiket, fonksiyon] (ör. dönem sayfasından açılınca)
     if (donem == null) donem = oDonem;
-    $('pIcerik').innerHTML = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button><div class="kart bos">Yükleniyor…</div>';
-    $('gGeri').addEventListener('click', ogretmenlerCiz);
+    var gEt = geri ? geri[0] : '‹ Öğretmenler', gFn = geri ? geri[1] : ogretmenlerCiz;
+    $('pIcerik').innerHTML = '<button type="button" class="geri" id="gGeri">' + gEt + '</button><div class="kart bos">Yükleniyor…</div>';
+    $('gGeri').addEventListener('click', gFn);
     window.scrollTo(0, 0);
     api('api=ogretmen&k=' + encodeURIComponent(K) + '&ad=' + encodeURIComponent(ad) + '&d=' + encodeURIComponent(donem)).then(function (d) {
       var i = d.ist || {};
-      var h = '<button type="button" class="geri" id="gGeri">‹ Öğretmenler</button>' + donemSecimHtml(d.ad, 'dDonem', donem) +
+      var h = '<button type="button" class="geri" id="gGeri">' + gEt + '</button>' + donemSecimHtml(d.ad, 'dDonem', donem) +
         '<div class="kart"><h3>' + e(d.ad) + '</h3>' + (d.donem ? '<div class="alt" style="margin:-4px 0 10px;font-weight:600;color:#262f6c">' + e(d.donem) + '</div>' : '') +
         '<div class="kutular" style="margin:0">' +
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
@@ -1614,8 +1615,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         h += notKart(e(n[3]) + ' <span style="font-weight:400;color:#666">(' + e(n[2]) + ')</span>', trTarih(n[0]) + ' · ' + e(n[1]) + ' · ' + e(n[4]) + ' · ' + e(n[5]), n[6], n[7], n[8], n[9]);
       });
       $('pIcerik').innerHTML = h + '</div>';
-      $('gGeri').addEventListener('click', ogretmenlerCiz);
-      $('dDonem').addEventListener('change', function () { ogretmenDetay(d.ad, $('dDonem').value); });
+      $('gGeri').addEventListener('click', gFn);
+      $('dDonem').addEventListener('change', function () { ogretmenDetay(d.ad, $('dDonem').value, geri); });
       $('dUlas').addEventListener('click', function () { var k = $('dUlasKart'); k.classList.toggle('gizli'); if (!k.classList.contains('gizli')) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     }).catch(function (h) { $('pIcerik').innerHTML += '<div class="kart">' + e(h.message) + '</div>'; });
   }
@@ -3641,15 +3642,17 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   });
   function aramaHtml() {
     var h = '<div class="kart"><h3>Arama dönemleri · tamamlanma durumu</h3>';
-    if (!P.donemler.length) h += '<div class="bos">Süren ya da yaklaşan arama dönemi yok.</div>';
-    P.donemler.forEach(function (d) {
+    var DL = P.donemler.filter(function (d) { return !(d.toplam && d.yapildi >= d.toplam); }), tam = P.donemler.length - DL.length;   // %100 olanlar gizlenir
+    if (!DL.length) h += '<div class="bos">' + (tam ? 'Tüm arama dönemleri tamamlandı.' : 'Süren ya da yaklaşan arama dönemi yok.') + '</div>';
+    DL.forEach(function (d) {
       var yuzde = d.toplam ? Math.round(d.yapildi * 100 / d.toplam) : 0;
       var durum = P.bugun < d.bas ? 'Başlayacak' : (P.bugun > d.bit ? 'Bitti' : 'Sürüyor');
-      h += '<div class="satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div class="ad">' + e(d.donem) + '</div><span class="rozet ' + (d.eksik ? 'k' : yuzde === 100 ? 'y' : '') + '">%' + yuzde + '</span></div>' +
+      h += '<div class="satir tik" data-dn="' + e(d.donem) + '" style="display:block;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><div class="ad">' + e(d.donem) + ' <span style="color:#7a7f99">›</span></div><span class="rozet ' + (d.eksik ? 'k' : yuzde === 100 ? 'y' : '') + '">%' + yuzde + '</span></div>' +
         '<div class="alt">' + trTarih(d.bas) + ' – ' + trTarih(d.bit) + ' · ' + durum + ' · ' + d.yapildi + '/' + d.toplam + ' yapıldı' +
         (d.eksik ? ' · <b style="color:#c62828">' + d.eksik + ' eksik</b>' : '') + '</div>' +
         '<div class="cubuk"><i style="width:' + yuzde + '%"></i></div></div>';
     });
+    if (tam && DL.length) h += '<p class="bilgi" style="margin:8px 0 0">✓ ' + tam + ' dönem %100 tamamlandı (gizlendi).</p>';
     h += '</div><div class="kart"><h3>Son girilen görüşmeler</h3>';
     if (!P.son.length) h += '<div class="bos">Henüz görüşme girilmedi.</div>';
     P.son.forEach(function (g) {
@@ -3914,8 +3917,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   var GL = { veri: null, ara: '', donem: '' };
   function gorusmeSayfa(tip) {
     var bas = tip === 'donem' ? 'Son Arama Dönemi' : 'Bu Hafta Girilen Görüşmeler';
-    $('pIcerik').innerHTML = '<button type="button" class="geri" id="ozGeri">‹ Özet</button><h2 class="y-bolum" style="margin-top:0">' + bas + '</h2><div id="glIc"><div class="kart bos">Yükleniyor…</div></div>';
-    $('ozGeri').addEventListener('click', function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
+    $('pIcerik').innerHTML = '<button type="button" class="geri" id="ozGeri">‹ Veli Aramaları</button><h2 class="y-bolum" style="margin-top:0">' + bas + '</h2><div id="glIc"><div class="kart bos">Yükleniyor…</div></div>';
+    $('ozGeri').addEventListener('click', function () { OZ = 'arama'; ozetCiz(); window.scrollTo(0, 0); });
     GL.ara = ''; GL.donem = '';
     api('api=gorusmeListe&k=' + encodeURIComponent(K) + '&t=' + tip).then(function (d) { GL.veri = d; glCiz(); })
       .catch(function (x) { if ($('glIc')) $('glIc').innerHTML = '<div class="kart bos">' + e(x.message) + '</div>'; });
@@ -3984,7 +3987,30 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     ara.addEventListener('input', function () { UL.ara = ara.value; var p = ara.selectionStart; ulCiz(); var y = $('ulAra'); y.focus(); try { y.setSelectionRange(p, p); } catch (z) {} });
     $('ulHepsi').addEventListener('change', function () { UL.hepsi = this.checked; ulCiz(); });
   }
+  function donemSayfa(dn) {   // arama dönemi → öğretmenler (yapılan / eksik / ulaşılamayan)
+    var d = (P.donemler || []).filter(function (x) { return x.donem === dn; })[0] || {}, I = (P.donemIst || {})[dn] || {};
+    function geri() { OZ = 'arama'; altSayfa('arama'); window.scrollTo(0, 0); }
+    var L = Object.keys(I).map(function (ad) { var a = I[ad]; return { ad: ad, not: a[0], yap: a[1], eks: a[2], dev: a[3], bek: a[4], ul: a[5] || 0 }; })
+      .filter(function (x) { return x.bek || x.ul || x.not; })
+      .sort(function (a, b) { return b.eks - a.eks || (a.bek - a.yap) - (b.bek - b.yap) || a.ad.localeCompare(b.ad, 'tr'); });
+    var U = L.reduce(function (t, x) { return t + x.ul; }, 0);
+    var h = '<button type="button" class="geri" id="ozGeri">‹ Veli Aramaları</button><h2 class="y-bolum" style="margin-top:0">' + e(dn) + '</h2>';
+    if (d.bas) h += '<p class="bilgi" style="margin:-6px 0 10px">' + trTarih(d.bas) + ' – ' + trTarih(d.bit) + '</p>';
+    h += '<div class="kutular uc">' + kutu((d.yapildi || 0) + '/' + (d.toplam || 0), 'Yapılan arama', 'yesil') + kutu(d.eksik || 0, 'Eksik arama', d.eksik ? 'kirmizi' : 'yesil') + kutu(U, 'Ulaşılamayan veli', U ? 'turuncu' : '') + '</div>';
+    h += '<div class="kart"><h3>Öğretmenler (' + L.length + ')</h3><p class="bilgi" style="margin:-4px 0 8px">Öğretmene dokununca bu döneme ait aramaları, eksik aramaları ve ulaşılamayan velileri açılır.</p>';
+    if (!L.length) h += '<div class="bos">Bu dönemde arama kaydı yok.</div>';
+    L.forEach(function (x) {
+      var r = x.eks ? '<span class="rozet k">' + x.eks + ' eksik</span>' : x.bek && x.yap >= x.bek ? '<span class="rozet y">Tamam</span>' : '<span class="rozet">' + (x.bek ? Math.round(x.yap * 100 / x.bek) : 0) + '%</span>';
+      h += '<div class="satir tik" data-dog="' + e(x.ad) + '"><div><div class="ad">' + e(x.ad) + '</div><div class="alt">' + x.yap + '/' + x.bek + ' arama yapıldı' + (x.dev ? ' · ' + x.dev + ' bekliyor' : '') + (x.ul ? ' · <b style="color:#b26a00">' + x.ul + ' ulaşılamadı</b>' : '') + '</div></div><div style="white-space:nowrap">' + r + ' ›</div></div>';
+    });
+    $('pIcerik').innerHTML = h + '</div>';
+    $('ozGeri').addEventListener('click', geri);
+    Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-dog]'), function (el) {
+      el.addEventListener('click', function () { ogretmenDetay(el.getAttribute('data-dog'), dn, ['‹ ' + dn, function () { OZ = 'dn:' + dn; donemSayfa(dn); window.scrollTo(0, 0); }]); });
+    });
+  }
   function altSayfa(k) {
+    if (k.indexOf('dn:') === 0) return donemSayfa(k.slice(3));
     if (k === 'hafta' || k === 'donem') return gorusmeSayfa(k);
     if (k === 'ulas') return ulasSayfa();
     if (k === 'ki' && window.kiAc) return window.kiAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
@@ -3994,23 +4020,22 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     if (k === 'duyuru' && window.duyuruAc) return window.duyuruAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     if (k === 'takdir' && window.takdirAc) return window.takdirAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); }, '‹ Özet');
     if (k === 'namaz' && window.namazRaporAc) return window.namazRaporAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
-    var h = '<button type="button" class="geri" id="ozGeri">‹ Özet</button><h2 class="y-bolum" style="margin-top:0">' + BASLIK[k] + '</h2>';
+    var h = '<button type="button" class="geri" id="ozGeri">' + (k === 'eksik' ? '‹ Veli Aramaları' : '‹ Özet') + '</button><h2 class="y-bolum" style="margin-top:0">' + BASLIK[k] + '</h2>';
     if (k === 'zumre') h += zumreKartHtml(P.zumre);
     else if (k === 'bulten') h += bultenKartHtml(P.bulten);
     else if (k === 'atolye') h += atolyeKartHtml(P.atolye) + '<div class="kart" id="apKart"><h3>Öğrenci Puanları</h3><div id="apIc"><div class="bos">Yükleniyor…</div></div></div>';
     else if (k === 'eksik') h += eksikHtml();
-    else h += aramaHtml();
+    else h += aramaKutuHtml() + aramaHtml();
     $('pIcerik').innerHTML = h;
     if (k === 'eksik') Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-ead]'), function (el) { el.addEventListener('click', function () { ogretmenDetay(el.getAttribute('data-ead')); }); });
+    if (k === 'arama') { aramaKutuBagla(); Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-dn]'), function (el) { el.addEventListener('click', function () { OZ = 'dn:' + el.getAttribute('data-dn'); altSayfa(OZ); window.scrollTo(0, 0); }); }); }
     if (k === 'zumre') zumreKartBagla(); else if (k === 'bulten') bultenKartBagla(); else if (k === 'atolye') { atolyeKartBagla(); apYukle(P.atolye && P.atolye.hafta); }
-    $('ozGeri').addEventListener('click', function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
+    $('ozGeri').addEventListener('click', function () { OZ = k === 'eksik' ? 'arama' : ''; ozetCiz(); window.scrollTo(0, 0); });
   }
   ozetCiz = function () {
     if (OZ) return altSayfa(OZ);
     var o = P.ozet;
-    var h = '<div class="kutular">' +
-      kutu(o.buHafta, 'Bu hafta girilen görüşme') + kutu(o.sonDonemNot != null ? o.sonDonemNot : o.son7, o.sonDonemNot != null ? 'Son arama dönemi' + (o.sonDonemAd ? '<br><small>' + e(o.sonDonemAd) + '</small>' : '') : 'Son 7 gün') +
-      kutu(o.eksik, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.takip, 'Takip gerektiren not', 'turuncu') + '</div>';
+    var h = '';
     var q = [];
     if (P.zumre && P.zumre.length) { var g = P.zumre.filter(function (x) { return x.durum === 'gonderildi'; }).length; q.push(['zumre', 'pembe', g + '/' + P.zumre.length + ' bu hafta', g < P.zumre.length]); }
     if (P.bulten) q.push(['bulten', 'yesil', '%' + (P.bulten.toplam ? Math.round(P.bulten.dolu * 100 / P.bulten.toplam) : 0) + ' tamam', P.bulten.dolu < P.bulten.toplam]);
@@ -4021,7 +4046,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         q.push(['atolye', 'turuncu', (A.gun.toplam ? 'Bugün %' + gy : A.gun.yok ? 'Bugün ' + A.gun.yok.toLocaleLowerCase('tr') + ' – ders yok' : 'Bugün ders yok') + (A.oncekiEksik ? ' · ' + A.oncekiEksik + ' önceki eksik' : ''), A.gun.tamam < A.gun.toplam || A.oncekiEksik > 0]);
       } else q.push(['atolye', 'turuncu', '%' + (A.toplam ? Math.round(A.tamam * 100 / A.toplam) : 0) + ' tamam', A.tamam < A.toplam]);
     }
-    q.push(['arama', 'mavi', o.eksik ? o.eksik + ' eksik arama' : '%' + oran + ' tamam', o.eksik > 0]);
+    q.push(['arama', 'mavi', (o.eksik ? o.eksik + ' eksik' : 'Eksik yok') + ' · ' + (o.takip || 0) + ' takip · ' + (o.buHafta || 0) + ' bu hafta', o.eksik > 0]);
     q.push(['ulas', 'pembe', (o.ulasilamayan || 0) + ' veliye ulaşılamadı', o.ulasilamayan > 0]);
     if (P.namaz) q.push(['namaz', 'yesil', 'Öğle · İkindi · B şubeleri', false]);
     q.push(['takdir', 'turuncu', 'Başarı · Gelişim · İstikrar', false]);
@@ -4037,12 +4062,21 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-oz]'), function (b) {
       b.addEventListener('click', function () { OZ = b.dataset.oz; altSayfa(OZ); window.scrollTo(0, 0); });
     });
-    var kt = document.querySelectorAll('#pIcerik .kutular .kutu');
-    if (kt[0]) { kt[0].classList.add('tik'); kt[0].addEventListener('click', function () { OZ = 'hafta'; altSayfa(OZ); window.scrollTo(0, 0); }); }
-    if (kt[1] && o.sonDonemNot != null) { kt[1].classList.add('tik'); kt[1].addEventListener('click', function () { OZ = 'donem'; altSayfa(OZ); window.scrollTo(0, 0); }); }
-    if (kt[2]) { kt[2].classList.add('tik'); kt[2].addEventListener('click', function () { OZ = 'eksik'; altSayfa(OZ); window.scrollTo(0, 0); }); }
-    if (kt[3]) { kt[3].classList.add('tik'); kt[3].addEventListener('click', function () { $('bant').className = 'bant'; sekmeGoster('takip'); }); }
   };
+  function aramaKutuHtml() {
+    var o = P.ozet;
+    return '<div class="kutular">' +
+      kutu(o.buHafta, 'Bu hafta girilen görüşme') + kutu(o.sonDonemNot != null ? o.sonDonemNot : o.son7, o.sonDonemNot != null ? 'Son arama dönemi' + (o.sonDonemAd ? '<br><small>' + e(o.sonDonemAd) + '</small>' : '') : 'Son 7 gün') +
+      kutu(o.eksik, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.takip, 'Takip gerektiren not', 'turuncu') + '</div>';
+  }
+  function aramaKutuBagla() {
+    var o = P.ozet, kt = document.querySelectorAll('#pIcerik .kutular .kutu');
+    function git(k) { return function () { OZ = k; altSayfa(k); window.scrollTo(0, 0); }; }
+    if (kt[0]) { kt[0].classList.add('tik'); kt[0].addEventListener('click', git('hafta')); }
+    if (kt[1] && o.sonDonemNot != null) { kt[1].classList.add('tik'); kt[1].addEventListener('click', git('donem')); }
+    if (kt[2]) { kt[2].classList.add('tik'); kt[2].addEventListener('click', git('eksik')); }
+    if (kt[3]) { kt[3].classList.add('tik'); kt[3].addEventListener('click', function () { $('bant').className = 'bant'; sekmeGoster('takip'); }); }
+  }
 })();
 </script>
 <script>
