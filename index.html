@@ -1111,7 +1111,13 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 
   function kiBasla() {   // Kurumsal İletişim hesabının tek ekranı
     var el = $('zumreEkrani');
-    if (window.kiAc) window.kiAc(el, null); else el.innerHTML = '<div class="kart">Modül yüklenemedi.</div>';
+    if (!window.kiAc) {   // sayfa yenilendiğinde oturum, modül betiği yüklenmeden önce açılabiliyor: hazır olunca aç
+      el.innerHTML = '<div class="kart bos">Yükleniyor…</div>';
+      var dene = 0, t = setInterval(function () {
+        if (window.kiAc) { clearInterval(t); if (TUR === 'kurumsal') window.kiAc(el, null); }
+        else if (++dene > 100) { clearInterval(t); el.innerHTML = '<div class="kart">Modül yüklenemedi. Lütfen sayfayı yenileyin.</div>'; }
+      }, 100);
+    } else window.kiAc(el, null);
     if ($('kiAlt')) { $('kiAlt').classList.remove('gizli'); return; }
     var alt = document.createElement('div'); alt.id = 'kiAlt';
     alt.innerHTML = '<div class="secenek" style="margin-top:6px"><button type="button" id="kiSifre">Şifremi değiştir</button><button type="button" id="kiCikis">Çıkış yap</button></div>';
