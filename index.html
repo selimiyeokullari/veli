@@ -4055,6 +4055,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     if (P.izin) q.push(['izin', 'turuncu', 'İzin girişi · geçmiş izinler', false]);
     if (P.program) q.push(['program', 'mavi', 'Sınıf ve öğretmen programları · nöbet çizelgesi', false]);
     if (P.ki) q.push(['ki', 'pembe', 'Ön kayıt · kayıt yenileme · rapor', false]);
+    var qz = q.map(function (x) { return x[0]; }), iz = qz.indexOf('zumre'), ia = qz.indexOf('atolye');
+    if (iz >= 0 && ia >= 0) { var t = q[iz]; q[iz] = q[ia]; q[ia] = t; }   // Ders İçi Değerlendirme başa, Zümre Tutanakları onun yerine
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli dort">' + q.map(function (x) {
       return '<button type="button" data-oz="' + x[0] + '"><span class="y-hik ' + x[1] + '">' + ik(x[0]) + '</span><span class="y-hmetin"><b>' + BASLIK[x[0]] + '</b><i class="' + (x[3] ? 'uyari' : '') + '">' + e(x[2]) + '</i></span></button>';
     }).join('') + '</div>';
