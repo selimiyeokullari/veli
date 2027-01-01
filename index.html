@@ -822,6 +822,11 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 .ki-aile-b { margin: 14px 0 0; color: #262f6c; font-size: 14.5px; }
 #kfKesin textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #dfe2ee; border-radius: 10px; font-size: 14px; font-family: inherit; }
 .ki-sat small.ki-eks { color: #c62828; }
+#kiZt { background: #e4e7f2; padding: 4px; border-radius: 12px; gap: 4px; flex-wrap: nowrap; margin: 0; }
+#kiZt button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 9px 4px; font-size: 13px; font-weight: 700; color: #5b6285; }
+#kiZt button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
+.ki-sat small.ki-zn { color: #5a6080; font-weight: 500; }
+.ki-form textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #dfe2ee; border-radius: 10px; font-size: 14px; font-family: inherit; }
 </style>
 </head>
 <body>
@@ -5623,7 +5628,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
    Ön Kayıt · Kayıt Yenileme · Bugün aranacaklar · Rapor.
    Kurumsal İletişim hesapları ve idare kullanır; idare tüm kayıtları görür ve idare notu düşer. */
 (function () {
-  var KI = { el: null, geri: null, geriAd: '', v: null, sek: 'bugun', ara: '', fDurum: '', fSube: '', fKisi: '', duz: null, msj: '' };
+  var KI = { zt: 'Veli', el: null, geri: null, geriAd: '', v: null, sek: 'bugun', ara: '', fDurum: '', fSube: '', fKisi: '', duz: null, msj: '' };
   function adB(a) { return String(a || '').split(' ').map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' '); }
   function trT(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : (s || ''); }
   function kopya(o) { return JSON.parse(JSON.stringify(o)); }
@@ -5652,20 +5657,21 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 
   function ciz() {
     var v = KI.v, h = bas();
-    if (KI.duz) { KI.el.innerHTML = h + (KI.duz.bolum === 'on' ? onForm() : kyForm()); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
-    var nb = v.bugunListe.length, S = [['bugun', 'Bugün' + (nb ? ' (' + nb + ')' : '')], ['on', 'Ön Kayıt'], ['ky', 'Kayıt Yenileme'], ['rapor', 'Rapor']];
+    if (KI.duz) { KI.el.innerHTML = h + (KI.duz.bolum === 'on' ? onForm() : KI.duz.bolum === 'zy' ? zyForm() : kyForm()); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else if (KI.duz.bolum === 'zy') zyFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
+    var nb = v.bugunListe.length, S = [['bugun', 'Bugün' + (nb ? ' (' + nb + ')' : '')], ['on', 'Ön Kayıt'], ['ky', 'Kayıt Yenileme'], ['zy', 'Ziyaret'], ['rapor', 'Rapor']];
     if (v.idare) S.push(['hedef', 'Hedefler']);
     h += '<div class="pg-tsek ki-sek" id="kiSek">' + S.map(function (x) { return '<button type="button" data-s="' + x[0] + '" class="' + (KI.sek === x[0] ? 'sec' : '') + '">' + e(x[1]) + '</button>'; }).join('') + '</div>';
     if (KI.msj) { h += '<div class="gv-msj">' + e(KI.msj) + '</div>'; KI.msj = ''; }
-    h += KI.sek === 'bugun' ? bugunHtml() : KI.sek === 'on' ? onListe() : KI.sek === 'ky' ? kyListe() : KI.sek === 'rapor' ? raporHtml() : hedefHtml();
+    h += KI.sek === 'bugun' ? bugunHtml() : KI.sek === 'on' ? onListe() : KI.sek === 'ky' ? kyListe() : KI.sek === 'zy' ? zyListe() : KI.sek === 'rapor' ? raporHtml() : hedefHtml();
     KI.el.innerHTML = h; bagGeri();
     on('#kiSek [data-s]', function (b) { KI.sek = b.dataset.s; KI.ara = ''; KI.fDurum = ''; ciz(); });
     on('[data-ac]', function (b) { ac(b.dataset.bolum, b.dataset.ac); });
-    if (KI.sek === 'on') onListeBagla(); else if (KI.sek === 'ky') kyListeBagla(); else if (KI.sek === 'hedef') hedefBagla();
+    if (KI.sek === 'on') onListeBagla(); else if (KI.sek === 'ky') kyListeBagla(); else if (KI.sek === 'zy') zyListeBagla(); else if (KI.sek === 'hedef') hedefBagla();
   }
   function ac(bolum, id) {
     var v = KI.v, x;
     if (bolum === 'on') x = id ? v.on.filter(function (y) { return y.id === id; })[0] : { g: [], gorusen: KI_KISI(), tarih: v.bugun };
+    else if (bolum === 'zy') x = id ? v.zy.filter(function (y) { return y.id === id; })[0] : { tur: KI.zt, tarih: v.bugun, yapan: KI_KISI() };
     else x = v.ky.filter(function (y) { return y.anahtar === id; })[0];
     if (!x) return;
     KI.duz = { bolum: bolum, x: kopya(x) }; ciz();
@@ -5929,6 +5935,53 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     idareNotBagla('ky', KI.duz.x.anahtar);
   }
 
+  // ---------- Ziyaret (Veli Ziyareti / Kurumsal Ziyaret) ----------
+  function zyListe() {
+    var v = KI.v, t = KI.zt, a = KI.ara.toLocaleUpperCase('tr');
+    var L = (v.zy || []).filter(function (x) { return x.tur === t && (!a || (x.ad + ' ' + x.kisi + ' ' + x.gorev + ' ' + x.not).toLocaleUpperCase('tr').indexOf(a) >= 0); })
+      .sort(function (p, q) { return String(q.tarih).localeCompare(String(p.tarih)); });
+    var n = function (tt) { return (v.zy || []).filter(function (x) { return x.tur === tt; }).length; };
+    var h = '<div class="kart"><div class="pg-tsek ki-zt" id="kiZt"><button type="button" data-zt="Veli" class="' + (t === 'Veli' ? 'sec' : '') + '">Veli Ziyareti (' + n('Veli') + ')</button><button type="button" data-zt="Kurumsal" class="' + (t === 'Kurumsal' ? 'sec' : '') + '">Kurumsal Ziyaret (' + n('Kurumsal') + ')</button></div>' +
+      '<div class="pg-dug" style="margin-top:8px"><button type="button" class="nm-kaydet" id="kiZyYeni">+ Yeni ' + (t === 'Veli' ? 'veli ziyareti' : 'kurumsal ziyaret') + '</button></div>' +
+      '<input type="search" id="kiAra" placeholder="' + (t === 'Veli' ? 'Veli, öğrenci ya da not ara' : 'Firma, kişi ya da not ara') + '" value="' + e(KI.ara) + '" style="margin-top:10px"></div>';
+    h += '<div class="kart"><h3>' + (t === 'Veli' ? 'Veli ziyaretleri' : 'Kurumsal ziyaretler') + ' <small style="color:#7a7f99;font-weight:600">· ' + L.length + '</small></h3>' + (L.length ? L.map(function (x) {
+      return '<button type="button" class="ki-sat" data-ac="' + e(x.id) + '" data-bolum="zy"><span><b>' + e(t === 'Veli' ? adB(x.ad) : x.ad) + '</b><small>' +
+        (t === 'Veli' ? (x.kisi ? 'Öğrencisi: ' + e(adB(x.kisi)) : '') : e(x.kisi) + (x.gorev ? ' · ' + e(x.gorev) : '')) + (x.yapan ? ' · ' + e(adB(x.yapan)) : '') + '</small>' +
+        (x.not ? '<small class="ki-zn">' + e(x.not.length > 90 ? x.not.slice(0, 90) + '…' : x.not) + '</small>' : '') + (x.idareNot ? '<small class="ki-inot">İdare notu var</small>' : '') + '</span><i class="ki-r bos">' + e(trT(x.tarih)) + '</i></button>';
+    }).join('') : '<div class="bos">Henüz ziyaret kaydı yok.</div>') + '</div>';
+    return h;
+  }
+  function zyListeBagla() {
+    on('#kiZt [data-zt]', function (b) { KI.zt = b.dataset.zt; KI.ara = ''; ciz(); });
+    $('kiZyYeni').addEventListener('click', function () { ac('zy', ''); });
+    var a = $('kiAra'); if (a) a.addEventListener('input', function () { KI.ara = a.value; var p = a.selectionStart; ciz(); var b = $('kiAra'); b.focus(); try { b.setSelectionRange(p, p); } catch (z) {} });
+  }
+  function zyForm() {
+    var v = KI.v, x = KI.duz.x, veli = x.tur !== 'Kurumsal';
+    var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + (x.id ? '' : 'Yeni ') + (veli ? 'Veli ziyareti' : 'Kurumsal ziyaret') + '</h3>' +
+      '<div class="pg-sat"><label>Ziyaret tarihi<input type="date" id="zyT" value="' + e(x.tarih || v.bugun) + '"></label><label>Ziyareti yapan' + sec('zyY', kisiSec(), x.yapan || KI_KISI(), 'Seçin') + '</label></div>' +
+      (veli ? '<div class="pg-sat"><label>Veli adı soyadı<input id="zyA" value="' + e(x.ad || '') + '"></label><label>Öğrencisi<input id="zyK" placeholder="Öğrencinin adı soyadı" value="' + e(x.kisi || '') + '"></label></div>'
+        : '<label>Firma adı<input id="zyA" value="' + e(x.ad || '') + '"></label><div class="pg-sat"><label>Görüşülen kişi<input id="zyK" value="' + e(x.kisi || '') + '"></label><label>Kurumdaki görevi<input id="zyG" value="' + e(x.gorev || '') + '"></label></div>') +
+      '<label>Görüşme notları<textarea id="zyN" rows="5">' + e(x.not || '') + '</textarea></label>' +
+      (x.giren ? '<p class="bilgi" style="margin:8px 0 0">Giren: ' + e(adB(x.giren)) + (x.guncel ? ' · Son güncelleme: ' + e(x.guncel) : '') + '</p>' : '') + '</div>';
+    h += idareNotHtml(x, 'zy');
+    h += '<div class="pg-dug"><button type="button" class="nm-kaydet" id="zyKay">Kaydet</button>' + (x.id && (v.idare || x.giren === String(v.ad).toLocaleUpperCase('tr')) ? '<button type="button" class="kir" id="zySil">Ziyareti sil</button>' : '') + '</div>';
+    return h;
+  }
+  function zyFormBagla() {
+    $('kiFGeri').addEventListener('click', function () { KI.duz = null; ciz(); });
+    $('zyKay').addEventListener('click', function () {
+      var x = KI.duz.x, b = $('zyKay');
+      x.tarih = val('zyT'); x.yapan = val('zyY'); x.ad = val('zyA'); x.kisi = val('zyK'); x.gorev = val('zyG'); x.not = val('zyN');
+      if (!x.ad.trim()) { alert(x.tur === 'Kurumsal' ? 'Firma adını yazın.' : 'Veli adı soyadını yazın.'); return; }
+      b.disabled = true; b.textContent = 'Kaydediliyor…';
+      kaydet({ tur: 'zy', kayit: x }, '✓ Ziyaret kaydedildi.').then(function () { KI.duz = null; KI.sek = 'zy'; KI.zt = x.tur === 'Kurumsal' ? 'Kurumsal' : 'Veli'; ciz(); })
+        .catch(function (z) { b.disabled = false; b.textContent = 'Kaydet'; alert(z.message); });
+    });
+    var sl = $('zySil'); if (sl) sl.addEventListener('click', function () { if (!confirm('Bu ziyaret kaydı silinsin mi? Bu işlem geri alınamaz.')) return; kaydet({ tur: 'zySil', id: KI.duz.x.id }, '✓ Ziyaret silindi.').then(function () { KI.duz = null; ciz(); }).catch(function (z) { alert(z.message); }); });
+    idareNotBagla('zy', KI.duz.x.id);
+  }
+
   // ---------- Rapor ----------
   function say(L, f) { var m = {}; L.forEach(function (x) { var k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); return m; }
   function tablo(bas, satirlar, toplam) {
@@ -5951,6 +6004,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     var satir = S.map(function (s) { var hd = (v.hedef.filter(function (x) { return x.seviye === s; })[0] || {}); var t = (yS[s] || 0) + (rS[s] || 0); return [s, yS[s] || 0, rS[s] || 0, t, hd.hedef || '—', hd.hedef ? yuzde(t, hd.hedef) : '—', tumS[s] ? (rS[s] || 0) + '/' + tumS[s] + ' (' + yuzde(rS[s] || 0, tumS[s]) + ')' : '—', bS[s] || 0]; });
     h += '<div class="kart"><h3>Sınıf sınıf (' + e(v.yil) + ' seviyesi)</h3><div class="pg-kap">' + tablo(['Sınıf', 'Yeni', 'Yenileme', 'Toplam', 'Hedef', 'Hedefe', 'Yenileme oranı', 'Bekleyen'], satir,
       ['Toplam', yeni.length, yen.length, top, hedef || '—', hedef ? yuzde(top, hedef) : '—', aktif.length ? yen.length + '/' + aktif.length + ' (' + yuzde(yen.length, aktif.length) + ')' : '—', bekleyen.length]) + '</div><p class="bilgi">Kayıt yenilemede öğrenciler gelecek yılki sınıfına göre sayılır (ör. 4. sınıf öğrencisi 5. sınıfta).</p></div>';
+    var zv = (v.zy || []).filter(function (x) { return x.tur === 'Veli'; }).length, zk = (v.zy || []).filter(function (x) { return x.tur === 'Kurumsal'; }).length;
+    h += '<div class="kart"><h3>Ziyaretler</h3>' + tablo(['Tür', 'Adet'], [['Veli ziyareti', zv], ['Kurumsal ziyaret', zk]], ['Toplam', zv + zk]) + '</div>';
     var d = say(v.on, function (x) { return x.durum || 'Görüşülmedi'; });
     h += '<div class="kart"><h3>Ön kayıt raporu</h3>' + tablo(['Durum', 'Adet'], v.liste.onNetice.map(function (s) { return [s, d[s] || 0]; }), ['Toplam görüşme', v.on.length]) + '</div>';
     var r = say(v.on, function (x) { return x.referans || 'Belirtilmemiş'; });
