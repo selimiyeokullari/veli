@@ -864,6 +864,24 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
 .ki-tema .ki-eksik { border-color: #d32f2f !important; background: #fff5f5 !important; }
 .ki-tema .kutu { border-radius: 16px; box-shadow: 0 4px 12px rgba(38,47,108,.07); }
 .ki-tema .kutu b { color: var(--kr); }
+
+/* Takvimim */
+.ki-tkyeni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ki-tkyeni button { border: 0; border-radius: 16px; padding: 12px 10px; text-align: left; display: flex; flex-direction: column; gap: 6px; font-family: inherit; cursor: pointer; }
+.ki-tkyeni button span { font-size: 24px; line-height: 1; }
+.ki-tkyeni button b { font-size: 13px; line-height: 1.25; }
+.ki-tkyeni button:nth-child(1) { background: linear-gradient(135deg, #fff0f5, #ffd9e6); color: #a61e4d; }
+.ki-tkyeni button:nth-child(2) { background: linear-gradient(135deg, #eef3ff, #d8e4ff); color: #1c4fb8; }
+.ki-tkyeni button:nth-child(3) { background: linear-gradient(135deg, #e9fbf2, #cdf3e0); color: #0f7a50; }
+.ki-tkyeni button:nth-child(4) { background: linear-gradient(135deg, #fff5e6, #ffe2bf); color: #a35f00; }
+.ki-sat.ki-tks { align-items: center; }
+.ki-tki { font-size: 22px; flex: none; width: 30px; text-align: center; }
+.ki-sat.ki-tks.bitti b { text-decoration: line-through; color: #8a90aa; }
+.ki-tema .kart.ki-tkgec { border-top-color: #e03131; } .ki-tema .kart.ki-tkgec h3 { color: #e03131; }
+.ki-tema.s-tk { --kr: #0ca678; }
+.ki-tema #kiSek button[data-s=tk]::before { content: "📆"; }
+.ki-tema #kiSek button { font-size: 11px; padding: 8px 1px; }
+#tkDur button.sec[data-d="Yapıldı"] { background: #16a36a; color: #fff; } #tkDur button.sec[data-d="İptal"] { background: #868e96; color: #fff; } #tkDur button.sec[data-d="Planlandı"] { background: #2f6fed; color: #fff; }
 </style>
 </head>
 <body>
@@ -5840,22 +5858,23 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
 
   function ciz() {
     var v = KI.v, h = bas();
-    if (KI.duz) { KI.el.innerHTML = sar(h + (KI.duz.bolum === 'on' ? onForm() : KI.duz.bolum === 'zy' ? zyForm() : kyForm()), KI.duz.bolum); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else if (KI.duz.bolum === 'zy') zyFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
-    var nb = v.bugunListe.length, S = [['bugun', 'Bugün' + (nb ? ' (' + nb + ')' : '')], ['on', 'Ön Kayıt'], ['ky', 'Kayıt Yenileme'], ['zy', 'Ziyaret'], ['rapor', 'Rapor']];
+    if (KI.duz) { KI.el.innerHTML = sar(h + (KI.duz.bolum === 'on' ? onForm() : KI.duz.bolum === 'zy' ? zyForm() : KI.duz.bolum === 'tk' ? tkForm() : kyForm()), KI.duz.bolum); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else if (KI.duz.bolum === 'zy') zyFormBagla(); else if (KI.duz.bolum === 'tk') tkFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
+    var nb = v.bugunListe.length, S = [['bugun', 'Bugün' + (nb ? ' (' + nb + ')' : '')], ['tk', 'Takvimim'], ['on', 'Ön Kayıt'], ['ky', 'Kayıt Yenileme'], ['zy', 'Ziyaret'], ['rapor', 'Rapor']];
     if (v.idare) S.push(['hedef', 'Hedefler']);
     h += '<div class="pg-tsek ki-sek" id="kiSek">' + S.map(function (x) { return '<button type="button" data-s="' + x[0] + '" class="' + (KI.sek === x[0] ? 'sec' : '') + '">' + e(x[1]) + '</button>'; }).join('') + '</div>';
     if (KI.msj) { h += '<div class="gv-msj">' + e(KI.msj) + '</div>'; KI.msj = ''; }
-    h += KI.sek === 'bugun' ? bugunHtml() : KI.sek === 'on' ? onListe() : KI.sek === 'ky' ? kyListe() : KI.sek === 'zy' ? zyListe() : KI.sek === 'rapor' ? raporHtml() : hedefHtml();
+    h += KI.sek === 'bugun' ? bugunHtml() : KI.sek === 'tk' ? tkListe() : KI.sek === 'on' ? onListe() : KI.sek === 'ky' ? kyListe() : KI.sek === 'zy' ? zyListe() : KI.sek === 'rapor' ? raporHtml() : hedefHtml();
     KI.el.innerHTML = sar(h, KI.sek); bagGeri();
     on('#kiSek [data-s]', function (b) { KI.sek = b.dataset.s; KI.ara = ''; KI.fDurum = ''; ciz(); });
     on('[data-ac]', function (b) { ac(b.dataset.bolum, b.dataset.ac); });
     var ly = $('kiListeYaz'); if (ly) ly.addEventListener('click', function () { ly.disabled = true; ly.textContent = 'Güncelleniyor…'; kaydet({ tur: 'listeYaz' }, '✓ Sınıf listeleri güncellendi.').catch(function (x) { ly.disabled = false; ly.textContent = 'Şimdi güncelle'; alert(x.message); }); });
-    if (KI.sek === 'on') onListeBagla(); else if (KI.sek === 'ky') kyListeBagla(); else if (KI.sek === 'zy') zyListeBagla(); else if (KI.sek === 'hedef') hedefBagla();
+    if (KI.sek === 'tk') tkListeBagla(); else if (KI.sek === 'on') onListeBagla(); else if (KI.sek === 'ky') kyListeBagla(); else if (KI.sek === 'zy') zyListeBagla(); else if (KI.sek === 'hedef') hedefBagla();
   }
   function ac(bolum, id) {
     var v = KI.v, x;
     if (bolum === 'on') x = id ? v.on.filter(function (y) { return y.id === id; })[0] : { g: [], gorusen: KI_KISI(), tarih: v.bugun };
     else if (bolum === 'zy') x = id ? v.zy.filter(function (y) { return y.id === id; })[0] : { tur: KI.zt, tarih: v.bugun, yapan: KI_KISI() };
+    else if (bolum === 'tk') x = id ? (v.tk || []).filter(function (y) { return y.id === id; })[0] : null;
     else x = v.ky.filter(function (y) { return y.anahtar === id; })[0];
     if (!x) return;
     KI.duz = { bolum: bolum, x: kopya(x) }; ciz();
@@ -5970,7 +5989,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     var ben = KI_KISI();
     L = L.slice().sort(function (a, b) { return (b.yapan === ben) - (a.yapan === ben) || (b.gec - a.gec); });
     return h + L.map(function (x) {
-      return '<button type="button" class="ki-sat" data-ac="' + e(x.id) + '" data-bolum="' + x.bolum + '"><span><b>' + e(String(x.ad).split(' · ').map(function (p, i) { return i && /\d/.test(p) ? p : adB(p); }).join(' · ')) + '</b><small>' + (x.bolum === 'on' ? 'Ön kayıt' : 'Kayıt yenileme') + (x.yapan ? ' · ' + e(adB(x.yapan)) : '') + '</small></span><i class="ki-r ' + (x.gec ? 'k' : 'm') + '">' + e(x.neden) + '</i></button>';
+      return '<button type="button" class="ki-sat" data-ac="' + e(x.id) + '" data-bolum="' + x.bolum + '"><span><b>' + e(String(x.ad).split(' · ').map(function (p, i) { return i && /\d/.test(p) ? p : adB(p); }).join(' · ')) + '</b><small>' + (x.bolum === 'on' ? 'Ön kayıt' : x.bolum === 'tk' ? (TK_TUR[x.tur] || ['', 'Plan'])[1] : 'Kayıt yenileme') + (x.yapan ? ' · ' + e(adB(x.yapan)) : '') + '</small></span><i class="ki-r ' + (x.gec ? 'k' : 'm') + '">' + e(x.neden) + '</i></button>';
     }).join('') + '</div>';
   }
 
@@ -6216,6 +6235,83 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     });
     var sl = $('zySil'); if (sl) sl.addEventListener('click', function () { if (!confirm('Bu ziyaret kaydı silinsin mi? Bu işlem geri alınamaz.')) return; kaydet({ tur: 'zySil', id: KI.duz.x.id }, '✓ Ziyaret silindi.').then(function () { KI.duz = null; ciz(); }).catch(function (z) { alert(z.message); }); });
     idareNotBagla('zy', KI.duz.x.id);
+  }
+
+  // ---------- Takvimim ----------
+  var TK_TUR = { 'Veli Ziyareti': ['🏠', 'Veli ziyareti', 'Veli ziyareti planla'], 'Kurumsal Ziyaret': ['🏢', 'Kurumsal ziyaret', 'Kurumsal ziyaret planla'],
+    'Veli Telefon': ['📞', 'Veli araması (telefon)', 'Veli iletişim planla (telefonla)'], 'Veli Randevu': ['🏫', 'Veli randevusu (okulda)', 'Veli randevu planla (okulda)'] };
+  var GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  function gunAd(t) { var d = new Date(t + 'T12:00:00'); return isNaN(d) ? '' : GUNLER[d.getDay()]; }
+  function gunEk(t, n) { var d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function tkListe() {
+    var v = KI.v, ben = KI_KISI(), bg = v.bugun, yr = gunEk(bg, 1);
+    if (KI.tkKim == null) KI.tkKim = v.idare ? '' : ben;
+    var L = (v.tk || []).filter(function (p) { return (!KI.tkKim || p.sorumlu === KI.tkKim) && (KI.tkGecmis || p.durum === 'Planlandı' || p.tarih >= bg); })
+      .sort(function (a, b) { return String(a.tarih).localeCompare(String(b.tarih)) || String(a.saat || '99').localeCompare(String(b.saat || '99')); });
+    var h = '<div class="kart"><h3>Yeni plan</h3><div class="ki-tkyeni">' + Object.keys(TK_TUR).map(function (t) {
+      return '<button type="button" data-tky="' + e(t) + '"><span>' + TK_TUR[t][0] + '</span><b>' + e(TK_TUR[t][2]) + '</b></button>';
+    }).join('') + '</div></div>';
+    h += '<div class="kart"><div class="pg-sat" style="align-items:center">' + sec('tkKim', [['', 'Herkesin planları']].concat(kisiSec()), KI.tkKim) +
+      '<label style="flex-direction:row;align-items:center;gap:6px;margin:0;font-weight:600"><input type="checkbox" id="tkGec"' + (KI.tkGecmis ? ' checked' : '') + ' style="width:auto"> Geçmiş planları da göster</label></div></div>';
+    var gec = L.filter(function (p) { return p.durum === 'Planlandı' && p.tarih < bg; }), kal = L.filter(function (p) { return gec.indexOf(p) < 0; });
+    function satir(p) {
+      var ik = (TK_TUR[p.tur] || ['📌'])[0], rz = p.durum === 'Yapıldı' ? '<i class="ki-r y">Yapıldı</i>' : p.durum === 'İptal' ? '<i class="ki-r bos">İptal</i>' : p.tarih < bg ? '<i class="ki-r k">Gecikti</i>' : '<i class="ki-r m">' + e(p.saat || 'Planlandı') + '</i>';
+      return '<button type="button" class="ki-sat ki-tks' + (p.durum !== 'Planlandı' ? ' bitti' : '') + '" data-ac="' + e(p.id) + '" data-bolum="tk"><span class="ki-tki">' + ik + '</span><span style="flex:1"><b>' + e(p.tur === 'Kurumsal Ziyaret' ? p.ad : adB(p.ad)) + '</b><small>' + e((TK_TUR[p.tur] || ['', p.tur])[1]) +
+        (p.kisi ? ' · ' + e(p.tur === 'Kurumsal Ziyaret' ? p.kisi : adB(p.kisi)) : '') + (!KI.tkKim || KI.tkKim !== p.sorumlu ? ' · ' + e(adB(p.sorumlu)) : '') + '</small>' + (p.not ? '<small class="ki-zn">' + e(p.not.length > 80 ? p.not.slice(0, 80) + '…' : p.not) + '</small>' : '') + '</span>' + rz + '</button>';
+    }
+    if (gec.length) h += '<div class="kart ki-tkgec"><h3>Geciken planlar <small style="color:#7a7f99;font-weight:600">· ' + gec.length + '</small></h3>' + gec.map(satir).join('') + '</div>';
+    var G = {}, sira = []; kal.forEach(function (p) { if (!G[p.tarih]) { G[p.tarih] = []; sira.push(p.tarih); } G[p.tarih].push(p); });
+    if (!sira.length && !gec.length) h += '<div class="kart bos">Planlanmış bir çalışma yok. Yukarıdan yeni plan ekleyin.</div>';
+    sira.forEach(function (t) {
+      var bas = t === bg ? 'Bugün' : t === yr ? 'Yarın' : gunAd(t);
+      h += '<div class="kart"><h3>' + e(bas) + ' <small style="color:#7a7f99;font-weight:600">· ' + e(trT(t)) + (t === bg || t === yr ? ' ' + gunAd(t) : '') + ' · ' + G[t].length + ' plan</small></h3>' + G[t].map(satir).join('') + '</div>';
+    });
+    return h;
+  }
+  function tkListeBagla() {
+    on('[data-tky]', function (b) { KI.duz = { bolum: 'tk', x: { tur: b.dataset.tky, tarih: KI.v.bugun, saat: '', sorumlu: KI_KISI(), durum: 'Planlandı', yer: b.dataset.tky === 'Veli Randevu' ? 'Okulda' : '' } }; ciz(); });
+    $('tkKim').addEventListener('change', function () { KI.tkKim = val('tkKim'); ciz(); });
+    $('tkGec').addEventListener('change', function () { KI.tkGecmis = this.checked; ciz(); });
+  }
+  function tkForm() {
+    var v = KI.v, x = KI.duz.x, t = x.tur, T = TK_TUR[t] || ['📌', t, t], kur = t === 'Kurumsal Ziyaret';
+    var h = '<button type="button" class="geri" id="kiFGeri">‹ Takvime dön</button><div class="kart ki-form"><h3>' + T[0] + ' ' + e(x.id ? T[1] : T[2]) + (x.id ? ' <i class="ki-r ' + (x.durum === 'Yapıldı' ? 'y' : x.durum === 'İptal' ? 'bos' : 'm') + '">' + e(x.durum) + '</i>' : '') + '</h3>' +
+      '<div class="pg-sat"><label>Tarih<input type="date" id="tkT" value="' + e(x.tarih || v.bugun) + '"></label><label>Saat<input type="time" id="tkS" value="' + e(x.saat || '') + '"></label></div>' +
+      '<label>Sorumlu' + sec('tkY', kisiSec(), x.sorumlu || KI_KISI(), 'Seçin') + '</label>';
+    if (kur) h += '<label>Firma / kurum adı<input id="tkA" value="' + e(x.ad || '') + '"></label><div class="pg-sat"><label>Görüşülecek kişi<input id="tkK" value="' + e(x.kisi || '') + '"></label><label>Kurumdaki görevi<input id="tkG" value="' + e(x.gorev || '') + '"></label></div>';
+    else h += '<div class="pg-sat"><label>Veli adı soyadı<input id="tkA" value="' + e(x.ad || '') + '"></label><label>Öğrencisi<input id="tkK" placeholder="Öğrencinin adı soyadı" value="' + e(x.kisi || '') + '"></label></div>';
+    h += '<div class="pg-sat"><label>Telefon' + (t === 'Veli Telefon' ? ' (aranacak numara)' : '') + '<input id="tkTel" type="tel" inputmode="tel" placeholder="0532 123 45 67" value="' + e(x.tel || '') + '"></label>' +
+      (t === 'Veli Telefon' ? '' : '<label>' + (t === 'Veli Randevu' ? 'Görüşme yeri' : 'Adres') + '<input id="tkYer" value="' + e(x.yer || '') + '"></label>') + '</div>' +
+      '<label>' + (t === 'Veli Telefon' ? 'Görüşme konusu' : 'Not / gündem') + '<textarea id="tkN" rows="3">' + e(x.not || '') + '</textarea></label></div>';
+    if (x.id) h += '<div class="kart ki-form"><h3>Sonuç</h3><div class="pg-tsek" id="tkDur">' + ['Planlandı', 'Yapıldı', 'İptal'].map(function (d) { return '<button type="button" data-d="' + d + '" class="' + (x.durum === d ? 'sec' : '') + '">' + (d === 'Yapıldı' ? '✓ Yapıldı' : d === 'İptal' ? '✕ İptal' : 'Planlandı') + '</button>'; }).join('') + '</div>' +
+      '<label>Sonuç notu<textarea id="tkSo" rows="3" placeholder="Görüşme nasıl geçti, sonraki adım…">' + e(x.sonuc || '') + '</textarea></label>' +
+      (x.giren ? '<p class="bilgi" style="margin:8px 0 0">Planlayan: ' + e(adB(x.giren)) + (x.guncel ? ' · Son güncelleme: ' + e(x.guncel) : '') + '</p>' : '') + '</div>';
+    var benim = x.giren === String(v.ad).toLocaleUpperCase('tr') || x.sorumlu === KI_KISI();
+    h += '<div class="pg-dug"><button type="button" class="nm-kaydet" id="tkKay">' + (x.id ? 'Kaydet' : 'Planı kaydet') + '</button>' + (x.id && (v.idare || benim) ? '<button type="button" class="kir" id="tkSil">Planı sil</button>' : '') + '</div>';
+    return h;
+  }
+  function tkFormBagla() {
+    var x = KI.duz.x;
+    $('kiFGeri').addEventListener('click', function () { KI.duz = null; KI.sek = 'tk'; ciz(); });
+    on('#tkDur [data-d]', function (b) { x.durum = b.dataset.d; Array.prototype.forEach.call(KI.el.querySelectorAll('#tkDur [data-d]'), function (y) { y.classList.toggle('sec', y === b); }); });
+    var tl = $('tkTel'); if (tl) tl.addEventListener('blur', function () { var d = tl.value.replace(/\D/g, ''); if (d.length === 10 && d.charAt(0) === '5') d = '0' + d; if (/^0\d{10}$/.test(d)) tl.value = d.replace(/^(\d{4})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4'); });
+    $('tkKay').addEventListener('click', function () {
+      var b = $('tkKay');
+      x.tarih = val('tkT'); x.saat = val('tkS'); x.sorumlu = val('tkY'); x.ad = val('tkA'); x.kisi = val('tkK'); x.gorev = val('tkG'); x.tel = val('tkTel'); x.yer = val('tkYer'); x.not = val('tkN'); x.sonuc = val('tkSo');
+      if (!x.tarih) { alert('Tarihi seçin.'); return; }
+      if (!String(x.ad).trim()) { alert(x.tur === 'Kurumsal Ziyaret' ? 'Firma / kurum adını yazın.' : 'Veli adı soyadını yazın.'); return; }
+      if (x.tur === 'Veli Telefon' && !String(x.tel).trim()) { alert('Aranacak telefon numarasını yazın.'); return; }
+      b.disabled = true; b.textContent = 'Kaydediliyor…';
+      var ziyaret = x.durum === 'Yapıldı' && (x.tur === 'Veli Ziyareti' || x.tur === 'Kurumsal Ziyaret');
+      kaydet({ tur: 'tk', kayit: x }, '✓ Plan kaydedildi.').then(function () {
+        if (ziyaret && confirm('Ziyaret yapıldı. Ziyaret sekmesine de kayıt olarak eklensin mi? (Tamam: ziyaret formu dolu olarak açılır)')) {
+          KI.sek = 'zy'; KI.zt = x.tur === 'Kurumsal Ziyaret' ? 'Kurumsal' : 'Veli';
+          KI.duz = { bolum: 'zy', x: { tur: KI.zt, tarih: x.tarih, yapan: x.sorumlu, ad: x.ad, kisi: x.kisi, gorev: x.gorev, not: [x.not, x.sonuc].filter(Boolean).join('\n') } }; ciz(); return;
+        }
+        KI.duz = null; KI.sek = 'tk'; ciz();
+      }).catch(function (z) { b.disabled = false; b.textContent = x.id ? 'Kaydet' : 'Planı kaydet'; alert(z.message); });
+    });
+    var sl = $('tkSil'); if (sl) sl.addEventListener('click', function () { if (!confirm('Bu plan silinsin mi? Bu işlem geri alınamaz.')) return; kaydet({ tur: 'tkSil', id: x.id }, '✓ Plan silindi.').then(function () { KI.duz = null; KI.sek = 'tk'; ciz(); }).catch(function (z) { alert(z.message); }); });
   }
 
   // ---------- Rapor ----------
