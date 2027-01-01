@@ -3960,8 +3960,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   // ---- Ulaşılamayan veliler ----
   var UL = { veri: null, ara: '', hepsi: false };
   function ulasSayfa() {
-    $('pIcerik').innerHTML = '<button type="button" class="geri" id="ozGeri">‹ Özet</button><h2 class="y-bolum" style="margin-top:0">Ulaşılamayan Veliler</h2><div id="ulIc"><div class="kart bos">Yükleniyor…</div></div>';
-    $('ozGeri').addEventListener('click', function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
+    $('pIcerik').innerHTML = '<button type="button" class="geri" id="ozGeri">‹ Veli Aramaları</button><h2 class="y-bolum" style="margin-top:0">Ulaşılamayan Veliler</h2><div id="ulIc"><div class="kart bos">Yükleniyor…</div></div>';
+    $('ozGeri').addEventListener('click', function () { OZ = 'arama'; ozetCiz(); window.scrollTo(0, 0); });
     api('api=ulasilamayanTum&k=' + encodeURIComponent(K)).then(function (d) { UL.veri = d; ulCiz(); })
       .catch(function (x) { if ($('ulIc')) $('ulIc').innerHTML = '<div class="kart bos">' + e(x.message) + '</div>'; });
   }
@@ -3977,15 +3977,30 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     h += '<div class="kart"><input type="search" id="ulAra" placeholder="Öğrenci, öğretmen ya da şube ara…" value="' + e(UL.ara) + '" style="margin-bottom:8px">' +
       '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="ulHepsi"' + (UL.hepsi ? ' checked' : '') + ' style="width:auto"> Sonradan ulaşılanları da göster</label></div>';
     if (!S.length) h += '<div class="kart bos">' + (L.length ? 'Gösterilecek kayıt yok.' : 'Henüz ulaşılamadı kaydı girilmemiş.') + '</div>';
-    S.slice(0, 300).forEach(function (x) {
-      h += '<div class="kart ul-kayit' + (x.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(x.ogr) + ' <span style="font-weight:600;color:#6a6f88">(' + e(x.sube) + ')</span></b><span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
-        '<div class="ul-alt"><b>' + e(x.ogretmen) + '</b> · ' + e(x.kisi) + (x.veli ? ' (' + e(x.veli) + ')' : '') + ' arandı · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
-        (x.not ? '<div class="ul-not">' + e(x.not) + '</div>' : '') + '</div>';
+    var OG = {}, sira = [];
+    S.forEach(function (x) { var k = x.ogretmen || '—'; if (!OG[k]) { OG[k] = []; sira.push(k); } OG[k].push(x); });
+    sira.sort(function (p, r) { return OG[r].filter(function (x) { return !x.ulasildi; }).length - OG[p].filter(function (x) { return !x.ulasildi; }).length || OG[r].length - OG[p].length || p.localeCompare(r, 'tr'); });
+    UL.acik = UL.acik || {};
+    sira.forEach(function (og) {
+      var G = OG[og], nb = G.filter(function (x) { return !x.ulasildi; }).length, ac = q || UL.acik[og];
+      h += '<div class="kart" style="padding:0;overflow:hidden"><div class="satir tik" data-ulog="' + e(og) + '" style="padding:14px 16px;margin:0;border:0"><div><div class="ad">' + e(og) + '</div><div class="alt">' + G.length + ' kayıt' + (G.length - nb ? ' · ' + (G.length - nb) + ' sonradan ulaşıldı' : '') + '</div></div>' +
+        '<div style="white-space:nowrap">' + (nb ? '<span class="rozet k">' + nb + ' ulaşılamadı</span>' : '<span class="rozet y">Ulaşıldı</span>') + ' ' + (ac ? '▾' : '›') + '</div></div>';
+      if (ac) {
+        h += '<div style="padding:0 12px 12px">';
+        G.forEach(function (x) {
+          h += '<div class="ul-kayit' + (x.ulasildi ? ' tamam' : '') + '" style="border-top:1px solid #eef0f6;padding:10px 4px 2px"><div class="ul-ust"><b>' + e(x.ogr) + ' <span style="font-weight:600;color:#6a6f88">(' + e(x.sube) + ')</span></b><span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
+            '<div class="ul-alt">' + e(x.kisi) + (x.veli ? ' (' + e(x.veli) + ')' : '') + ' arandı · ' + trTarih(x.tarih) + '<br>' + e(x.donem) + '</div>' +
+            (x.not ? '<div class="ul-not">' + e(x.not) + '</div>' : '') + '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
     });
     el.innerHTML = h;
     var ara = $('ulAra');
     ara.addEventListener('input', function () { UL.ara = ara.value; var p = ara.selectionStart; ulCiz(); var y = $('ulAra'); y.focus(); try { y.setSelectionRange(p, p); } catch (z) {} });
     $('ulHepsi').addEventListener('change', function () { UL.hepsi = this.checked; ulCiz(); });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-ulog]'), function (d) { d.addEventListener('click', function () { var k = d.getAttribute('data-ulog'); UL.acik[k] = !UL.acik[k]; ulCiz(); }); });
   }
   function donemSayfa(dn) {   // arama dönemi → öğretmenler (yapılan / eksik / ulaşılamayan)
     var d = (P.donemler || []).filter(function (x) { return x.donem === dn; })[0] || {}, I = (P.donemIst || {})[dn] || {};
@@ -4046,8 +4061,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         q.push(['atolye', 'turuncu', (A.gun.toplam ? 'Bugün %' + gy : A.gun.yok ? 'Bugün ' + A.gun.yok.toLocaleLowerCase('tr') + ' – ders yok' : 'Bugün ders yok') + (A.oncekiEksik ? ' · ' + A.oncekiEksik + ' önceki eksik' : ''), A.gun.tamam < A.gun.toplam || A.oncekiEksik > 0]);
       } else q.push(['atolye', 'turuncu', '%' + (A.toplam ? Math.round(A.tamam * 100 / A.toplam) : 0) + ' tamam', A.tamam < A.toplam]);
     }
-    q.push(['arama', 'mavi', (o.eksik ? o.eksik + ' eksik' : 'Eksik yok') + ' · ' + (o.takip || 0) + ' takip · ' + (o.buHafta || 0) + ' bu hafta', o.eksik > 0]);
-    q.push(['ulas', 'pembe', (o.ulasilamayan || 0) + ' veliye ulaşılamadı', o.ulasilamayan > 0]);
+    q.push(['arama', 'mavi', (o.eksik ? o.eksik + ' eksik' : 'Eksik yok') + ' · ' + (o.takip || 0) + ' takip · ' + (o.ulasilamayan || 0) + ' ulaşılamadı', o.eksik > 0]);
     if (P.namaz) q.push(['namaz', 'yesil', 'Öğle · İkindi · B şubeleri', false]);
     q.push(['takdir', 'turuncu', 'Başarı · Gelişim · İstikrar', false]);
     q.push(['duyuru', 'pembe', 'Veli portalı duyuruları', false]);
@@ -4068,13 +4082,13 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function aramaKutuHtml() {
     var o = P.ozet;
     return '<div class="kutular">' +
-      kutu(o.buHafta, 'Bu hafta girilen görüşme') + kutu(o.sonDonemNot != null ? o.sonDonemNot : o.son7, o.sonDonemNot != null ? 'Son arama dönemi' + (o.sonDonemAd ? '<br><small>' + e(o.sonDonemAd) + '</small>' : '') : 'Son 7 gün') +
+      kutu(o.ulasilamayan || 0, 'Ulaşılamayan veli', o.ulasilamayan ? 'kirmizi' : 'yesil') + kutu(o.sonDonemNot != null ? o.sonDonemNot : o.son7, o.sonDonemNot != null ? 'Son arama dönemi' + (o.sonDonemAd ? '<br><small>' + e(o.sonDonemAd) + '</small>' : '') : 'Son 7 gün') +
       kutu(o.eksik, 'Eksik arama', o.eksik ? 'kirmizi' : 'yesil') + kutu(o.takip, 'Takip gerektiren not', 'turuncu') + '</div>';
   }
   function aramaKutuBagla() {
     var o = P.ozet, kt = document.querySelectorAll('#pIcerik .kutular .kutu');
     function git(k) { return function () { OZ = k; altSayfa(k); window.scrollTo(0, 0); }; }
-    if (kt[0]) { kt[0].classList.add('tik'); kt[0].addEventListener('click', git('hafta')); }
+    if (kt[0]) { kt[0].classList.add('tik'); kt[0].addEventListener('click', git('ulas')); }
     if (kt[1] && o.sonDonemNot != null) { kt[1].classList.add('tik'); kt[1].addEventListener('click', git('donem')); }
     if (kt[2]) { kt[2].classList.add('tik'); kt[2].addEventListener('click', git('eksik')); }
     if (kt[3]) { kt[3].classList.add('tik'); kt[3].addEventListener('click', function () { $('bant').className = 'bant'; sekmeGoster('takip'); }); }
