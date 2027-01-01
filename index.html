@@ -1087,7 +1087,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     $('mOlcme').classList.toggle('gizli', !V.olcmeVar);
     $('mBulten').classList.remove('gizli');
     if (TUR === 'kurumsal') {   // Kurumsal İletişim hesabı: yalnızca ön kayıt / kayıt yenileme portalı
-      baslikYaz('Kurumsal İletişim'); $('ogretmen').textContent = V.ad; ustAyarla();
+      baslikYaz('Kurumsal İletişim'); $('ogretmen').textContent = V.ad + (V.unvan ? ' · ' + V.unvan : ''); ustAyarla();
       ekran('zumre'); kiBasla(); return;
     }
     if (TUR === 'zumre') {   // yalnızca zümre tutanağı kullanan hesap
@@ -5649,6 +5649,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     if (!x) return;
     KI.duz = { bolum: bolum, x: kopya(x) }; ciz();
   }
+  function kisiSec() { var U = KI.v.unvan || {}; return KI.v.liste.kisiler.map(function (k) { return [k, adB(k) + (U[k] ? ' – ' + U[k] : '')]; }); }
   function KI_KISI() { var a = String(KI.v.ad || '').toLocaleUpperCase('tr'); return KI.v.liste.kisiler.indexOf(a) >= 0 ? a : ''; }
 
   // ---------- Bugün ----------
@@ -5691,7 +5692,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function gorusmeBlok(i, y, bolum) {
     var v = KI.v, n = i + 1;
     return '<div class="ki-gb"><h4>' + n + '. Görüşme</h4>' +
-      '<div class="pg-sat"><label>Tarih<input type="date" id="kg' + i + 't" value="' + e(y.tarih || '') + '"></label><label>Görüşen' + sec('kg' + i + 'y', v.liste.kisiler.map(function (k) { return [k, adB(k)]; }), y.yapan || KI_KISI(), 'Seçin') + '</label></div>' +
+      '<div class="pg-sat"><label>Tarih<input type="date" id="kg' + i + 't" value="' + e(y.tarih || '') + '"></label><label>Görüşen' + sec('kg' + i + 'y', kisiSec(), y.yapan || KI_KISI(), 'Seçin') + '</label></div>' +
       (bolum === 'on' ? '<label>Netice' + sec('kg' + i + 'n', v.liste.onNetice, y.netice, 'Seçin') + '</label>' : '') +
       '<label>Görüşme notu<textarea id="kg' + i + 'o" rows="3">' + e(y.not || '') + '</textarea></label></div>';
   }
@@ -5704,7 +5705,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     var v = KI.v, x = KI.duz.x, g = x.g.length ? x.g : [{ tarih: v.bugun, yapan: KI_KISI() }];
     var son = g[g.length - 1], bitti = son.netice === 'Kayıt Oldu' || son.netice === 'Olumsuz';
     var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + (x.id ? 'Ön kayıt · ' + e(adB(x.ogr)) : 'Yeni ön kayıt görüşmesi') + ' ' + rozet(x.durum) + '</h3>' +
-      '<div class="pg-sat"><label>Görüşen kişi' + sec('kfGor', v.liste.kisiler.map(function (k) { return [k, adB(k)]; }), x.gorusen || KI_KISI(), 'Seçin') + '</label><label>Referans türü' + sec('kfRef', v.liste.referans, x.referans, 'Seçin') + '</label></div>' +
+      '<div class="pg-sat"><label>Görüşen kişi' + sec('kfGor', kisiSec(), x.gorusen || KI_KISI(), 'Seçin') + '</label><label>Referans türü' + sec('kfRef', v.liste.referans, x.referans, 'Seçin') + '</label></div>' +
       '<div class="pg-sat"><label>Veli adı soyadı<input id="kfVeli" value="' + e(x.veli || '') + '"></label><label>Veli mesleği<input id="kfMes" value="' + e(x.meslek || '') + '"></label></div>' +
       '<div class="pg-sat"><label>Telefon<input id="kfTel" type="tel" value="' + e(x.tel || '') + '"></label><label>Görüşülen fiyat<input id="kfFiyat" value="' + e(x.fiyat || '') + '"></label></div>' +
       '<div class="pg-sat"><label>Öğrenci adı soyadı<input id="kfOgr" value="' + e(x.ogr || '') + '"></label><label>Sınıf seviyesi (' + e(v.yil) + ')' + sec('kfSev', v.liste.seviye, x.seviye, 'Seçin') + '</label></div></div>';
