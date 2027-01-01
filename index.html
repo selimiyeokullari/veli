@@ -5832,7 +5832,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     var a = aileOku();
     ['anne', 'baba'].forEach(function (p) { var d = $('ka_' + p + 'Detay'); if (d) d.style.display = a[p + 'Durum'] === 'Vefat' ? 'none' : ''; });
     var ikiSag = a.anneDurum === 'Sağ' && a.babaDurum === 'Sağ', ak = $('ka_ayriK'), vl = $('ka_velayetL');
-    if (ak) ak.style.display = ikiSag ? '' : 'none'; if (vl) vl.style.display = a.aileDurum === 'Ayrı' ? '' : 'none'; if ($('ka_ayriB')) $('ka_ayriB').style.display = a.aileDurum === 'Ayrı' ? '' : 'none';
+    if (ak) ak.style.display = a.anneDurum === 'Vefat' || a.babaDurum === 'Vefat' ? 'none' : ''; if (vl) vl.style.display = a.aileDurum === 'Ayrı' ? '' : 'none'; if ($('ka_ayriB')) $('ka_ayriB').style.display = a.aileDurum === 'Ayrı' ? '' : 'none';
     var vb = $('ka_vasiB'), vk = $('ka_vasiK'); if (vb) { var zr = vasiZorunlu(a); vb.textContent = zr ? '(zorunlu — öğrenci vasi ile kalıyor)' : '(varsa — tercihen)'; vb.style.color = zr ? '#c62828' : '#7a7f99'; vk.style.borderColor = zr ? '#f0b4b4' : ''; }
     Array.prototype.forEach.call(KI.el.querySelectorAll('.ki-eksik'), function (x) { x.classList.remove('ki-eksik'); });
   }
