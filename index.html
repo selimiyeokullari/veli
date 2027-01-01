@@ -1634,9 +1634,54 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     $('tAra').addEventListener('input', listele); listele();
   }
 
+  // Sınıf düğmeleri: öğrenci sayısı, sınıf öğretmeni / mentör; dokununca sınıf listesi
+  var SN = { acik: '' };
+  function snAd(x) { var m = String(x || '').match(/^(\d)YAŞ\/?(.*)$/i); if (m) return m[1] + ' Yaş' + (m[2] ? ' ' + m[2].charAt(0) + m[2].slice(1).toLocaleLowerCase('tr') : ''); return String(x || '').replace('/', '-'); }
+  function snBuyuk(a) { return String(a || '').toLocaleLowerCase('tr').replace(/(^|\s)(\S)/g, function (t, b, c) { return b + c.toLocaleUpperCase('tr'); }); }
+  function snKisa(a) { var p = String(a || '').trim().split(/\s+/); return p.length < 2 ? snBuyuk(a) : p[0].charAt(0) + '.' + snBuyuk(p[p.length - 1]); }
+  function snOgretmen(L) {
+    function top(i) { var m = []; L.forEach(function (o) { String(o[i] || '').split(/\s*,\s*/).forEach(function (n) { n = n.trim(); if (n && m.indexOf(n) < 0) m.push(n); }); }); return m; }
+    var so = top(5), me = top(3).filter(function (n) { return so.indexOf(n) < 0; }), yaz = function (m) { return m.length > 1 ? m.map(snKisa).join(', ') : snBuyuk(m[0]); }, p = [];
+    if (so.length) p.push((me.length ? 'Sınıf öğrt.: ' : '') + yaz(so));
+    if (me.length) p.push((me.length > 1 ? 'Mentörler: ' : 'Mentör: ') + yaz(me));
+    return p.join(' · ');
+  }
+  function sinifDugmeHtml() {
+    var O = P.ogrenciler || []; if (!O.length) return '';
+    var sira = function (sb) { var m = String(sb).match(/^(\d)YAŞ/i); return m ? Number(m[1]) - 10 : Number(String(sb).charAt(0)) || 99; };
+    var S = O.map(function (o) { return o[4] || o[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, b) { return sira(a) - sira(b) || a.localeCompare(b, 'tr'); });
+    var h = '<div class="kart"><h3>Sınıflar</h3><div class="ki-subeler" id="snSb">' + S.map(function (sb) {
+      var L = O.filter(function (o) { return (o[4] || o[0]) === sb; }), t = snOgretmen(L);
+      return '<button type="button" data-sn="' + e(sb) + '" class="' + (SN.acik === sb ? 'sec' : '') + '"><b>' + e(snAd(sb)) + '</b>' + (t ? '<small class="ki-sbo">' + e(t) + '</small>' : '') + '<small>' + L.length + ' öğrenci</small></button>';
+    }).join('') + '</div></div><div id="snListe"></div>';
+    return h;
+  }
+  function sinifListeCiz() {
+    var el = $('snListe'); if (!el) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#snSb [data-sn]'), function (b) { b.classList.toggle('sec', b.dataset.sn === SN.acik); });
+    if (!SN.acik) { el.innerHTML = ''; return; }
+    var L = (P.ogrenciler || []).filter(function (o) { return (o[4] || o[0]) === SN.acik; })
+      .sort(function (a, b) { return (Number(a[2]) || 9999) - (Number(b[2]) || 9999) || a[1].localeCompare(b[1], 'tr'); });
+    var t = snOgretmen(L);
+    el.innerHTML = '<div class="kart"><h3>' + e(snAd(SN.acik)) + ' <small style="color:#7a7f99;font-weight:600">· ' + L.length + ' öğrenci</small></h3>' + (t ? '<p class="bilgi" style="margin:-4px 0 8px">' + e(t) + '</p>' : '') +
+      L.map(function (o, i) {
+        return '<div class="satir tik" data-sl="' + i + '"><div><div class="ad">' + (o[2] ? '<span style="color:#7a7f99;font-weight:600;display:inline-block;min-width:34px">' + e(o[2]) + '</span>' : '') + e(o[1]) + '</div>' +
+          (o[3] && o[3] !== o[5] ? '<div class="alt">Mentör: ' + e(snBuyuk(o[3])) + '</div>' : '') + '</div><span style="color:#7a7f99">›</span></div>';
+      }).join('') + '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-sl]'), function (d) {
+      d.addEventListener('click', function () { var o = L[+d.dataset.sl]; $('sAra').value = o[1]; ogrenciGecmis(o[0], o[1]); var g = $('sGecmis'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    });
+  }
+  function sinifDugmeBagla() {
+    Array.prototype.forEach.call(document.querySelectorAll('#snSb [data-sn]'), function (b) {
+      b.addEventListener('click', function () { SN.acik = SN.acik === b.dataset.sn ? '' : b.dataset.sn; sinifListeCiz(); if (SN.acik) $('snListe').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    });
+    sinifListeCiz();
+  }
   function ogrenciAraCiz() {
     $('pIcerik').innerHTML = '<div class="kart"><h3>Öğrenci görüşme geçmişi</h3><p class="bilgi">Öğrencinin adından birkaç harf yazın, listeden seçin.</p>' +
-      '<input type="search" id="sAra" placeholder="Örn. Elif" autocomplete="off"><div id="sSonuc" style="margin-top:8px"></div></div><div id="sGecmis"></div>';
+      '<input type="search" id="sAra" placeholder="Örn. Elif" autocomplete="off"><div id="sSonuc" style="margin-top:8px"></div></div>' + sinifDugmeHtml() + '<div id="sGecmis"></div>';
+    sinifDugmeBagla();
     $('sAra').addEventListener('input', function () {
       var q = kucuk($('sAra').value.trim());
       if (q.length < 2) { $('sSonuc').innerHTML = ''; return; }
@@ -1648,7 +1693,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         d.addEventListener('click', function () { var o = l[+d.dataset.i]; $('sSonuc').innerHTML = ''; $('sAra').value = o[1]; ogrenciGecmis(o[0], o[1]); });
       });
     });
-    $('sAra').focus();
+    if (!SN.acik) $('sAra').focus();
   }
   function sayi(x, b) { return x == null || isNaN(x) ? '—' : Number(x).toLocaleString('tr-TR', { maximumFractionDigits: b == null ? 1 : b }); }
   function denemeKartHtml(D) {
