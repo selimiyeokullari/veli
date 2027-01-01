@@ -5787,7 +5787,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   var AILE = [['ogrTc', 'Öğrenci TC kimlik no', 'tc'], ['anneAd', 'Anne adı soyadı'], ['anneTel', 'Anne telefon', 'tel'], ['anneEposta', 'Anne e-posta', 'eposta'], ['anneTc', 'Anne TC kimlik no', 'tc'],
     ['babaAd', 'Baba adı soyadı'], ['babaTel', 'Baba telefon', 'tel'], ['babaEposta', 'Baba e-posta', 'eposta'], ['babaTc', 'Baba TC kimlik no', 'tc'], ['adres', 'Ev adresi', 'adres'],
     ['anneMeslek', 'Anne mesleği'], ['anneDurum', 'Anne sağ/vefat', 'durum'], ['babaMeslek', 'Baba mesleği'], ['babaDurum', 'Baba sağ/vefat', 'durum'], ['kaldigi', 'Öğrenci kiminle kalıyor', 'kaldigi'],
-    ['vasiAd', 'Vasi adı soyadı'], ['vasiYakinlik', 'Vasi yakınlığı (ör. dede, teyze)'], ['vasiTel', 'Vasi telefon', 'tel'], ['vasiEposta', 'Vasi e-posta', 'eposta'], ['vasiTc', 'Vasi TC kimlik no', 'tc'], ['vasiMeslek', 'Vasi mesleği']];
+    ['vasiAd', 'Vasi adı soyadı'], ['vasiYakinlik', 'Vasi yakınlığı (ör. dede, teyze)'], ['vasiTel', 'Vasi telefon', 'tel'], ['vasiEposta', 'Vasi e-posta', 'eposta'], ['vasiTc', 'Vasi TC kimlik no', 'tc'], ['vasiMeslek', 'Vasi mesleği'],
+    ['aileDurum', 'Anne ve baba', 'aileDurum'], ['velayet', 'Velayet (vekâlet) kimde', 'velayet']];
   var AK = {}; AILE.forEach(function (k) { AK[k[0]] = k; });
   var KALDIGI = ['Anne ve Baba', 'Anne', 'Baba', 'Vasi'];
   function vasiZorunlu(a) { return a.kaldigi === 'Vasi' || (a.anneDurum === 'Vefat' && a.babaDurum === 'Vefat'); }
@@ -5796,6 +5797,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     function z(k) { if (!String(a[k] || '').trim()) E.push(k); }
     z('ogrTc'); z('kaldigi');
     ['anne', 'baba'].forEach(function (p) { z(p + 'Ad'); z(p + 'Durum'); if (a[p + 'Durum'] !== 'Vefat') ['Meslek', 'Tel', 'Eposta', 'Tc'].forEach(function (f) { z(p + f); }); });
+    if (a.anneDurum === 'Sağ' && a.babaDurum === 'Sağ') { z('aileDurum'); if (a.aileDurum === 'Ayrı') z('velayet'); }
     if (vasiZorunlu(a)) ['vasiAd', 'vasiYakinlik', 'vasiMeslek', 'vasiTel', 'vasiEposta', 'vasiTc'].forEach(z);
     z('adres');
     return E;
@@ -5808,6 +5810,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function alan(k, a, on) {
     if (typeof k === 'string') k = AK[k];
     var v = (a && a[k[0]]) || on[k[0]] || '', id = 'ka_' + k[0], t = k[2];
+    if (t === 'aileDurum') return '<label>' + k[1] + sec(id, [['Birlikte', 'Birlikte (evli)'], ['Ayrı', 'Ayrı (boşanmış / ayrı yaşıyor)']], v, 'Seçin') + '</label>';
+    if (t === 'velayet') return '<label id="ka_velayetL">' + k[1] + sec(id, [['Anne', 'Annede'], ['Baba', 'Babada'], ['Ortak', 'Ortak velayet'], ['Vasi', 'Vasi / diğer']], v, 'Seçin') + '</label>';
     if (t === 'durum') return '<label>' + k[1] + sec(id, ['Sağ', 'Vefat'], v, 'Seçin') + '</label>';
     if (t === 'kaldigi') return '<label>' + k[1] + sec(id, [['Anne ve Baba', 'Anne ve babasıyla'], ['Anne', 'Yalnız annesiyle'], ['Baba', 'Yalnız babasıyla'], ['Vasi', 'Vasi ile']], v, 'Seçin') + '</label>';
     if (t === 'adres') return '<label style="flex-basis:100%">' + k[1] + '<textarea id="' + id + '" rows="2">' + e(v) + '</textarea></label>';
@@ -5820,12 +5824,15 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     }
     return '<h4 class="ki-aile-b">Aile bilgileri <small style="color:#7a7f99;font-weight:600">· kesin kayıt için tümü zorunlu</small></h4><div class="pg-sat">' + f(['ogrTc', 'kaldigi']) + '</div>' +
       ebeveyn('anne', 'Anne') + ebeveyn('baba', 'Baba') +
+      '<div class="ki-aile" id="ka_ayriK"><b>Anne–baba durumu</b><div class="pg-sat">' + f(['aileDurum', 'velayet']) + '</div><small class="bilgi" id="ka_ayriB" style="font-weight:500">Ayrıysa velayetin kimde olduğunu seçin; öğrencinin kimin yanında kaldığını yukarıdaki “Öğrenci kiminle kalıyor” alanına yazın.</small></div>' +
       '<div class="ki-aile" id="ka_vasiK"><b>Vasi <small id="ka_vasiB" style="font-weight:600;color:#7a7f99">(varsa — tercihen)</small></b><div class="pg-sat">' + f(['vasiAd', 'vasiYakinlik', 'vasiMeslek', 'vasiTel', 'vasiEposta', 'vasiTc']) + '</div></div>' +
       '<div class="pg-sat">' + f(['adres']) + '</div>';
   }
   function aileGoster() {   // vefat eden ebeveynin iletişim alanlarını gizle; vasi zorunluysa belirt
     var a = aileOku();
     ['anne', 'baba'].forEach(function (p) { var d = $('ka_' + p + 'Detay'); if (d) d.style.display = a[p + 'Durum'] === 'Vefat' ? 'none' : ''; });
+    var ikiSag = a.anneDurum === 'Sağ' && a.babaDurum === 'Sağ', ak = $('ka_ayriK'), vl = $('ka_velayetL');
+    if (ak) ak.style.display = ikiSag ? '' : 'none'; if (vl) vl.style.display = a.aileDurum === 'Ayrı' ? '' : 'none'; if ($('ka_ayriB')) $('ka_ayriB').style.display = a.aileDurum === 'Ayrı' ? '' : 'none';
     var vb = $('ka_vasiB'), vk = $('ka_vasiK'); if (vb) { var zr = vasiZorunlu(a); vb.textContent = zr ? '(zorunlu — öğrenci vasi ile kalıyor)' : '(varsa — tercihen)'; vb.style.color = zr ? '#c62828' : '#7a7f99'; vk.style.borderColor = zr ? '#f0b4b4' : ''; }
     Array.prototype.forEach.call(KI.el.querySelectorAll('.ki-eksik'), function (x) { x.classList.remove('ki-eksik'); });
   }
