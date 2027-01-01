@@ -912,6 +912,10 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
 .ot-gecmis { border-top-color: #262f6c !important; } .ot-gecmis h3 { color: #262f6c !important; }
 .ot-kucuk { margin-top: 10px; border: 2px solid #dfe3f3; background: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 700; color: #262f6c; font-family: inherit; }
 .ot-msj { background: #e9fbf2 !important; color: #0f7a50; font-weight: 700; border-top-color: #16a36a !important; }
+
+.ot-sil { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.08); font-size: 12px; cursor: pointer; }
+.ot-sh .ot-sil { width: 30px; height: 30px; background: #fde8e8; color: #c92a2a !important; }
+.ot-f [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -6551,10 +6555,10 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     var h = '<div class="kart ot-f"><h3>1 · Olay bilgileri</h3><div class="pg-sat"><label>Tarih<input type="date" id="otT" value="' + e(x.tarih) + '"></label><label>Saat<input type="time" id="otS" value="' + e(x.saat) + '"></label></div>' +
       '<label>Olay yeri<input id="otY" placeholder="Örn. 2. kat koridoru" value="' + e(x.yer) + '"></label><label>Kısa başlık<input id="otB" placeholder="Örn. Koridorda itişme" value="' + e(x.baslik) + '"></label>' +
       '<label>Tutanağı düzenleyenin görevi<input id="otG" placeholder="Örn. Türkçe Öğretmeni, 2. kat nöbetçisi" value="' + e(x.gorev) + '"></label></div>';
-    h += '<div class="kart ot-f"><h3>2 · Olaya karışan öğrenciler</h3><input type="search" id="otOA" placeholder="🔎 Öğrenci adı yazın…" autocomplete="off"><div id="otOO"></div><div id="otOL">' + ogrChip() + '</div></div>';
+    h += '<div class="kart ot-f"><h3>2 · Olaya karışan öğrenciler</h3><input type="search" id="otOA" placeholder="🔎 Öğrenci adı yazın…" autocomplete="off"><div id="otOO"></div><div id="otOL">' + ogrChip() + '</div><div class="bilgi" style="margin-top:6px">İsme dokunduğunuzda öğrenci eklenir. Yanlış eklediyseniz ✕ ile silebilirsiniz.</div></div>';
     h += '<div class="kart ot-f"><h3>3 · Şahitler</h3><div id="otSL">' + sahitListe() + '</div><label>Yeni şahit</label><div class="ot-seg" id="otST">' + ['Öğretmen', 'Öğrenci', 'Diğer'].map(function (t) { return '<button type="button" data-st="' + t + '" class="' + (OT.stur === t ? 'sec' : '') + '">' + (t === 'Öğretmen' ? 'Öğretmen / Personel' : t) + '</button>'; }).join('') + '</div>' +
       '<input type="search" id="otSA" placeholder="🔎 Ad soyad yazın…" autocomplete="off" style="margin-top:6px"><div id="otSO"></div>' +
-      '<input id="otSG" placeholder="Görevi / sınıfı (isteğe bağlı)" style="margin-top:6px"><button type="button" class="ot-ekle" id="otSE">＋ Şahit ekle</button></div>';
+      '<div id="otSD"' + (OT.stur === 'Diğer' ? '' : ' hidden') + '><input id="otSG" placeholder="Yakınlığı / görevi (örn. veli, servis şoförü)" style="margin-top:6px"><button type="button" class="ot-ekle" id="otSE">＋ Şahit ekle</button></div><div class="bilgi" id="otSB" style="margin-top:6px"' + (OT.stur === 'Diğer' ? ' hidden' : '') + '>İsme dokunduğunuzda şahit listeye eklenir. Yanlış eklediyseniz ✕ ile silebilirsiniz.</div></div>';
     h += '<div class="kart ot-f"><h3>4 · Olayın anlatımı</h3><div class="ot-ipucu">Yalnızca gördüklerinizi ve duyduklarınızı yazın. Yorum, tahmin ve değerlendirme eklemeyin; “saldırgan, kasten” gibi nitelemeler yerine ne olduğunu anlatın.</div>' +
       '<textarea id="otA" rows="8" placeholder="Tarih, saat ve yerle başlayarak olayı sırasıyla anlatın…">' + e(x.anlatim) + '</textarea>' +
       '<label>Yapılan ilk müdahale<textarea id="otM" rows="2">' + e(x.mudahale) + '</textarea></label><label>Bilgi verilenler</label><div id="otBV">' + BILGI.map(function (b) { return '<button type="button" class="ot-chip sec-' + (x.bilgi.indexOf(b) >= 0 ? '1' : '0') + '" data-bv="' + e(b) + '">' + (x.bilgi.indexOf(b) >= 0 ? '✓ ' : '') + e(b) + '</button>'; }).join('') + '</div></div>';
@@ -6562,8 +6566,8 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     h += '<button type="button" class="ot-yeni" id="otKay">Kaydet ve PDF indir</button><div class="pg-dug"><button type="button" id="otTas">Taslak olarak kaydet</button></div>';
     return h;
   }
-  function ogrChip() { return OT.duz.ogrenciler.map(function (o, i) { return '<span class="ot-chip">' + e(adB(o.ad)) + (o.sube ? ' · ' + e(o.sube) : '') + ' <b data-os="' + i + '">✕</b></span>'; }).join('') || '<div class="bilgi" style="margin-top:6px">Henüz öğrenci eklenmedi.</div>'; }
-  function sahitListe() { return OT.duz.sahitler.map(function (o, i) { return '<div class="ot-sh"><span><b>' + e(adB(o.ad)) + '</b><small>' + e(o.tur) + (o.gorev ? ' · ' + e(o.gorev) : '') + '</small></span><b data-ss="' + i + '">✕</b></div>'; }).join(''); }
+  function ogrChip() { return OT.duz.ogrenciler.map(function (o, i) { return '<span class="ot-chip">' + e(adB(o.ad)) + (o.sube ? ' · ' + e(o.sube) : '') + ' <b class="ot-sil" data-os="' + i + '" title="Sil">✕</b></span>'; }).join('') || '<div class="bilgi" style="margin-top:6px">Henüz öğrenci eklenmedi.</div>'; }
+  function sahitListe() { return OT.duz.sahitler.map(function (o, i) { return '<div class="ot-sh"><span><b>' + e(adB(o.ad)) + '</b><small>' + e(o.tur) + (o.gorev ? ' · ' + e(o.gorev) : '') + '</small></span><b class="ot-sil" data-ss="' + i + '" title="Sil">✕</b></div>'; }).join(''); }
   function imzaOn() {
     var x = OT.duz;
     return '<div class="bilgi" style="line-height:1.6">PDF\'te şu kişiler için imza kutusu oluşur:<br>• Tutanağı düzenleyen: <b>' + e(adB(x.duzenleyen || OT.v.ad)) + '</b>' +
@@ -6571,10 +6575,10 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
       '<br>• Görüldü — Okul Müdürü: <b>' + e(OT.v.mudur) + '</b><br>• Teslim alan — Müdür Yardımcısı: <b>' + e(OT.v.teslim) + '</b></div>';
   }
   function oku() { var x = OT.duz; x.tarih = val('otT'); x.saat = val('otS'); x.yer = val('otY'); x.baslik = val('otB'); x.gorev = val('otG'); x.anlatim = val('otA'); x.mudahale = val('otM'); }
-  function yenile(id, html) { var d = $(id); if (d) d.innerHTML = html; formIcBagla(); }
-  function formIcBagla() {
-    on('#otOL [data-os]', function (b) { OT.duz.ogrenciler.splice(+b.dataset.os, 1); yenile('otOL', ogrChip()); });
-    on('#otSL [data-ss]', function (b) { OT.duz.sahitler.splice(+b.dataset.ss, 1); yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn(); });
+  function yenile(id, html) { var d = $(id); if (d) d.innerHTML = html; }
+  function formIcBagla() {   // tek sefer: silme düğmeleri için olay yetkisi (delegation)
+    $('otOL').addEventListener('click', function (ev) { var b = ev.target.closest('[data-os]'); if (!b) return; OT.duz.ogrenciler.splice(+b.dataset.os, 1); yenile('otOL', ogrChip()); });
+    $('otSL').addEventListener('click', function (ev) { var b = ev.target.closest('[data-ss]'); if (!b) return; OT.duz.sahitler.splice(+b.dataset.ss, 1); yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn(); });
   }
   function oneri(girdi, kutu, liste, sec) {
     girdi.addEventListener('input', function () {
@@ -6587,19 +6591,24 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
   function formBagla() {
     var x = OT.duz; if (!OT.stur) OT.stur = 'Öğretmen';
     oneri($('otOA'), $('otOO'), function () { return OT.v.ogrenciler; }, function (o) {
-      if (!x.ogrenciler.some(function (z) { return z.ad === o[1]; })) x.ogrenciler.push({ ad: o[1], sube: o[0], no: o[2] || '' }); yenile('otOL', ogrChip());
+      if (x.ogrenciler.some(function (z) { return z.ad === o[1]; })) { alert(adB(o[1]) + ' zaten ekli.'); return; }
+      x.ogrenciler.push({ ad: o[1], sube: o[0], no: o[2] || '' }); yenile('otOL', ogrChip()); $('otOA').focus();
     });
-    var secili = null;
+    function sahitEkle(ad, tur, gorev) {
+      if (x.sahitler.some(function (z) { return z.ad === ad; })) { alert(adB(ad) + ' zaten şahit olarak ekli.'); return; }
+      x.sahitler.push({ ad: ad, tur: tur, gorev: gorev || '' }); yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn();
+    }
     oneri($('otSA'), $('otSO'), function () { return OT.stur === 'Öğrenci' ? OT.v.ogrenciler : OT.stur === 'Öğretmen' ? OT.v.personel.map(function (p) { return ['', p]; }) : []; }, function (o) {
-      secili = o; $('otSA').value = adB(o[1]); if (OT.stur === 'Öğrenci') $('otSG').value = o[0] + (o[2] ? ' · No ' + o[2] : '');
+      if (OT.stur === 'Öğrenci') sahitEkle(o[1], 'Öğrenci', o[0] + (o[2] ? ' · No ' + o[2] : '')); else sahitEkle(o[1], 'Öğretmen', 'Öğretmen / Personel');
     });
-    $('otSA').addEventListener('input', function () { secili = null; });
-    on('#otST [data-st]', function (b) { OT.stur = b.dataset.st; Array.prototype.forEach.call(OT.el.querySelectorAll('#otST [data-st]'), function (y) { y.classList.toggle('sec', y === b); }); $('otSA').placeholder = OT.stur === 'Diğer' ? 'Ad soyad yazın (örn. veli, görevli)' : '🔎 Ad soyad yazın…'; });
+    on('#otST [data-st]', function (b) {
+      OT.stur = b.dataset.st; Array.prototype.forEach.call(OT.el.querySelectorAll('#otST [data-st]'), function (y) { y.classList.toggle('sec', y === b); });
+      var dg = OT.stur === 'Diğer'; $('otSD').hidden = !dg; $('otSB').hidden = dg; $('otSO').innerHTML = ''; $('otSA').value = '';
+      $('otSA').placeholder = dg ? 'Ad soyad yazın (örn. veli, görevli)' : '🔎 Ad soyad yazın…';
+    });
     $('otSE').addEventListener('click', function () {
-      var ad = secili ? secili[1] : val('otSA').trim(); if (!ad) { alert('Şahidin adını yazın.'); return; }
-      if (OT.stur === 'Öğrenci' && !secili) { alert('Öğrenci şahidi listeden seçin.'); return; }
-      x.sahitler.push({ ad: ad, tur: OT.stur, gorev: val('otSG').trim() }); secili = null; $('otSA').value = ''; $('otSG').value = '';
-      yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn();
+      var ad = val('otSA').trim(); if (!ad) { alert('Şahidin adını yazın.'); return; }
+      sahitEkle(ad.toLocaleUpperCase('tr'), 'Diğer', val('otSG').trim()); $('otSA').value = ''; $('otSG').value = '';
     });
     on('#otBV [data-bv]', function (b) { var i = x.bilgi.indexOf(b.dataset.bv); if (i >= 0) x.bilgi.splice(i, 1); else x.bilgi.push(b.dataset.bv); oku(); ciz(); });
     formIcBagla();
