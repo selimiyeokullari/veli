@@ -807,6 +807,8 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 #kiSek { background: #e4e7f2; padding: 4px; border-radius: 14px; gap: 4px; flex-wrap: nowrap; }
 #kiSek button { flex: 1; border: 0; background: transparent; border-radius: 11px; padding: 10px 4px; font-size: 13px; font-weight: 700; color: #5b6285; }
 #kiSek button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
+.ki-fy { font-weight: 600 !important; color: #1e7b3a !important; font-size: 12px !important; min-height: 15px; }
+.ki-fy.uyari { color: #c62828 !important; }
 </style>
 </head>
 <body>
@@ -5649,6 +5651,23 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     if (!x) return;
     KI.duz = { bolum: bolum, x: kopya(x) }; ciz();
   }
+  // Görüşülen fiyat: yalnızca rakam, binlik ayraçla gösterim, yazıyla okunuş ve makul aralık kontrolü
+  var FIYAT_ALT = 50000, FIYAT_UST = 1000000;
+  function fiyatSayi(v) { var d = String(v == null ? '' : v).replace(/,\d{1,2}$/, '').replace(/[^\d]/g, ''); return d ? Number(d) : 0; }
+  function fiyatYaz(v) { var n = fiyatSayi(v); return n ? n.toLocaleString('tr-TR') : ''; }
+  function yaziyla(n) {
+    var B = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], O = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+    function uc(x) { var y = Math.floor(x / 100), o = Math.floor(x % 100 / 10), b = x % 10; return (y ? (y > 1 ? B[y] + ' ' : '') + 'yüz ' : '') + (o ? O[o] + ' ' : '') + (b ? B[b] + ' ' : ''); }
+    if (!n) return ''; var m = Math.floor(n / 1e6), bin = Math.floor(n % 1e6 / 1000), k = n % 1000;
+    return ((m ? uc(m) + 'milyon ' : '') + (bin ? (bin === 1 ? '' : uc(bin)) + 'bin ' : '') + uc(k)).trim();
+  }
+  function fiyatYazi(n) {
+    if (!n) return '';
+    var t = yaziyla(n) + ' lira';
+    if (n < FIYAT_ALT) return '⚠ ' + t + ' — çok düşük görünüyor, sıfır eksik olabilir';
+    if (n > FIYAT_UST) return '⚠ ' + t + ' — çok yüksek görünüyor, fazladan sıfır olabilir';
+    return t;
+  }
   function kisiSec() { var U = KI.v.unvan || {}; return KI.v.liste.kisiler.map(function (k) { return [k, adB(k) + (U[k] ? ' – ' + U[k] : '')]; }); }
   function KI_KISI() { var a = String(KI.v.ad || '').toLocaleUpperCase('tr'); return KI.v.liste.kisiler.indexOf(a) >= 0 ? a : ''; }
 
@@ -5707,7 +5726,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + (x.id ? 'Ön kayıt · ' + e(adB(x.ogr)) : 'Yeni ön kayıt görüşmesi') + ' ' + rozet(x.durum) + '</h3>' +
       '<div class="pg-sat"><label>Görüşen kişi' + sec('kfGor', kisiSec(), x.gorusen || KI_KISI(), 'Seçin') + '</label><label>Referans türü' + sec('kfRef', v.liste.referans, x.referans, 'Seçin') + '</label></div>' +
       '<div class="pg-sat"><label>Veli adı soyadı<input id="kfVeli" value="' + e(x.veli || '') + '"></label><label>Veli mesleği<input id="kfMes" value="' + e(x.meslek || '') + '"></label></div>' +
-      '<div class="pg-sat"><label>Telefon<input id="kfTel" type="tel" value="' + e(x.tel || '') + '"></label><label>Görüşülen fiyat<input id="kfFiyat" value="' + e(x.fiyat || '') + '"></label></div>' +
+      '<div class="pg-sat"><label>Telefon<input id="kfTel" type="tel" value="' + e(x.tel || '') + '"></label><label>Görüşülen fiyat (TL)<input id="kfFiyat" inputmode="numeric" placeholder="ör. 250.000" value="' + e(fiyatYaz(x.fiyat)) + '"><small class="ki-fy" id="kfFiyatY">' + e(fiyatYazi(fiyatSayi(x.fiyat))) + '</small></label></div>' +
       '<div class="pg-sat"><label>Öğrenci adı soyadı<input id="kfOgr" value="' + e(x.ogr || '') + '"></label><label>Sınıf seviyesi (' + e(v.yil) + ')' + sec('kfSev', v.liste.seviye, x.seviye, 'Seçin') + '</label></div></div>';
     h += '<div class="kart" id="kfGorusmeler">' + g.map(function (y, i) { return gorusmeBlok(i, y, 'on'); }).join('') +
       (g.length < 3 && !bitti ? '<button type="button" class="pg-yukle" id="kfEkle">+ ' + (g.length + 1) + '. görüşmeyi ekle</button>' : '') +
@@ -5737,6 +5756,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     var x = KI.duz.x;
     x.gorusen = val('kfGor'); x.referans = val('kfRef'); x.veli = val('kfVeli'); x.meslek = val('kfMes'); x.tel = val('kfTel'); x.fiyat = val('kfFiyat'); x.ogr = val('kfOgr'); x.seviye = val('kfSev');
     x.randevu = val('kfRan'); x.servis = val('kfSer'); x.sube = val('kfSube'); x.muhasebe = val('kfMuh');
+    x.fiyat = fiyatSayi(val('kfFiyat')) ? fiyatYaz(val('kfFiyat')) + ' TL' : '';
     x.g = gorusmeOku(3, 'on');
     var son = x.g[x.g.length - 1]; x.durum = son ? son.netice : '';
     return x;
@@ -5745,7 +5765,15 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     $('kiFGeri').addEventListener('click', function () { KI.duz = null; ciz(); });
     var ek = $('kfEkle'); if (ek) ek.addEventListener('click', function () { var x = onFormOku(); x.g.push({ tarih: KI.v.bugun, yapan: KI_KISI() }); ciz(); });
     Array.prototype.forEach.call(KI.el.querySelectorAll('[id^="kg"][id$="n"]'), function (s) { s.addEventListener('change', function () { var x = onFormOku(); $('kfKesin').style.display = x.durum === 'Kayıt Oldu' ? '' : 'none'; }); });
+    var fi = $('kfFiyat');
+    fi.addEventListener('input', function () {   // yazarken binlik ayraç ekle, yazıyla göster
+      var n = fiyatSayi(fi.value), y = $('kfFiyatY'); fi.value = n ? n.toLocaleString('tr-TR') : '';
+      y.textContent = fiyatYazi(n); y.classList.toggle('uyari', n > 0 && (n < FIYAT_ALT || n > FIYAT_UST));
+    });
+    $('kfFiyatY').classList.toggle('uyari', /⚠/.test($('kfFiyatY').textContent));
     $('kfKay').addEventListener('click', function () {
+      var n = fiyatSayi(val('kfFiyat'));
+      if (n && (n < FIYAT_ALT || n > FIYAT_UST) && !confirm('Görüşülen fiyat ' + n.toLocaleString('tr-TR') + ' TL (' + yaziyla(n) + ' lira).\nBu tutar olağan aralığın (' + FIYAT_ALT.toLocaleString('tr-TR') + ' – ' + FIYAT_UST.toLocaleString('tr-TR') + ' TL) dışında. Doğru mu?')) { $('kfFiyat').focus(); return; }
       var x = onFormOku(), b = $('kfKay'); b.disabled = true; b.textContent = 'Kaydediliyor…';
       kaydet({ tur: 'on', kayit: x }, '✓ Ön kayıt kaydedildi.').then(function (r) {
         KI.duz = null; KI.sek = 'on'; ciz();
