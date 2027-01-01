@@ -5786,18 +5786,20 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   // Kesin kayıt aile bilgileri (anne, baba, telefon, e-posta, TC, ev adresi)
   var AILE = [['ogrTc', 'Öğrenci TC kimlik no', 'tc'], ['anneAd', 'Anne adı soyadı'], ['anneTel', 'Anne telefon', 'tel'], ['anneEposta', 'Anne e-posta', 'eposta'], ['anneTc', 'Anne TC kimlik no', 'tc'],
     ['babaAd', 'Baba adı soyadı'], ['babaTel', 'Baba telefon', 'tel'], ['babaEposta', 'Baba e-posta', 'eposta'], ['babaTc', 'Baba TC kimlik no', 'tc'], ['adres', 'Ev adresi', 'adres'],
-    ['anneMeslek', 'Anne mesleği'], ['anneDurum', 'Anne sağ/vefat', 'durum'], ['babaMeslek', 'Baba mesleği'], ['babaDurum', 'Baba sağ/vefat', 'durum'], ['kaldigi', 'Öğrenci kiminle kalıyor', 'kaldigi'],
+    ['anneMeslek', 'Anne mesleği'], ['anneDurum', 'Anne durumu', 'durum'], ['babaMeslek', 'Baba mesleği'], ['babaDurum', 'Baba durumu', 'durum'], ['kaldigi', 'Öğrenci kiminle kalıyor', 'kaldigi'],
     ['vasiAd', 'Vasi adı soyadı'], ['vasiYakinlik', 'Vasi yakınlığı (ör. dede, teyze)'], ['vasiTel', 'Vasi telefon', 'tel'], ['vasiEposta', 'Vasi e-posta', 'eposta'], ['vasiTc', 'Vasi TC kimlik no', 'tc'], ['vasiMeslek', 'Vasi mesleği'],
     ['aileDurum', 'Anne ve baba', 'aileDurum'], ['velayet', 'Velayet (vekâlet) kimde', 'velayet']];
   var AK = {}; AILE.forEach(function (k) { AK[k[0]] = k; });
   var KALDIGI = ['Anne ve Baba', 'Anne', 'Baba', 'Vasi'];
-  function vasiZorunlu(a) { return a.kaldigi === 'Vasi' || (a.anneDurum === 'Vefat' && a.babaDurum === 'Vefat'); }
+  function vasiZorunlu(a) { return a.kaldigi === 'Vasi' || (!!a.anneDurum && !!a.babaDurum && a.anneDurum !== 'Sağ' && a.babaDurum !== 'Sağ'); }
   function aileEksikler(a) {   // sunucudaki kiAileEksikler_ ile aynı kural
     a = a || {}; var E = [];
     function z(k) { if (!String(a[k] || '').trim()) E.push(k); }
     z('ogrTc'); z('kaldigi');
-    ['anne', 'baba'].forEach(function (p) { z(p + 'Ad'); z(p + 'Durum'); if (a[p + 'Durum'] !== 'Vefat') ['Meslek', 'Tel', 'Eposta', 'Tc'].forEach(function (f) { z(p + f); }); });
-    if (a.anneDurum === 'Sağ' && a.babaDurum === 'Sağ') { z('aileDurum'); if (a.aileDurum === 'Ayrı') z('velayet'); }
+    ['anne', 'baba'].forEach(function (p) { z(p + 'Durum'); if (a[p + 'Durum'] === 'Sağ') ['Ad', 'Meslek', 'Tel', 'Eposta', 'Tc'].forEach(function (f) { z(p + f); }); });
+    if (a.anneDurum && a.babaDurum && a.anneDurum !== 'Vefat' && a.babaDurum !== 'Vefat') { z('aileDurum'); if (a.aileDurum === 'Ayrı') z('velayet'); }
+    if ((a.kaldigi === 'Anne' || a.kaldigi === 'Anne ve Baba') && a.anneDurum && a.anneDurum !== 'Sağ') E.push('kaldigi');
+    if ((a.kaldigi === 'Baba' || a.kaldigi === 'Anne ve Baba') && a.babaDurum && a.babaDurum !== 'Sağ') E.push('kaldigi');
     if (vasiZorunlu(a)) ['vasiAd', 'vasiYakinlik', 'vasiMeslek', 'vasiTel', 'vasiEposta', 'vasiTc'].forEach(z);
     z('adres');
     return E;
@@ -5812,7 +5814,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     var v = (a && a[k[0]]) || on[k[0]] || '', id = 'ka_' + k[0], t = k[2];
     if (t === 'aileDurum') return '<label>' + k[1] + sec(id, [['Birlikte', 'Birlikte (evli)'], ['Ayrı', 'Ayrı (boşanmış / ayrı yaşıyor)']], v, 'Seçin') + '</label>';
     if (t === 'velayet') return '<label id="ka_velayetL">' + k[1] + sec(id, [['Anne', 'Annede'], ['Baba', 'Babada'], ['Ortak', 'Ortak velayet'], ['Vasi', 'Vasi / diğer']], v, 'Seçin') + '</label>';
-    if (t === 'durum') return '<label>' + k[1] + sec(id, ['Sağ', 'Vefat'], v, 'Seçin') + '</label>';
+    if (t === 'durum') return '<label>' + k[1] + sec(id, [['Sağ', 'Sağ'], ['Vefat', 'Vefat'], ['Bilgi yok', 'Bilgi girilmeyecek (ayrı / irtibat yok)']], v, 'Seçin') + '</label>';
     if (t === 'kaldigi') return '<label>' + k[1] + sec(id, [['Anne ve Baba', 'Anne ve babasıyla'], ['Anne', 'Yalnız annesiyle'], ['Baba', 'Yalnız babasıyla'], ['Vasi', 'Vasi ile']], v, 'Seçin') + '</label>';
     if (t === 'adres') return '<label style="flex-basis:100%">' + k[1] + '<textarea id="' + id + '" rows="2">' + e(v) + '</textarea></label>';
     return '<label>' + k[1] + '<input id="' + id + '" data-t="' + (t || '') + '"' + (t === 'tc' ? ' inputmode="numeric" maxlength="11" placeholder="11 haneli"' : t === 'tel' ? ' type="tel" inputmode="tel" placeholder="0532 123 45 67"' : t === 'eposta' ? ' type="email" inputmode="email"' : '') + ' value="' + e(v) + '"><small class="ki-fy" id="' + id + '_u"></small></label>';
@@ -5830,10 +5832,14 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   }
   function aileGoster() {   // vefat eden ebeveynin iletişim alanlarını gizle; vasi zorunluysa belirt
     var a = aileOku();
-    ['anne', 'baba'].forEach(function (p) { var d = $('ka_' + p + 'Detay'); if (d) d.style.display = a[p + 'Durum'] === 'Vefat' ? 'none' : ''; });
+    ['anne', 'baba'].forEach(function (p) {
+      var d = $('ka_' + p + 'Detay'), ad = $('ka_' + p + 'Ad'), du = a[p + 'Durum'];
+      if (d) d.style.display = du === 'Vefat' || du === 'Bilgi yok' ? 'none' : '';
+      if (ad) ad.closest('label').style.display = du === 'Bilgi yok' ? 'none' : '';   // vefat: ad isteğe bağlı
+    });
     var ikiSag = a.anneDurum === 'Sağ' && a.babaDurum === 'Sağ', ak = $('ka_ayriK'), vl = $('ka_velayetL');
     if (ak) ak.style.display = a.anneDurum === 'Vefat' || a.babaDurum === 'Vefat' ? 'none' : ''; if (vl) vl.style.display = a.aileDurum === 'Ayrı' ? '' : 'none'; if ($('ka_ayriB')) $('ka_ayriB').style.display = a.aileDurum === 'Ayrı' ? '' : 'none';
-    var vb = $('ka_vasiB'), vk = $('ka_vasiK'); if (vb) { var zr = vasiZorunlu(a); vb.textContent = zr ? '(zorunlu — öğrenci vasi ile kalıyor)' : '(varsa — tercihen)'; vb.style.color = zr ? '#c62828' : '#7a7f99'; vk.style.borderColor = zr ? '#f0b4b4' : ''; }
+    var vb = $('ka_vasiB'), vk = $('ka_vasiK'); if (vb) { var zr = vasiZorunlu(a); vb.textContent = zr ? (a.kaldigi === 'Vasi' ? '(zorunlu — öğrenci vasi ile kalıyor)' : '(zorunlu — anne ve babadan bilgi yok)') : '(varsa — tercihen)'; vb.style.color = zr ? '#c62828' : '#7a7f99'; vk.style.borderColor = zr ? '#f0b4b4' : ''; }
     Array.prototype.forEach.call(KI.el.querySelectorAll('.ki-eksik'), function (x) { x.classList.remove('ki-eksik'); });
   }
   function aileTamMi() {   // kaydetmeden önce: eksikleri işaretle ve say
