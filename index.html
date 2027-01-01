@@ -809,6 +809,12 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 #kiSek button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
 .ki-fy { font-weight: 600 !important; color: #1e7b3a !important; font-size: 12px !important; min-height: 15px; }
 .ki-fy.uyari { color: #c62828 !important; }
+.ki-subeler { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+.ki-subeler button { border: 1px solid #dfe2ee; background: #fff; border-radius: 12px; padding: 9px 10px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.ki-subeler button b { color: #262f6c; font-size: 14px; }
+.ki-subeler button small { color: #7a7f99; font-size: 11.5px; font-weight: 600; }
+.ki-subeler button.sec { background: #262f6c; border-color: #262f6c; }
+.ki-subeler button.sec b, .ki-subeler button.sec small { color: #fff; }
 </style>
 </head>
 <body>
@@ -5796,32 +5802,45 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function kyFiltre() {
     var a = KI.ara.toLocaleUpperCase('tr');
     return KI.v.ky.filter(function (x) {
-      if (KI.fSube && x.sube !== KI.fSube) return false;
+      if (KI.fSube && !a && x.sube !== KI.fSube) return false;   // arama yapılınca tüm okulda arar
       if (KI.fDurum && (x.durum || 'Görüşülmedi') !== KI.fDurum) return false;
       return !a || (x.ogr + ' ' + (x.baba || '')).toLocaleUpperCase('tr').indexOf(a) >= 0;
     });
   }
+  function subeAd(x) {   // "5YAŞ/GÜNEŞ" → "5 Yaş Güneş", "4/B" → "4-B"
+    var m = String(x || '').match(/^(\d)YAŞ\/?(.*)$/i);
+    if (m) return m[1] + ' Yaş' + (m[2] ? ' ' + adB(m[2].replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ])/g, '$1 $2')) : '');
+    return String(x || '').replace('/', '-');
+  }
   function kyListe() {
-    var v = KI.v, L = kyFiltre();
-    var subeler = v.ky.map(function (x) { return x.sube; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var h = '<div class="kart"><input type="search" id="kiAra" placeholder="Öğrenci ya da veli ara" value="' + e(KI.ara) + '">' +
-      '<div class="pg-sat" style="margin-top:6px">' + sec('kiFS', subeler, KI.fSube, 'Tüm şubeler') + sec('kiFD', v.liste.kyDurum.concat(['Görüşülmedi']), KI.fDurum, 'Tüm durumlar') + '</div>' +
+    var v = KI.v;
+    var sira = function (sb) { var m = String(sb).match(/^(\d)YAŞ/i); return m ? Number(m[1]) - 10 : Number(String(sb).charAt(0)) || 99; };
+    var subeler = v.ky.map(function (x) { return x.sube; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, b) { return sira(a) - sira(b) || a.localeCompare(b, 'tr'); });
+    var h = '<div class="kart"><input type="search" id="kiAra" placeholder="Tüm okulda öğrenci ya da veli ara" value="' + e(KI.ara) + '">' +
+      '<div class="ki-subeler" id="kiSb">' + subeler.map(function (sb) {
+        var L = v.ky.filter(function (x) { return x.sube === sb; }), ok = L.filter(function (x) { return x.durum === 'Kayıt Yeniledi'; }).length, gor = L.filter(function (x) { return x.g.length || x.durum; }).length;
+        return '<button type="button" data-sb="' + e(sb) + '" class="' + (KI.fSube === sb ? 'sec' : '') + '"><b>' + e(subeAd(sb)) + '</b><small>' + L.length + ' öğrenci · ' + gor + ' görüşüldü' + (ok ? ' · ' + ok + ' yeniledi' : '') + '</small></button>';
+      }).join('') + '</div>' +
+      (KI.fSube || KI.ara ? '<div class="pg-sat" style="margin-top:8px">' + sec('kiFD', v.liste.kyDurum.concat(['Görüşülmedi']), KI.fDurum, 'Tüm durumlar') + '</div>' : '') +
       '<p class="bilgi" style="margin:6px 0 0">Öğrenci, sınıf, şube ve sınıf öğretmeni sistemden gelir (8. sınıflar hariç).</p></div>';
-    h += '<div class="kart"><h3>Öğrenciler <small style="color:#7a7f99;font-weight:600">· ' + L.length + '</small></h3>' + (L.length ? L.map(function (x) {
-      return '<button type="button" class="ki-sat" data-ac="' + e(x.anahtar) + '" data-bolum="ky"><span><b>' + e(adB(x.ogr)) + '</b><small>' + e(x.sube) + (x.ogretmen ? ' · ' + e(adB(x.ogretmen)) : '') + (x.g.length ? ' · ' + x.g.length + ' görüşme' : '') + (x.eski ? ' · listede yok' : '') + '</small>' +
+    if (!KI.fSube && !KI.ara) return h + '<div class="kart bos">Öğrencileri görmek için yukarıdan bir sınıf seçin ya da ad yazarak arayın.</div>';
+    var L = kyFiltre();
+    h += '<div class="kart"><h3>' + (KI.fSube && !KI.ara ? e(subeAd(KI.fSube)) : 'Arama sonuçları') + ' <small style="color:#7a7f99;font-weight:600">· ' + L.length + ' öğrenci</small></h3>' + (L.length ? L.map(function (x) {
+      return '<button type="button" class="ki-sat" data-ac="' + e(x.anahtar) + '" data-bolum="ky"><span><b>' + e(adB(x.ogr)) + '</b><small>' + (KI.fSube ? '' : e(subeAd(x.sube)) + ' · ') + (x.ogretmen ? e(adB(x.ogretmen)) : '') + (x.g.length ? ' · ' + x.g.length + ' görüşme' : '') + (x.eski ? ' · listede yok' : '') + '</small>' +
         (x.durum === 'Kayıt Yeniledi' && x.muhasebe ? '<small class="ki-muh">' + e(x.muhasebe) + '</small>' : '') + (x.idareNot ? '<small class="ki-inot">İdare notu var</small>' : '') + '</span>' + rozet(x.durum) + '</button>';
     }).join('') : '<div class="bos">Öğrenci yok.</div>') + '</div>';
     return h;
   }
   function kyListeBagla() {
     var a = $('kiAra'); if (a) a.addEventListener('input', function () { KI.ara = a.value; var p = a.selectionStart; ciz(); var b = $('kiAra'); b.focus(); try { b.setSelectionRange(p, p); } catch (z) {} });
-    ['kiFS', 'kiFD'].forEach(function (id) { var s = $(id); if (s) s.addEventListener('change', function () { if (id === 'kiFS') KI.fSube = s.value; else KI.fDurum = s.value; ciz(); }); });
+    on('#kiSb [data-sb]', function (b) { KI.fSube = KI.fSube === b.dataset.sb ? '' : b.dataset.sb; KI.fDurum = ''; ciz(); var l = KI.el.querySelector('.kart h3'); });
+    var s = $('kiFD'); if (s) s.addEventListener('change', function () { KI.fDurum = s.value; ciz(); });
   }
   function kyForm() {
     var v = KI.v, x = KI.duz.x, g = x.g.length ? x.g : [{ tarih: v.bugun, yapan: KI_KISI() }];
     var bitti = x.durum === 'Kayıt Olmayacak' || x.durum === 'Kayıt Yeniledi';
     var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + e(adB(x.ogr)) + ' ' + rozet(x.durum) + '</h3>' +
-      '<div class="ki-bilgi"><span>Sınıf <b>' + e(x.sinif) + '</b></span><span>Şube <b>' + e(x.sube) + '</b></span><span>Sınıf öğretmeni <b>' + e(adB(x.ogretmen) || '—') + '</b></span>' + (x.baba ? '<span>Veli <b>' + e(adB(x.baba)) + '</b></span>' : '') + '</div>' +
+      '<div class="ki-bilgi"><span>Sınıf <b>' + e(x.sinif) + '</b></span><span>Şube <b>' + e(subeAd(x.sube)) + '</b></span><span>Sınıf öğretmeni <b>' + e(adB(x.ogretmen) || '—') + '</b></span>' + (x.baba ? '<span>Veli <b>' + e(adB(x.baba)) + '</b></span>' : '') + '</div>' +
       '<div class="pg-sat"><label>Görüşme durumu' + sec('kyGD', ['Arandı', 'Görüşüldü'], x.gdurum, 'Seçin') + '</label><label>Güncel durum' + sec('kyD', v.liste.kyDurum, x.durum, 'Seçin') + '</label></div>' +
       '<label id="kySebL"' + (x.durum === 'Kayıt Olmayacak' ? '' : ' style="display:none"') + '>Kayıt yenilememe sebebi' + sec('kySeb', v.liste.sebep, x.sebep, 'Seçin') + '</label></div>';
     h += '<div class="kart">' + g.map(function (y, i) { return gorusmeBlok(i, y, 'ky'); }).join('') +
