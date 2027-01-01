@@ -5651,6 +5651,13 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   function val(id) { var x = $(id); return x ? x.value : ''; }
   var ROZ = { 'Kayıt Oldu': 'y', 'Kayıt Yeniledi': 'y', 'Olumlu': 'm', 'Kayıt Olacak': 'm', 'Değerlendiriyor': 't', 'Kararsız': 't', 'Olumsuz': 'k', 'Kayıt Olmayacak': 'k' };
   function rozet(d) { return d ? '<i class="ki-r ' + (ROZ[d] || 't') + '">' + e(d) + '</i>' : '<i class="ki-r bos">Görüşülmedi</i>'; }
+  var SUBELER = { '5 yaş': ['5 Yaş'], '6 yaş': ['6 Yaş'], '1': ['A', 'B'], '2': ['A'], '3': ['A'], '4': ['A', 'B'], '5': ['A', 'B'], '6': ['A', 'B'], '7': ['A', 'B'], '8': ['A', 'B'] };
+  function subeSec(sev, v) {   // seviyenin şubeleri; eski elle yazılmış değer listede yoksa korunur
+    var L = (SUBELER[sev] || []).map(function (h) { return /yaş/i.test(h) ? h : sev + '-' + h; });
+    if (v && L.indexOf(v) < 0) L.push(v);
+    return sec('kfSube', L, v, sev ? 'Seçin' : 'Önce sınıf seviyesini seçin');
+  }
+  document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'kfSev') { var o = document.getElementById('kfSube'); if (o) o.outerHTML = subeSec(ev.target.value, ''); } });
   function sonrakiSeviye(s) { var L = KI.v.liste.seviye, i = L.indexOf(s); return i >= 0 && i < L.length - 1 ? L[i + 1] : ''; }
 
   window.kiAc = function (el, geri, geriAd) {
@@ -5680,6 +5687,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     KI.el.innerHTML = h; bagGeri();
     on('#kiSek [data-s]', function (b) { KI.sek = b.dataset.s; KI.ara = ''; KI.fDurum = ''; ciz(); });
     on('[data-ac]', function (b) { ac(b.dataset.bolum, b.dataset.ac); });
+    var ly = $('kiListeYaz'); if (ly) ly.addEventListener('click', function () { ly.disabled = true; ly.textContent = 'Güncelleniyor…'; kaydet({ tur: 'listeYaz' }, '✓ Sınıf listeleri güncellendi.').catch(function (x) { ly.disabled = false; ly.textContent = 'Şimdi güncelle'; alert(x.message); }); });
     if (KI.sek === 'on') onListeBagla(); else if (KI.sek === 'ky') kyListeBagla(); else if (KI.sek === 'zy') zyListeBagla(); else if (KI.sek === 'hedef') hedefBagla();
   }
   function ac(bolum, id) {
@@ -5804,7 +5812,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
       (bitti ? '<p class="bilgi">Son netice “' + e(son.netice) + '”: sonraki görüşmeler açılmaz.</p>' : '') +
       '<label>Veli randevu talebi (varsa)<input type="date" id="kfRan" value="' + e(x.randevu || '') + '"><small class="bilgi" style="font-weight:500">Veli ileri bir tarihte görüşmek isterse o tarihi yazın; 1 gün önce hatırlatma gelir.</small></label></div>';
     h += '<div class="kart" id="kfKesin"' + (x.durum === 'Kayıt Oldu' ? '' : ' style="display:none"') + '><h3>Kesin kayıt</h3>' +
-      '<div class="pg-sat"><label>Servis' + sec('kfSer', ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil'], x.servis, 'Seçin') + '</label><label>Atanan şube (' + e(v.yil) + ')<input id="kfSube" placeholder="ör. 5-A" value="' + e(x.sube || '') + '"></label></div>' +
+      '<div class="pg-sat"><label>Servis' + sec('kfSer', ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil'], x.servis, 'Seçin') + '</label><label>Atanan şube (' + e(v.yil) + ')' + subeSec(x.seviye, x.sube || '') + '</label></div>' +
       '<label>Muhasebe' + sec('kfMuh', ['Muhasebe ile görüşülecek', 'Muhasebe ile görüşüldü'], x.muhasebe || 'Muhasebe ile görüşülecek') + '</label>' + aileHtml(x.aile, { }) + '</div>';
     h += idareNotHtml(x, 'on');
     h += '<div class="pg-dug"><button type="button" class="nm-kaydet" id="kfKay">Kaydet</button>' + (v.idare && x.id ? '<button type="button" class="kir" id="kfSil">Kaydı sil</button>' : '') + '</div>';
@@ -5920,7 +5928,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
       (bitti ? '<p class="bilgi">Durum “' + e(x.durum) + '”: sonraki görüşmeler açılmaz.</p>' : '') +
       '<label>Veli randevu talebi (varsa)<input type="date" id="kfRan" value="' + e(x.randevu || '') + '"><small class="bilgi" style="font-weight:500">1 gün önce hatırlatma gelir.</small></label></div>';
     h += '<div class="kart" id="kfKesin"' + (x.durum === 'Kayıt Yeniledi' ? '' : ' style="display:none"') + '><h3>Kesin kayıt</h3>' +
-      '<div class="pg-sat"><label>Servis' + sec('kfSer', ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil'], x.servis, 'Seçin') + '</label><label>Atanan şube (' + e(v.yil) + ')<input id="kfSube" placeholder="' + e(sonrakiSeviye(x.sinif === '5 yaş' || x.sinif === '6 yaş' ? x.sinif : x.sinif) ? 'ör. ' + sonrakiSeviye(x.sinif) + '-A' : '') + '" value="' + e(x.yeniSube || '') + '"></label></div>' +
+      '<div class="pg-sat"><label>Servis' + sec('kfSer', ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil'], x.servis, 'Seçin') + '</label><label>Atanan şube (' + e(v.yil) + ')' + subeSec(sonrakiSeviye(x.sinif), x.yeniSube || '') + '</label></div>' +
       '<label>Muhasebe' + sec('kfMuh', ['Muhasebe ile görüşülecek', 'Muhasebe ile görüşüldü'], x.muhasebe || 'Muhasebe ile görüşülecek') + '</label>' + aileHtml(x.aile, { babaAd: x.baba }) + '</div>';
     h += idareNotHtml(x, 'ky');
     h += '<div class="pg-dug"><button type="button" class="nm-kaydet" id="kfKay">Kaydet</button></div>';
@@ -6028,6 +6036,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     h += '<div class="kart"><h3>Kayıt olanların servis durumu</h3>' + tablo(['Servis', 'Adet'], ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil', 'Belirtilmemiş'].map(function (s) { return [s, sv[s] || 0]; }), ['Toplam kesin kayıt', kesin.length]) + '</div>';
     var sb = say(olmaz, function (x) { return x.sebep; });
     if (olmaz.length) h += '<div class="kart"><h3>Kayıt yenilememe sebepleri</h3>' + tablo(['Sebep', 'Adet'], v.liste.sebep.filter(function (s) { return sb[s]; }).map(function (s) { return [s, sb[s]]; }), ['Toplam', olmaz.length]) + '</div>';
+    if (v.sinifListe) h += '<div class="kart"><h3>' + e(v.yil) + ' Sınıf Listeleri</h3><p class="bilgi" style="margin:0 0 8px">Kesin kayıtlar (Kayıt Oldu / Kayıt Yeniledi) kayıt olacakları sınıfın sekmesine otomatik yazılır.</p><div class="pg-dug" style="margin-top:0"><a class="pg-yukle" href="' + e(v.sinifListe) + '" target="_blank" rel="noopener">Dosyayı aç ↗</a><button type="button" id="kiListeYaz">Şimdi güncelle</button></div></div>';
     var eks = kesin.filter(aileEksik);
     if (eks.length) h += '<div class="kart"><h3>Aile bilgileri eksik kayıtlar <small style="color:#7a7f99;font-weight:600">· ' + eks.length + '</small></h3>' + eks.map(function (x) {
       var on = !!x.id; return '<button type="button" class="ki-sat" data-ac="' + e(on ? x.id : x.anahtar) + '" data-bolum="' + (on ? 'on' : 'ky') + '"><span><b>' + e(adB(x.ogr)) + '</b><small>' + (on ? 'Yeni kayıt' : 'Kayıt yenileme · ' + e(subeAd(x.sube))) + '</small></span><i class="ki-r k">Eksik</i></button>';
