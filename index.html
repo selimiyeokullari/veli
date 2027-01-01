@@ -1531,7 +1531,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     });
     $('oListe').innerHTML = l.map(function (x) {
       return '<div class="satir tik" data-ad="' + e(x.ad) + '"><div><div class="ad">' + e(x.ad) + '</div>' +
-        '<div class="alt">' + (x.tur === 'Rehber' ? 'Rehber · ' : '') + 'Bu hafta ' + x.buHafta + ' not · Son: ' + (x.sonNot ? trTarih(x.sonNot) : '—') + '</div>' +
+        '<div class="alt">' + (x.tur === 'Rehber' ? 'Rehber · ' : '') + 'Bu hafta ' + x.buHafta + ' not · ' + (x.bitis ? (x.bitisGecti ? 'Son arama dönemi bitti: ' : 'Arama bitişi: ') + trTarih(x.bitis) : 'Aktif arama dönemi yok') + '</div>' +
         '</div>' +
         '<div style="white-space:nowrap">' + (x.eksik ? '<span class="rozet k">' + x.eksik + ' eksik</span>' : '') +
         (x.devam ? '<span class="rozet s">' + x.devam + '</span>' : '') + (!x.eksik && !x.devam ? '<span class="rozet y">✓</span>' : '') + ' ›</div></div>';
@@ -1589,7 +1589,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
         kutu(i.eksik || 0, 'Eksik arama', i.eksik ? 'kirmizi' : 'yesil') + kutu(i.devam || 0, 'Süren dönemde bekleyen', 'turuncu') + '</div>';
       var UL = d.ulas || [], ulAcik = UL.filter(function (x) { return !x.ulasildi; }).length;
-      h += '<button type="button" class="od-ulas' + (ulAcik ? ' var' : '') + '" id="dUlas"><span>☎ Arayıp ulaşılamayan veliler</span><b>' + ulAcik + (UL.length > ulAcik ? ' <small>/ ' + UL.length + '</small>' : '') + ' ›</b></button></div>';
+      h += '<button type="button" class="od-ulas' + (ulAcik ? ' var' : '') + '" id="dUlas"><span>☎ Aranıp ulaşılamayan veliler</span><b>' + ulAcik + (UL.length > ulAcik ? ' <small>/ ' + UL.length + '</small>' : '') + ' ›</b></button></div>';
       h += '<div class="kart gizli" id="dUlasKart"><h3>Ulaşılamayan veliler' + (d.donem ? ' · bu dönem' : '') + '</h3>' + (UL.length ? UL.map(function (x) {
         return '<div class="ul-kayit ul-ic' + (x.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(x.ogr) + ' <span style="font-weight:600;color:#6a6f88">(' + e(x.sube) + ')</span></b>' +
           '<span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
