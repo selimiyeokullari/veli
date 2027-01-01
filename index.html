@@ -882,6 +882,36 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
 .ki-tema #kiSek button[data-s=tk]::before { content: "📆"; }
 .ki-tema #kiSek button { font-size: 11px; padding: 8px 1px; }
 #tkDur button.sec[data-d="Yapıldı"] { background: #16a36a; color: #fff; } #tkDur button.sec[data-d="İptal"] { background: #868e96; color: #fff; } #tkDur button.sec[data-d="Planlandı"] { background: #2f6fed; color: #fff; }
+
+/* ===== Olay Tutanağı ===== */
+.ot-tema .kart { border-radius: 18px; border-top: 5px solid #e8590c; box-shadow: 0 6px 18px rgba(38,47,108,.08); }
+.ot-tema .kart h3 { color: #e8590c; } .ot-tema .kart h3 small { color: #7a7f99; font-weight: 600; font-size: 12.5px; }
+.ot-yeni { display: block; width: 100%; border: 0; border-radius: 14px; padding: 13px; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(120deg, #e8590c, #ef5488); margin: 0 0 12px; font-family: inherit; cursor: pointer; }
+.ot-yeni:disabled { opacity: .6; }
+.ot-sat { display: flex; width: 100%; align-items: center; gap: 8px; text-align: left; border: 0; background: #f7f8fc; border-left: 5px solid #e8590c; border-radius: 12px; padding: 10px 11px; margin: 6px 0; font-family: inherit; cursor: pointer; }
+.ot-sat span { flex: 1; } .ot-sat b { display: block; color: #1d2240; font-size: 14px; } .ot-sat small { display: block; color: #7a7f99; font-size: 12px; margin-top: 2px; }
+.ot-sat.taslak { border-left-color: #adb5bd; }
+.ot-rz { font-style: normal; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.ot-rz.y { background: #e9fbf2; color: #0f7a50; } .ot-rz.t { background: #fff3e0; color: #b35c00; } .ot-rz.gri { background: #f1f3fa; color: #5a6080; }
+.ot-oneri { display: block; width: 100%; text-align: left; border: 0; background: #fff8f2; border-radius: 10px; padding: 8px 10px; margin: 4px 0; font-family: inherit; font-weight: 600; cursor: pointer; }
+.ot-oneri small { color: #7a7f99; font-weight: 500; }
+.ot-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff1e6; color: #a34700; border-radius: 999px; padding: 6px 11px; font-weight: 700; font-size: 12.5px; margin: 4px 4px 0 0; border: 0; font-family: inherit; }
+.ot-chip b { cursor: pointer; color: #c2410c; } .ot-chip.sahit { background: #eef3ff; color: #1c4fb8; }
+.ot-chip.sec-0 { background: #f1f3fa; color: #5a6080; } .ot-chip.sec-1 { background: #eef3ff; color: #1c4fb8; }
+.ot-sh { display: flex; justify-content: space-between; align-items: center; border: 2px solid #eef1fb; border-radius: 14px; padding: 8px 11px; margin: 6px 0; }
+.ot-sh small { display: block; color: #7a7f99; font-size: 11.5px; } .ot-sh > b { cursor: pointer; color: #5a6080; }
+.ot-seg { display: flex; background: #f1f3fa; border-radius: 12px; padding: 3px; gap: 3px; }
+.ot-seg button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 8px 2px; font-weight: 700; font-size: 12.5px; color: #5a6080; font-family: inherit; }
+.ot-seg button.sec { background: #e8590c; color: #fff; }
+.ot-ekle { display: block; width: 100%; border: 1.5px dashed #f0a36b; background: #fff; color: #c2410c; border-radius: 12px; padding: 9px; font-weight: 800; margin-top: 8px; font-family: inherit; }
+.ot-ipucu { background: #fff8e6; border-left: 4px solid #f59f00; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #7a5200; margin: 0 0 8px; }
+.ot-tema .ot-imza { border-top-color: #262f6c; } .ot-tema .ot-imza h3 { color: #262f6c; }
+.ot-bilgi { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #5a6080; font-size: 13px; }
+.ot-et { margin: 12px 0 4px; font-weight: 700; color: #262f6c; }
+.ot-anlat { background: #f7f8fc; border-radius: 12px; padding: 10px 12px; line-height: 1.5; }
+.ot-gecmis { border-top-color: #262f6c !important; } .ot-gecmis h3 { color: #262f6c !important; }
+.ot-kucuk { margin-top: 10px; border: 2px solid #dfe3f3; background: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 700; color: #262f6c; font-family: inherit; }
+.ot-msj { background: #e9fbf2 !important; color: #0f7a50; font-weight: 700; border-top-color: #16a36a !important; }
 </style>
 </head>
 <body>
@@ -3039,6 +3069,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     sinav: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
     bulten: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h5"/>',
     puan: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>',
+    olay: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h4"/><circle cx="5" cy="18" r="0"/>',
     takvim: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/>',
     nobet: '<path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
     ana: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'
@@ -3127,6 +3158,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     if (d.gorev) q.push(['gorev', 'gorev', 'Ders Görevlendirme', 'mavi']);
     if (d.program === 'tam') q.push(['programtum', 'takvim', 'Ders Programı ve Nöbet', 'mavi']);   // rehber: idare gibi, yalnızca görüntüleme
     else if (d.program) q.push(['programim', 'takvim', 'Ders Programım', 'mavi']);
+    q.push(['olay', 'olay', 'Olay Tutanağı', 'turuncu']);
     if (d.vbs) {   // VBS ön izlemesi: yalnızca demo öğretmen modunda
       q.push(['vbs-yoklama', 'yoklama', 'Yoklama', 'mavi'], ['vbs-odev', 'odev', 'Ödev', 'pembe']);
       if (d.vbs.ana) q.push(['vbs-yemek', 'yemek', 'Yemek Takibi', 'yesil']);
@@ -3201,6 +3233,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
         else if (g === 'aramalar') aramalarCiz(d);
         else if (g === 'programtum' && window.programAc) window.programAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if ((g === 'programim' || g === 'nobetlerim') && window.programimAc) window.programimAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, g === 'nobetlerim' ? 'nobet' : 'ders');
+        else if (g === 'olay' && window.olayAc) { window.olayAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa'); window.scrollTo(0, 0); }
         else if (g === 'gorev' && window.gorevAc) window.gorevAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if (g.indexOf('vbs-') === 0 && window.vbsAc) window.vbsAc(g.slice(4), function () { anaCiz(d); window.scrollTo(0, 0); });
         else if (g === 'takdir' && window.takdirAc) window.takdirAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
@@ -3756,6 +3789,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     arama: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     ulas: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3l6 6M21 3l-6 6"/>',
     namaz: '<path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/>',
+    olay: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h4"/><circle cx="5" cy="18" r="0"/>',
     ki: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
     program: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16M13 13h5M13 16.500h3"/>',
     izin: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9.500 14.500l5 5M14.500 14.500l-5 5"/>',
@@ -4015,7 +4049,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     return h;
   }
   document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'paHafta' && $('apIc')) { apYukle(ev.target.value); } });
-  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar', ulas: 'Ulaşılamayan Veliler', namaz: 'Namaz Yoklaması', takdir: 'Takdir Belgeleri', duyuru: 'Duyurular', gorev: 'Ders Görevlendirme', izin: 'Öğretmen İzni', program: 'Ders Programı ve Nöbet', ki: 'Kurumsal İletişim' };
+  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar', ulas: 'Ulaşılamayan Veliler', namaz: 'Namaz Yoklaması', takdir: 'Takdir Belgeleri', duyuru: 'Duyurular', gorev: 'Ders Görevlendirme', izin: 'Öğretmen İzni', program: 'Ders Programı ve Nöbet', ki: 'Kurumsal İletişim', olay: 'Olay Tutanakları' };
   function eksikHtml() {
     var og = (P.ogretmenler || []).filter(function (x) { return x.eksik > 0; })
       .sort(function (a, b) { return ((a.zSira == null ? 99 : a.zSira) - (b.zSira == null ? 99 : b.zSira)) || b.eksik - a.eksik || a.ad.localeCompare(b.ad, 'tr'); });
@@ -4157,6 +4191,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     if (k.indexOf('dn:') === 0) return donemSayfa(k.slice(3));
     if (k === 'hafta' || k === 'donem') return gorusmeSayfa(k);
     if (k === 'ulas') return ulasSayfa();
+    if (k === 'olay' && window.olayAc) return window.olayAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); }, '‹ Özet');
     if (k === 'ki' && window.kiAc) return window.kiAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     if (k === 'program' && window.programAc) return window.programAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     if (k === 'izin' && window.izinAc) return window.izinAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
@@ -4197,6 +4232,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     if (P.gorev) q.push(['gorev', 'mavi', 'Yerine ders · ek ders takibi', false]);
     if (P.izin) q.push(['izin', 'turuncu', 'İzin girişi · geçmiş izinler', false]);
     if (P.ki) q.push(['ki', 'pembe', 'Ön kayıt · kayıt yenileme · rapor', false]);
+    q.push(['olay', 'turuncu', 'Tutanaklar · öğrenci geçmişi · PDF', false]);
     var qz = q.map(function (x) { return x[0]; }), iz = qz.indexOf('zumre'), ia = qz.indexOf('atolye');
     if (iz >= 0 && ia >= 0) { var t = q[iz]; q[iz] = q[ia]; q[ia] = t; }   // Ders İçi Değerlendirme başa, Zümre Tutanakları onun yerine
     h += nobetGunHtml();
@@ -6389,6 +6425,198 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
       var L = KI.v.hedef.map(function (h, i) { return { seviye: h.seviye, hedef: +val('khH' + i) || 0, gecen: +val('khG' + i) || 0 }; });
       b.disabled = true; kaydet({ tur: 'hedef', hedef: L }, '✓ Hedefler kaydedildi.').catch(function (x) { b.disabled = false; alert(x.message); });
     });
+  }
+})();
+</script>
+<script>
+/* ================= OLAY TUTANAĞI =================
+   Öğretmen tutanak yazar ve PDF indirir; rehber kendi kademesindekileri, idare hepsini görür.
+   Öğrenci adıyla arama: öğrencinin tutanak geçmişi. */
+(function () {
+  var OT = { el: null, geri: null, geriAd: '', v: null, ara: '', duz: null, ac: null, msj: '' };
+  var BILGI = ['Okul idaresi', 'Rehberlik', 'Veli', 'Sınıf öğretmeni / mentör'];
+  function adB(a) { return String(a || '').split(' ').map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' '); }
+  function trT(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : (s || ''); }
+  function kucukH(s) { return String(s || '').toLocaleLowerCase('tr'); }
+  function on(sel, f) { Array.prototype.forEach.call(OT.el.querySelectorAll(sel), function (b) { b.addEventListener('click', function (ev) { f(b, ev); }); }); }
+  function val(id) { var x = $(id); return x ? x.value : ''; }
+
+  window.olayAc = function (el, geri, geriAd) {
+    OT.el = el; OT.geri = geri; OT.geriAd = geriAd || '‹ Ana sayfa'; OT.duz = null; OT.ac = null;
+    el.innerHTML = bas() + '<div class="kart bos">Yükleniyor…</div>'; bagGeri();
+    yukle();
+  };
+  function bas() { return '<button type="button" class="geri" id="otGeri">' + e(OT.geriAd) + '</button><h2 class="y-bolum" style="margin-top:0">Olay Tutanakları</h2>'; }
+  function bagGeri() { var b = $('otGeri'); if (b) b.addEventListener('click', function () { if (OT.duz || OT.ac) { OT.duz = null; OT.ac = null; ciz(); window.scrollTo(0, 0); } else OT.geri(); }); }
+  function yukle() {
+    return api('api=olay&k=' + encodeURIComponent(K)).then(function (v) { OT.v = v; ciz(); })
+      .catch(function (x) { OT.el.innerHTML = bas() + '<div class="kart"><b>Yüklenemedi.</b><br>' + e(x.message) + '</div>'; bagGeri(); });
+  }
+  function gonder(d) { if (OT.v && OT.v.demo) return Promise.reject(new Error('Demo modunda kayıt yapılmaz.')); return api(null, { islem: 'olayKaydet', k: K, d: d }); }
+
+  function ciz() {
+    var h = bas();
+    if (OT.msj) { h += '<div class="kart ot-msj">' + e(OT.msj) + '</div>'; OT.msj = ''; }
+    if (OT.duz) { OT.el.innerHTML = '<div class="ot-tema">' + h + formHtml() + '</div>'; bagGeri(); formBagla(); return; }
+    if (OT.ac) { OT.el.innerHTML = '<div class="ot-tema">' + h + detayHtml() + '</div>'; bagGeri(); detayBagla(); return; }
+    OT.el.innerHTML = '<div class="ot-tema">' + h + listeHtml() + '</div>'; bagGeri(); listeBagla();
+  }
+
+  // ---------- Liste + öğrenci arama ----------
+  function ogrAdlari(x) { return x.ogrenciler.map(function (o) { return adB(o.ad); }).join(', '); }
+  function listeHtml() {
+    var v = OT.v, q = kucukH(OT.ara.trim());
+    var h = '<button type="button" class="ot-yeni" id="otYeni">＋ Yeni olay tutanağı</button>';
+    h += '<div class="kart"><input type="search" id="otAra" placeholder="🔎 Öğrenci adıyla ara (geçmiş)" value="' + e(OT.ara) + '" autocomplete="off"><div id="otOneri"></div></div>';
+    var L = v.kayitlar.filter(function (x) {
+      if (!q) return true;
+      return x.ogrenciler.concat(x.sahitler).some(function (o) { return kucukH(o.ad).indexOf(q) >= 0; }) || kucukH(x.baslik + ' ' + x.duzenleyen + ' ' + x.no).indexOf(q) >= 0;
+    });
+    var baslik = q ? 'Arama sonucu (' + L.length + ')' : (v.idare ? 'Tüm tutanaklar' : v.rehber ? 'Kadememdeki tutanaklar' : 'Tutanaklarım') + ' (' + L.length + ')';
+    if (OT.ogr) {
+      var og = OT.ogr, G = v.kayitlar.filter(function (x) { return x.ogrenciler.some(function (o) { return o.ad === og.ad; }); }), S = v.kayitlar.filter(function (x) { return x.sahitler.some(function (o) { return o.ad === og.ad; }); });
+      h += '<div class="kart ot-gecmis"><h3>' + e(adB(og.ad)) + ' <small>' + e(og.sube || '') + '</small></h3><p class="bilgi" style="margin:-4px 0 8px">Tutanak geçmişi: olaya karıştığı <b>' + G.length + '</b>, şahit olduğu <b>' + S.length + '</b> tutanak.</p>' +
+        (G.length ? G.map(satir).join('') : '<div class="bos">Bu öğrenci için olaya karıştığı tutanak yok.</div>') +
+        (S.length ? '<div class="alt" style="margin:10px 0 2px;font-weight:700">Şahit olduğu tutanaklar</div>' + S.map(satir).join('') : '') +
+        '<button type="button" class="ot-kucuk" id="otOgrKapat">Tüm listeye dön</button></div>';
+      return h;
+    }
+    h += '<div class="kart"><h3>' + e(baslik) + '</h3>' + (L.length ? L.map(satir).join('') : '<div class="bos">' + (q ? 'Eşleşen tutanak yok.' : 'Henüz tutanak yok.') + '</div>') + '</div>';
+    return h;
+  }
+  function satir(x) {
+    var rz = x.durum === 'Taslak' ? '<i class="ot-rz gri">Taslak</i>' : x.teslim ? '<i class="ot-rz y">Teslim alındı</i>' : '<i class="ot-rz t">Teslim bekliyor</i>';
+    return '<button type="button" class="ot-sat' + (x.durum === 'Taslak' ? ' taslak' : '') + '" data-ot="' + e(x.id) + '"><span><b>' + e((x.no ? x.no + ' · ' : '') + (x.baslik || 'Olay tutanağı')) + '</b><small>' + e(trT(x.tarih) + (x.saat ? ' ' + x.saat : '') + ' · ' + ogrAdlari(x)) + '</small>' +
+      ((OT.v.idare || OT.v.rehber) ? '<small>Düzenleyen: ' + e(adB(x.duzenleyen)) + '</small>' : '') + '</span>' + rz + '</button>';
+  }
+  function listeBagla() {
+    $('otYeni').addEventListener('click', function () { OT.duz = { tarih: OT.v.bugun, saat: '', yer: '', baslik: '', gorev: '', ogrenciler: [], sahitler: [], anlatim: '', mudahale: '', bilgi: ['Okul idaresi'] }; ciz(); window.scrollTo(0, 0); });
+    var a = $('otAra');
+    if (a) {
+      a.addEventListener('input', function () {
+        OT.ara = a.value; var q = kucukH(a.value.trim()), o = $('otOneri');
+        if (q.length < 2) { o.innerHTML = ''; } else {
+          var M = OT.v.ogrenciler.filter(function (x) { return kucukH(x[1]).indexOf(q) >= 0; }).slice(0, 8);
+          o.innerHTML = M.map(function (x, i) { return '<button type="button" class="ot-oneri" data-oi="' + i + '">' + e(adB(x[1])) + ' <small>' + e(x[0]) + '</small></button>'; }).join('');
+          Array.prototype.forEach.call(o.querySelectorAll('[data-oi]'), function (b) { b.addEventListener('click', function () { var x = M[+b.dataset.oi]; OT.ogr = { ad: x[1], sube: x[0] }; OT.ara = ''; ciz(); }); });
+        }
+        var lst = OT.el.querySelectorAll('.kart')[OT.el.querySelectorAll('.kart').length - 1];
+        if (!OT.ogr && lst) { var tmp = document.createElement('div'); tmp.innerHTML = listeHtml(); var yeni = tmp.querySelectorAll('.kart'); lst.innerHTML = yeni[yeni.length - 1].innerHTML; on('[data-ot]', function (b) { OT.ac = b.dataset.ot; ciz(); window.scrollTo(0, 0); }); }
+      });
+      if (OT.ara) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
+    }
+    var k = $('otOgrKapat'); if (k) k.addEventListener('click', function () { OT.ogr = null; ciz(); });
+    on('[data-ot]', function (b) { OT.ac = b.dataset.ot; ciz(); window.scrollTo(0, 0); });
+  }
+
+  // ---------- Detay ----------
+  function kayit(id) { return OT.v.kayitlar.filter(function (x) { return x.id === id; })[0]; }
+  function detayHtml() {
+    var x = kayit(OT.ac), v = OT.v; if (!x) return '<div class="kart bos">Tutanak bulunamadı.</div>';
+    var benim = String(x.duzenleyen).toLocaleUpperCase('tr') === String(v.ad).toLocaleUpperCase('tr');
+    var h = '<div class="kart"><h3>' + e((x.no ? x.no + ' · ' : '') + (x.baslik || 'Olay tutanağı')) + '</h3>' +
+      '<div class="ot-bilgi"><span>📅 ' + e(trT(x.tarih)) + ' ' + e(x.saat) + '</span><span>📍 ' + e(x.yer) + '</span><span>✍️ ' + e(adB(x.duzenleyen)) + (x.gorev ? ' · ' + e(x.gorev) : '') + '</span></div>' +
+      '<div class="alt ot-et">Olaya karışan öğrenciler</div>' + x.ogrenciler.map(function (o) { return '<span class="ot-chip">' + e(adB(o.ad)) + (o.sube ? ' · ' + e(o.sube) : '') + '</span>'; }).join('') +
+      (x.sahitler.length ? '<div class="alt ot-et">Şahitler</div>' + x.sahitler.map(function (o) { return '<span class="ot-chip sahit">' + e(adB(o.ad)) + ' · ' + e(o.tur) + (o.gorev ? ' (' + e(o.gorev) + ')' : '') + '</span>'; }).join('') : '') +
+      '<div class="alt ot-et">Olayın anlatımı</div><div class="ot-anlat">' + e(x.anlatim).replace(/\n/g, '<br>') + '</div>' +
+      (x.mudahale ? '<div class="alt ot-et">Yapılan ilk müdahale</div><div>' + e(x.mudahale) + '</div>' : '') +
+      (x.bilgi && x.bilgi.length ? '<div class="alt ot-et">Bilgi verilenler</div><div>' + e(x.bilgi.join(' · ')) + '</div>' : '') +
+      '<p class="bilgi" style="margin:10px 0 0">Oluşturma: ' + e(x.olusturma) + (x.teslim ? ' · <b style="color:#0f7a50">Teslim alındı: ' + e(x.teslim) + '</b>' : x.durum === 'Taslak' ? ' · Taslak' : ' · Teslim bekliyor') + '</p></div>';
+    h += '<div class="pg-dug">' + (x.durum !== 'Taslak' ? '<button type="button" class="nm-kaydet" id="otPdf">⬇ PDF indir</button>' : '') +
+      ((benim || v.idare) ? '<button type="button" id="otDuz">Düzenle</button>' : '') + '</div>';
+    if (v.idare && x.durum !== 'Taslak') h += '<div class="pg-dug"><button type="button" id="otTes">' + (x.teslim ? 'Teslim almayı geri al' : '✓ Teslim aldım') + '</button><button type="button" class="kir" id="otSil">Tutanağı sil</button></div>';
+    else if (benim && x.durum === 'Taslak') h += '<div class="pg-dug"><button type="button" class="kir" id="otSil">Taslağı sil</button></div>';
+    return h;
+  }
+  function detayBagla() {
+    var x = kayit(OT.ac); if (!x) return;
+    var p = $('otPdf'); if (p) p.addEventListener('click', function () { pdfIndir(x.id, p); });
+    var d = $('otDuz'); if (d) d.addEventListener('click', function () { OT.duz = JSON.parse(JSON.stringify(x)); OT.ac = null; ciz(); window.scrollTo(0, 0); });
+    var t = $('otTes'); if (t) t.addEventListener('click', function () { t.disabled = true; gonder({ tur: 'teslim', id: x.id, geri: !!x.teslim }).then(function () { OT.msj = x.teslim ? 'Teslim alma geri alındı.' : '✓ Teslim alındı olarak işaretlendi.'; return yukle(); }).catch(function (z) { t.disabled = false; alert(z.message); }); });
+    var s = $('otSil'); if (s) s.addEventListener('click', function () { if (!confirm('Bu tutanak kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')) return; gonder({ tur: 'sil', id: x.id }).then(function () { OT.ac = null; OT.msj = 'Tutanak silindi.'; return yukle(); }).catch(function (z) { alert(z.message); }); });
+  }
+  function pdfIndir(id, b) {
+    var eski = b ? b.textContent : ''; if (b) { b.disabled = true; b.textContent = 'PDF hazırlanıyor…'; }
+    return gonder({ tur: 'pdf', id: id }).then(function (r) {
+      var ikili = atob(r.veri), u = new Uint8Array(ikili.length); for (var i = 0; i < ikili.length; i++) u[i] = ikili.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })), a = document.createElement('a');
+      a.href = url; a.download = r.ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      if (b) { b.disabled = false; b.textContent = eski; }
+    }).catch(function (z) { if (b) { b.disabled = false; b.textContent = eski; } alert(z.message); });
+  }
+
+  // ---------- Form ----------
+  function formHtml() {
+    var x = OT.duz;
+    var h = '<div class="kart ot-f"><h3>1 · Olay bilgileri</h3><div class="pg-sat"><label>Tarih<input type="date" id="otT" value="' + e(x.tarih) + '"></label><label>Saat<input type="time" id="otS" value="' + e(x.saat) + '"></label></div>' +
+      '<label>Olay yeri<input id="otY" placeholder="Örn. 2. kat koridoru" value="' + e(x.yer) + '"></label><label>Kısa başlık<input id="otB" placeholder="Örn. Koridorda itişme" value="' + e(x.baslik) + '"></label>' +
+      '<label>Tutanağı düzenleyenin görevi<input id="otG" placeholder="Örn. Türkçe Öğretmeni, 2. kat nöbetçisi" value="' + e(x.gorev) + '"></label></div>';
+    h += '<div class="kart ot-f"><h3>2 · Olaya karışan öğrenciler</h3><input type="search" id="otOA" placeholder="🔎 Öğrenci adı yazın…" autocomplete="off"><div id="otOO"></div><div id="otOL">' + ogrChip() + '</div></div>';
+    h += '<div class="kart ot-f"><h3>3 · Şahitler</h3><div id="otSL">' + sahitListe() + '</div><label>Yeni şahit</label><div class="ot-seg" id="otST">' + ['Öğretmen', 'Öğrenci', 'Diğer'].map(function (t) { return '<button type="button" data-st="' + t + '" class="' + (OT.stur === t ? 'sec' : '') + '">' + (t === 'Öğretmen' ? 'Öğretmen / Personel' : t) + '</button>'; }).join('') + '</div>' +
+      '<input type="search" id="otSA" placeholder="🔎 Ad soyad yazın…" autocomplete="off" style="margin-top:6px"><div id="otSO"></div>' +
+      '<input id="otSG" placeholder="Görevi / sınıfı (isteğe bağlı)" style="margin-top:6px"><button type="button" class="ot-ekle" id="otSE">＋ Şahit ekle</button></div>';
+    h += '<div class="kart ot-f"><h3>4 · Olayın anlatımı</h3><div class="ot-ipucu">Yalnızca gördüklerinizi ve duyduklarınızı yazın. Yorum, tahmin ve değerlendirme eklemeyin; “saldırgan, kasten” gibi nitelemeler yerine ne olduğunu anlatın.</div>' +
+      '<textarea id="otA" rows="8" placeholder="Tarih, saat ve yerle başlayarak olayı sırasıyla anlatın…">' + e(x.anlatim) + '</textarea>' +
+      '<label>Yapılan ilk müdahale<textarea id="otM" rows="2">' + e(x.mudahale) + '</textarea></label><label>Bilgi verilenler</label><div id="otBV">' + BILGI.map(function (b) { return '<button type="button" class="ot-chip sec-' + (x.bilgi.indexOf(b) >= 0 ? '1' : '0') + '" data-bv="' + e(b) + '">' + (x.bilgi.indexOf(b) >= 0 ? '✓ ' : '') + e(b) + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="kart ot-f ot-imza"><h3>5 · İmza bölümü</h3><div id="otIm">' + imzaOn() + '</div></div>';
+    h += '<button type="button" class="ot-yeni" id="otKay">Kaydet ve PDF indir</button><div class="pg-dug"><button type="button" id="otTas">Taslak olarak kaydet</button></div>';
+    return h;
+  }
+  function ogrChip() { return OT.duz.ogrenciler.map(function (o, i) { return '<span class="ot-chip">' + e(adB(o.ad)) + (o.sube ? ' · ' + e(o.sube) : '') + ' <b data-os="' + i + '">✕</b></span>'; }).join('') || '<div class="bilgi" style="margin-top:6px">Henüz öğrenci eklenmedi.</div>'; }
+  function sahitListe() { return OT.duz.sahitler.map(function (o, i) { return '<div class="ot-sh"><span><b>' + e(adB(o.ad)) + '</b><small>' + e(o.tur) + (o.gorev ? ' · ' + e(o.gorev) : '') + '</small></span><b data-ss="' + i + '">✕</b></div>'; }).join(''); }
+  function imzaOn() {
+    var x = OT.duz;
+    return '<div class="bilgi" style="line-height:1.6">PDF\'te şu kişiler için imza kutusu oluşur:<br>• Tutanağı düzenleyen: <b>' + e(adB(x.duzenleyen || OT.v.ad)) + '</b>' +
+      x.sahitler.map(function (o) { return '<br>• ' + (o.tur === 'Öğrenci' ? 'Şahit (öğrenci)' : 'Şahit') + ': <b>' + e(adB(o.ad)) + '</b>'; }).join('') +
+      '<br>• Görüldü — Okul Müdürü: <b>' + e(OT.v.mudur) + '</b><br>• Teslim alan — Müdür Yardımcısı: <b>' + e(OT.v.teslim) + '</b></div>';
+  }
+  function oku() { var x = OT.duz; x.tarih = val('otT'); x.saat = val('otS'); x.yer = val('otY'); x.baslik = val('otB'); x.gorev = val('otG'); x.anlatim = val('otA'); x.mudahale = val('otM'); }
+  function yenile(id, html) { var d = $(id); if (d) d.innerHTML = html; formIcBagla(); }
+  function formIcBagla() {
+    on('#otOL [data-os]', function (b) { OT.duz.ogrenciler.splice(+b.dataset.os, 1); yenile('otOL', ogrChip()); });
+    on('#otSL [data-ss]', function (b) { OT.duz.sahitler.splice(+b.dataset.ss, 1); yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn(); });
+  }
+  function oneri(girdi, kutu, liste, sec) {
+    girdi.addEventListener('input', function () {
+      var q = kucukH(girdi.value.trim()); if (q.length < 2) { kutu.innerHTML = ''; return; }
+      var M = liste().filter(function (x) { return kucukH(x[1]).indexOf(q) >= 0; }).slice(0, 6);
+      kutu.innerHTML = M.map(function (x, i) { return '<button type="button" class="ot-oneri" data-oi="' + i + '">' + e(adB(x[1])) + (x[0] ? ' <small>' + e(x[0]) + '</small>' : '') + '</button>'; }).join('');
+      Array.prototype.forEach.call(kutu.querySelectorAll('[data-oi]'), function (b) { b.addEventListener('click', function () { sec(M[+b.dataset.oi]); girdi.value = ''; kutu.innerHTML = ''; }); });
+    });
+  }
+  function formBagla() {
+    var x = OT.duz; if (!OT.stur) OT.stur = 'Öğretmen';
+    oneri($('otOA'), $('otOO'), function () { return OT.v.ogrenciler; }, function (o) {
+      if (!x.ogrenciler.some(function (z) { return z.ad === o[1]; })) x.ogrenciler.push({ ad: o[1], sube: o[0], no: o[2] || '' }); yenile('otOL', ogrChip());
+    });
+    var secili = null;
+    oneri($('otSA'), $('otSO'), function () { return OT.stur === 'Öğrenci' ? OT.v.ogrenciler : OT.stur === 'Öğretmen' ? OT.v.personel.map(function (p) { return ['', p]; }) : []; }, function (o) {
+      secili = o; $('otSA').value = adB(o[1]); if (OT.stur === 'Öğrenci') $('otSG').value = o[0] + (o[2] ? ' · No ' + o[2] : '');
+    });
+    $('otSA').addEventListener('input', function () { secili = null; });
+    on('#otST [data-st]', function (b) { OT.stur = b.dataset.st; Array.prototype.forEach.call(OT.el.querySelectorAll('#otST [data-st]'), function (y) { y.classList.toggle('sec', y === b); }); $('otSA').placeholder = OT.stur === 'Diğer' ? 'Ad soyad yazın (örn. veli, görevli)' : '🔎 Ad soyad yazın…'; });
+    $('otSE').addEventListener('click', function () {
+      var ad = secili ? secili[1] : val('otSA').trim(); if (!ad) { alert('Şahidin adını yazın.'); return; }
+      if (OT.stur === 'Öğrenci' && !secili) { alert('Öğrenci şahidi listeden seçin.'); return; }
+      x.sahitler.push({ ad: ad, tur: OT.stur, gorev: val('otSG').trim() }); secili = null; $('otSA').value = ''; $('otSG').value = '';
+      yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn();
+    });
+    on('#otBV [data-bv]', function (b) { var i = x.bilgi.indexOf(b.dataset.bv); if (i >= 0) x.bilgi.splice(i, 1); else x.bilgi.push(b.dataset.bv); oku(); ciz(); });
+    formIcBagla();
+    function kaydet(tur) {
+      oku(); var b = $(tur === 'taslak' ? 'otTas' : 'otKay'), eski = b.textContent;
+      if (tur !== 'taslak') {
+        var E = []; if (!x.tarih) E.push('tarih'); if (!x.saat) E.push('saat'); if (!String(x.yer).trim()) E.push('olay yeri'); if (!x.ogrenciler.length) E.push('olaya karışan öğrenciler'); if (String(x.anlatim).trim().length < 20) E.push('olayın anlatımı');
+        if (E.length) { alert('Kaydetmeden önce şunları doldurun:\n• ' + E.join('\n• ')); return; }
+      }
+      b.disabled = true; b.textContent = 'Kaydediliyor…';
+      gonder({ tur: tur, id: x.id || '', kayit: x }).then(function (r) {
+        OT.duz = null; OT.ac = r.id; OT.msj = tur === 'taslak' ? 'Taslak kaydedildi.' : '✓ Tutanak kaydedildi (No ' + r.no + ').';
+        return yukle().then(function () { if (tur !== 'taslak') return pdfIndir(r.id, $('otPdf')); });
+      }).catch(function (z) { b.disabled = false; b.textContent = eski; alert(z.message); });
+    }
+    $('otKay').addEventListener('click', function () { kaydet('kaydet'); });
+    $('otTas').addEventListener('click', function () { kaydet('taslak'); });
   }
 })();
 </script>
