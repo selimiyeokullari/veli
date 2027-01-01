@@ -1589,7 +1589,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
         kutu(i.buHafta || 0, 'Bu hafta not') + kutu(i.toplam || 0, 'Toplam not') +
         kutu(i.eksik || 0, 'Eksik arama', i.eksik ? 'kirmizi' : 'yesil') + kutu(i.devam || 0, 'Süren dönemde bekleyen', 'turuncu') + '</div>';
       var UL = d.ulas || [], ulAcik = UL.filter(function (x) { return !x.ulasildi; }).length;
-      h += '<button type="button" class="od-ulas' + (ulAcik ? ' var' : '') + '" id="dUlas"><span>☎ Arayıp ulaşılamadığı veliler</span><b>' + ulAcik + (UL.length > ulAcik ? ' <small>/ ' + UL.length + '</small>' : '') + ' ›</b></button></div>';
+      h += '<button type="button" class="od-ulas' + (ulAcik ? ' var' : '') + '" id="dUlas"><span>☎ Arayıp ulaşılamayan veliler</span><b>' + ulAcik + (UL.length > ulAcik ? ' <small>/ ' + UL.length + '</small>' : '') + ' ›</b></button></div>';
       h += '<div class="kart gizli" id="dUlasKart"><h3>Ulaşılamayan veliler' + (d.donem ? ' · bu dönem' : '') + '</h3>' + (UL.length ? UL.map(function (x) {
         return '<div class="ul-kayit ul-ic' + (x.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(x.ogr) + ' <span style="font-weight:600;color:#6a6f88">(' + e(x.sube) + ')</span></b>' +
           '<span class="ul-rozet">' + (x.ulasildi ? '✔ Ulaşıldı ' + trTarih(x.ulasildi) : '☎ Ulaşılamadı') + '</span></div>' +
