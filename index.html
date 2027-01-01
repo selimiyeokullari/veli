@@ -6599,7 +6599,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
       x.sahitler.push({ ad: ad, tur: tur, gorev: gorev || '' }); yenile('otSL', sahitListe()); $('otIm').innerHTML = imzaOn();
     }
     oneri($('otSA'), $('otSO'), function () { return OT.stur === 'Öğrenci' ? OT.v.ogrenciler : OT.stur === 'Öğretmen' ? OT.v.personel.map(function (p) { return ['', p]; }) : []; }, function (o) {
-      if (OT.stur === 'Öğrenci') sahitEkle(o[1], 'Öğrenci', o[0] + (o[2] ? ' · No ' + o[2] : '')); else sahitEkle(o[1], 'Öğretmen', 'Öğretmen / Personel');
+      if (OT.stur === 'Öğrenci') sahitEkle(o[1], 'Öğrenci', o[0] + (o[2] ? ' · No ' + o[2] : '')); else sahitEkle(o[1], 'Öğretmen', '');
     });
     on('#otST [data-st]', function (b) {
       OT.stur = b.dataset.st; Array.prototype.forEach.call(OT.el.querySelectorAll('#otST [data-st]'), function (y) { y.classList.toggle('sec', y === b); });
