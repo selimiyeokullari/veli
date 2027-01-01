@@ -1651,13 +1651,14 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
       h += perfKart(d.donem ? 'Bu dönemdeki performans' : 'Veli iletişim performansı', i.zorunlu || 0, i.zYap || 0, i.zGec || 0, i.devam || 0, true);
       h += '<div class="kart"><h3>' + (d.donem ? 'Bu dönemdeki aramalar' : 'Bekleyen aramalar') + '</h3>';
       if (!d.bekleyen.length) h += '<div class="bos">' + (d.donem ? 'Bu dönem takip dışı ya da öğretmene atanmış arama yok.' : 'Bekleyen ya da eksik arama yok.') + '</div>';
-      var grup = {};
+      var grup = {}, BK = [];
       d.bekleyen.forEach(function (b) { (grup[b[0]] = grup[b[0]] || []).push(b); });
       Object.keys(grup).forEach(function (dn) {
         h += '<div class="alt" style="margin:8px 0 2px;font-weight:700;color:#262f6c">' + e(dn) + ' (bitiş ' + trTarih(grup[dn][0][1]) + ')</div>';
         grup[dn].forEach(function (b) {
           var rc = /apıldı/.test(b[4]) ? 'y' : (b[4] === 'Eksik' ? 'k' : (b[4] === 'Devam ediyor' ? 's' : (b[4] === 'Ulaşılamadı' ? 'u' : '')));
-          h += '<div class="satir"><div>' + e(b[3]) + ' <span class="alt">(' + e(b[2]) + ')</span></div><span class="rozet ' + rc + '">' + e(b[4]) + '</span></div>';
+          var bi = BK.push(b) - 1;
+          h += '<div class="satir tik" data-bk="' + bi + '"><div>' + e(b[3]) + ' <span class="alt">(' + e(b[2]) + ')</span></div><span class="rozet ' + rc + '">' + e(b[4]) + ' ›</span></div><div class="bk-detay" data-bkd="' + bi + '" style="display:none;margin:0 0 10px 8px;padding-left:10px;border-left:3px solid #e6e8f3"></div>';
         });
       });
       h += '</div><div class="kart"><h3>' + (d.donem ? 'Bu dönemdeki görüşme notları (' + d.notlar.length + ')' : 'Son görüşme notları') + '</h3>';
@@ -1668,6 +1669,22 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
       $('pIcerik').innerHTML = h + '</div>';
       $('gGeri').addEventListener('click', gFn);
       $('dDonem').addEventListener('change', function () { ogretmenDetay(d.ad, $('dDonem').value, geri); });
+      function sbN(x) { return String(x || '').replace(/\s+/g, '').replace('-', '/').toLocaleUpperCase('tr'); }
+      Array.prototype.forEach.call(document.querySelectorAll('#pIcerik [data-bk]'), function (row) {   // dokununca o öğrencinin görüşme notları
+        row.addEventListener('click', function () {
+          var b = BK[+row.dataset.bk], dv = document.querySelector('#pIcerik [data-bkd="' + row.dataset.bk + '"]'), ac = dv.style.display === 'none';
+          if (ac) {
+            var og = String(b[3]).trim().toLocaleUpperCase('tr'), sb = sbN(b[2]);
+            var N = d.notlar.filter(function (n) { return String(n[3]).trim().toLocaleUpperCase('tr') === og && (!n[2] || sbN(n[2]) === sb); });
+            var U = UL.filter(function (x) { return String(x.ogr).trim().toLocaleUpperCase('tr') === og; });
+            var x = N.map(function (n) { return notKart(e(n[1]), trTarih(n[0]) + ' · ' + e(n[4]) + ' · ' + e(n[5]), n[6], n[7], n[8], n[9]); }).join('');
+            x += U.map(function (u) { return '<div class="ul-kayit ul-ic' + (u.ulasildi ? ' tamam' : '') + '"><div class="ul-ust"><b>' + e(u.kisi) + (u.veli ? ' (' + e(u.veli) + ')' : '') + '</b><span class="ul-rozet">' + (u.ulasildi ? '✔ Ulaşıldı ' + trTarih(u.ulasildi) : '☎ Ulaşılamadı') + '</span></div><div class="ul-alt">' + trTarih(u.tarih) + '</div>' + (u.not ? '<div class="ul-not">' + e(u.not) + '</div>' : '') + '</div>'; }).join('');
+            dv.innerHTML = x || '<div class="bos" style="padding:8px 0">Bu öğrenci için ' + (d.donem ? 'bu dönemde ' : '') + 'görüşme notu yok.</div>';
+          }
+          dv.style.display = ac ? '' : 'none';
+          var rz = row.querySelector('.rozet'); if (rz) rz.textContent = rz.textContent.replace(/[›▾]$/, ac ? '▾' : '›');
+        });
+      });
       $('dUlas').addEventListener('click', function () { var k = $('dUlasKart'); k.classList.toggle('gizli'); if (!k.classList.contains('gizli')) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     }).catch(function (h) { $('pIcerik').innerHTML += '<div class="kart">' + e(h.message) + '</div>'; });
   }
