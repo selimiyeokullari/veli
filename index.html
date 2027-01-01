@@ -777,6 +777,36 @@ table.pg-mat input { width: 18px; height: 18px; }
 #pmSek { background: #e4e7f2; padding: 4px; border-radius: 14px; gap: 4px; flex-wrap: nowrap; }
 #pmSek button { flex: 1; border: 0; background: transparent; border-radius: 11px; padding: 10px 6px; font-size: 14px; font-weight: 700; color: #5b6285; }
 #pmSek button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
+/* Kurumsal İletişim */
+.ki-sek button { flex: 1 1 18%; }
+.ki-sat { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #eef0f5; padding: 10px 2px; }
+.ki-sat:last-child { border-bottom: 0; }
+.ki-sat > span { display: flex; flex-direction: column; min-width: 0; }
+.ki-sat b { color: #262f6c; font-size: 14.5px; }
+.ki-sat small { color: #7a7f99; font-size: 12px; font-weight: 600; }
+.ki-sat small.ki-muh { color: #8a6100; }
+.ki-sat small.ki-inot { color: #6f42c1; }
+.ki-r { font-style: normal; font-size: 11.5px; font-weight: 800; border-radius: 20px; padding: 3px 9px; white-space: nowrap; flex: none; background: #eef0fb; color: #262f6c; }
+.ki-r.y { background: #e6f4ea; color: #1e7b3a; } .ki-r.m { background: #e7f1ff; color: #1c5fb8; } .ki-r.t { background: #fff4e0; color: #8a6100; } .ki-r.k { background: #fdecec; color: #c62828; } .ki-r.bos { background: #f1f2f6; color: #8a90aa; }
+.ki-form label, .ki-gb label, #kfKesin label, .ki-inotk label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: #5a6080; flex: 1 1 140px; margin-top: 8px; }
+.ki-form input, .ki-form select, .ki-gb input, .ki-gb select, .ki-gb textarea, #kfKesin input, #kfKesin select, .ki-inotk textarea, #kfRan { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #dfe2ee; border-radius: 10px; font-size: 14px; font-family: inherit; margin: 0; }
+.ki-gb { border: 1px solid #e6e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #fafbfd; }
+.ki-gb h4 { margin: 0; color: #262f6c; font-size: 14px; }
+.ki-bilgi { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.ki-bilgi span { background: #f1f2f6; border-radius: 10px; padding: 5px 9px; font-size: 12.5px; color: #5a6080; }
+.ki-bilgi b { color: #262f6c; }
+.ki-inotk { border-left: 4px solid #6f42c1; }
+table.ki-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.ki-tab th, table.ki-tab td { padding: 7px 6px; border-bottom: 1px solid #eef0f5; text-align: right; }
+table.ki-tab th:first-child { text-align: left; }
+table.ki-tab thead th { color: #7a7f99; font-size: 11.5px; }
+table.ki-tab tr.top th, table.ki-tab tr.top td { font-weight: 800; color: #262f6c; border-top: 2px solid #dfe2ee; }
+table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; border-radius: 8px; text-align: right; }
+.ki-kutu { grid-template-columns: repeat(2, 1fr); }
+.ki-kutu .kutu b { font-size: 22px; }
+#kiSek { background: #e4e7f2; padding: 4px; border-radius: 14px; gap: 4px; flex-wrap: nowrap; }
+#kiSek button { flex: 1; border: 0; background: transparent; border-radius: 11px; padding: 10px 4px; font-size: 13px; font-weight: 700; color: #5b6285; }
+#kiSek button.sec { background: #fff; color: #262f6c; box-shadow: 0 1px 4px rgba(38,47,108,.15); }
 </style>
 </head>
 <body>
@@ -953,7 +983,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     $('atolyeEkrani').classList.toggle('gizli', ad !== 'atolye');
     $('zumreEkrani').classList.toggle('gizli', ad !== 'zumre');
     $('olcmeEkrani').classList.toggle('gizli', ad !== 'olcme');
-    $('modlar').classList.toggle('gizli', !(ad === 'form' || ad === 'bulten' || ad === 'atolye' || ad === 'zumre' || ad === 'olcme' || ad === 'panel') || TUR === 'idare' || TUR === 'zumre' || TUR === '');
+    $('modlar').classList.toggle('gizli', !(ad === 'form' || ad === 'bulten' || ad === 'atolye' || ad === 'zumre' || ad === 'olcme' || ad === 'panel') || TUR === 'idare' || TUR === 'zumre' || TUR === 'kurumsal' || TUR === '');
     modlarDuzen(); $('modlar').classList.toggle('statik', ad === 'panel');
     Array.prototype.forEach.call(document.querySelectorAll('#modlar button'), function (b) { b.classList.toggle('secili', b.dataset.m === (ad === 'panel' ? 'kademe' : ad)); });
     $('yukleniyor').classList.add('gizli');
@@ -1033,7 +1063,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     }).catch(function (h) { birak($('kBtn')); bant('kirmizi', guvenli(h.message)); });
   });
   $('mDegistir').addEventListener('click', function () { $('bant').className = 'bant'; ekran('degistirEkrani'); });
-  $('dGeri').addEventListener('click', function () { $('bant').className = 'bant'; ekran(TUR === 'idare' ? 'panel' : (TUR === 'zumre' ? 'zumre' : 'form')); });
+  $('dGeri').addEventListener('click', function () { $('bant').className = 'bant'; ekran(TUR === 'idare' ? 'panel' : (TUR === 'zumre' || TUR === 'kurumsal' ? 'zumre' : 'form')); if (TUR === 'kurumsal') kiBasla(); });
   $('dBtn').addEventListener('click', function () {
     var e1 = $('dEski').value, y1 = $('dYeni1').value, y2 = $('dYeni2').value;
     if (!e1) return bant('kirmizi', 'Mevcut şifrenizi girin.');
@@ -1056,6 +1086,10 @@ table.pg-mat input { width: 18px; height: 18px; }
     $('mKademe').classList.toggle('gizli', !V.kademe);
     $('mOlcme').classList.toggle('gizli', !V.olcmeVar);
     $('mBulten').classList.remove('gizli');
+    if (TUR === 'kurumsal') {   // Kurumsal İletişim hesabı: yalnızca ön kayıt / kayıt yenileme portalı
+      baslikYaz('Kurumsal İletişim'); $('ogretmen').textContent = V.ad; ustAyarla();
+      ekran('zumre'); kiBasla(); return;
+    }
     if (TUR === 'zumre') {   // yalnızca zümre tutanağı kullanan hesap
       baslikYaz('Zümre Tutanağı'); $('ogretmen').textContent = V.ad; ustAyarla();
       ekran('zumre'); zumreYukle(); return;
@@ -1073,6 +1107,16 @@ table.pg-mat input { width: 18px; height: 18px; }
     setTimeout(oncedenBitenler, 1500);
   }
 
+  function kiBasla() {   // Kurumsal İletişim hesabının tek ekranı
+    var el = $('zumreEkrani');
+    if (window.kiAc) window.kiAc(el, null); else el.innerHTML = '<div class="kart">Modül yüklenemedi.</div>';
+    if ($('kiAlt')) { $('kiAlt').classList.remove('gizli'); return; }
+    var alt = document.createElement('div'); alt.id = 'kiAlt';
+    alt.innerHTML = '<div class="secenek" style="margin-top:6px"><button type="button" id="kiSifre">Şifremi değiştir</button><button type="button" id="kiCikis">Çıkış yap</button></div>';
+    el.parentNode.insertBefore(alt, el.nextSibling);
+    $('kiSifre').addEventListener('click', function () { alt.classList.add('gizli'); ekran('degistirEkrani'); });
+    $('kiCikis').addEventListener('click', function () { alt.remove(); anahtarSakla(''); V = null; TUR = ''; baslikYaz(''); girisGoster(); });
+  }
   function ogrMu(dn) { return dn.indexOf('Öğrenci görüşmesi') === 0 || dn === OGR; }
   function ogrKaynak(dn) {
     var m = dn === 'Öğrenci görüşmesi · Mentör';
@@ -3542,6 +3586,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     arama: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     ulas: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3l6 6M21 3l-6 6"/>',
     namaz: '<path d="M15.5 4.5A8 8 0 1 0 19.5 16 6.5 6.5 0 1 1 15.5 4.5z"/>',
+    ki: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
     program: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16M13 13h5M13 16.500h3"/>',
     izin: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9.500 14.500l5 5M14.500 14.500l-5 5"/>',
     gorev: '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M16 8h6M19 5v6"/>',
@@ -3798,7 +3843,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     return h;
   }
   document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'paHafta' && $('apIc')) { apYukle(ev.target.value); } });
-  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar', ulas: 'Ulaşılamayan Veliler', namaz: 'Namaz Yoklaması', takdir: 'Takdir Belgeleri', duyuru: 'Duyurular', gorev: 'Ders Görevlendirme', izin: 'Öğretmen İzni', program: 'Ders Programı ve Nöbet' };
+  var BASLIK = { zumre: 'Zümre Tutanakları', bulten: 'Veli Bülteni', atolye: 'Ders İçi Değerlendirme', arama: 'Veli Aramaları', eksik: 'Eksik Aramalar', ulas: 'Ulaşılamayan Veliler', namaz: 'Namaz Yoklaması', takdir: 'Takdir Belgeleri', duyuru: 'Duyurular', gorev: 'Ders Görevlendirme', izin: 'Öğretmen İzni', program: 'Ders Programı ve Nöbet', ki: 'Kurumsal İletişim' };
   function eksikHtml() {
     var og = (P.ogretmenler || []).filter(function (x) { return x.eksik > 0; })
       .sort(function (a, b) { return ((a.zSira == null ? 99 : a.zSira) - (b.zSira == null ? 99 : b.zSira)) || b.eksik - a.eksik || a.ad.localeCompare(b.ad, 'tr'); });
@@ -3902,6 +3947,7 @@ table.pg-mat input { width: 18px; height: 18px; }
   function altSayfa(k) {
     if (k === 'hafta' || k === 'donem') return gorusmeSayfa(k);
     if (k === 'ulas') return ulasSayfa();
+    if (k === 'ki' && window.kiAc) return window.kiAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     if (k === 'program' && window.programAc) return window.programAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     if (k === 'izin' && window.izinAc) return window.izinAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); });
     if (k === 'gorev' && window.gorevAc) return window.gorevAc($('pIcerik'), function () { OZ = ''; ozetCiz(); window.scrollTo(0, 0); }, '‹ Özet');
@@ -3943,6 +3989,7 @@ table.pg-mat input { width: 18px; height: 18px; }
     if (P.gorev) q.push(['gorev', 'mavi', 'Yerine ders · ek ders takibi', false]);
     if (P.izin) q.push(['izin', 'turuncu', 'İzin girişi · geçmiş izinler', false]);
     if (P.program) q.push(['program', 'mavi', 'Sınıf ve öğretmen programları · nöbet çizelgesi', false]);
+    if (P.ki) q.push(['ki', 'pembe', 'Ön kayıt · kayıt yenileme · rapor', false]);
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2><div class="y-hizli dort">' + q.map(function (x) {
       return '<button type="button" data-oz="' + x[0] + '"><span class="y-hik ' + x[1] + '">' + ik(x[0]) + '</span><span class="y-hmetin"><b>' + BASLIK[x[0]] + '</b><i class="' + (x[3] ? 'uyari' : '') + '">' + e(x[2]) + '</i></span></button>';
     }).join('') + '</div>';
@@ -5548,6 +5595,284 @@ table.pg-mat input { width: 18px; height: 18px; }
       '<div class="pg-bos-l">' + (L.length ? L.map(function (x) { return '<button type="button" data-bos="' + e(x.t) + '" class="' + (x.s === 0 ? 'iyi' : x.s === 1 ? 'orta' : '') + '">' + e(adB(x.t)) + '<small>' + e(adB(x.b.b || '')) + (x.b.k ? ' · ' + e(x.b.k) : '') + '</small></button>'; }).join('') : '<em>Bu saatte boş öğretmen yok.</em>') + '</div>' +
       '<p class="bilgi" style="margin:4px 0 0">Ders programından okunur; programı değiştirmez. Seçince "yerine giren" alanına yazılır.</p></div>';
   };
+})();
+</script>
+<script>
+/* ================= KURUMSAL İLETİŞİM =================
+   Ön Kayıt · Kayıt Yenileme · Bugün aranacaklar · Rapor.
+   Kurumsal İletişim hesapları ve idare kullanır; idare tüm kayıtları görür ve idare notu düşer. */
+(function () {
+  var KI = { el: null, geri: null, geriAd: '', v: null, sek: 'bugun', ara: '', fDurum: '', fSube: '', fKisi: '', duz: null, msj: '' };
+  function adB(a) { return String(a || '').split(' ').map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' '); }
+  function trT(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : (s || ''); }
+  function kopya(o) { return JSON.parse(JSON.stringify(o)); }
+  function sec(id, L, v, bos) { return '<select id="' + id + '">' + (bos != null ? '<option value="">' + e(bos) + '</option>' : '') + L.map(function (x) { var d = Array.isArray(x) ? x : [x, x]; return '<option value="' + e(d[0]) + '"' + (String(d[0]) === String(v || '') ? ' selected' : '') + '>' + e(d[1]) + '</option>'; }).join('') + '</select>'; }
+  function on(sel, f) { Array.prototype.forEach.call(KI.el.querySelectorAll(sel), function (b) { b.addEventListener('click', function (ev) { f(b, ev); }); }); }
+  function val(id) { var x = $(id); return x ? x.value : ''; }
+  var ROZ = { 'Kayıt Oldu': 'y', 'Kayıt Yeniledi': 'y', 'Olumlu': 'm', 'Kayıt Olacak': 'm', 'Değerlendiriyor': 't', 'Kararsız': 't', 'Olumsuz': 'k', 'Kayıt Olmayacak': 'k' };
+  function rozet(d) { return d ? '<i class="ki-r ' + (ROZ[d] || 't') + '">' + e(d) + '</i>' : '<i class="ki-r bos">Görüşülmedi</i>'; }
+  function sonrakiSeviye(s) { var L = KI.v.liste.seviye, i = L.indexOf(s); return i >= 0 && i < L.length - 1 ? L[i + 1] : ''; }
+
+  window.kiAc = function (el, geri, geriAd) {
+    KI.el = el; KI.geri = geri; KI.geriAd = geriAd || '‹ Özet'; KI.duz = null;
+    el.innerHTML = bas() + '<div class="kart bos">Yükleniyor…</div>'; bagGeri();
+    yukle();
+  };
+  function bas() { return KI.geri ? '<button type="button" class="geri" id="kiGeri">' + e(KI.geriAd) + '</button><h2 class="y-bolum" style="margin-top:0">Kurumsal İletişim</h2>' : ''; }
+  function bagGeri() { var g = $('kiGeri'); if (g) g.addEventListener('click', function () { KI.geri(); }); }
+  function yukle() {
+    return api('api=ki&k=' + encodeURIComponent(K)).then(function (v) { KI.v = v; ciz(); })
+      .catch(function (x) { KI.el.innerHTML = bas() + '<div class="kart"><b>Yüklenemedi.</b><br>' + e(x.message) + '</div>'; bagGeri(); });
+  }
+  function kaydet(d, msj) {
+    if (KI.v && KI.v.demo) return Promise.reject(new Error('Demo modunda kayıt yapılmaz.'));
+    return api(null, { islem: 'kiKaydet', k: K, d: d }).then(function (r) { KI.msj = msj || '✓ Kaydedildi.'; return yukle().then(function () { return r; }); });
+  }
+
+  function ciz() {
+    var v = KI.v, h = bas();
+    if (KI.duz) { KI.el.innerHTML = h + (KI.duz.bolum === 'on' ? onForm() : kyForm()); bagGeri(); if (KI.duz.bolum === 'on') onFormBagla(); else kyFormBagla(); window.scrollTo(0, 0); return; }
+    var nb = v.bugunListe.length, S = [['bugun', 'Bugün' + (nb ? ' (' + nb + ')' : '')], ['on', 'Ön Kayıt'], ['ky', 'Kayıt Yenileme'], ['rapor', 'Rapor']];
+    if (v.idare) S.push(['hedef', 'Hedefler']);
+    h += '<div class="pg-tsek ki-sek" id="kiSek">' + S.map(function (x) { return '<button type="button" data-s="' + x[0] + '" class="' + (KI.sek === x[0] ? 'sec' : '') + '">' + e(x[1]) + '</button>'; }).join('') + '</div>';
+    if (KI.msj) { h += '<div class="gv-msj">' + e(KI.msj) + '</div>'; KI.msj = ''; }
+    h += KI.sek === 'bugun' ? bugunHtml() : KI.sek === 'on' ? onListe() : KI.sek === 'ky' ? kyListe() : KI.sek === 'rapor' ? raporHtml() : hedefHtml();
+    KI.el.innerHTML = h; bagGeri();
+    on('#kiSek [data-s]', function (b) { KI.sek = b.dataset.s; KI.ara = ''; KI.fDurum = ''; ciz(); });
+    on('[data-ac]', function (b) { ac(b.dataset.bolum, b.dataset.ac); });
+    if (KI.sek === 'on') onListeBagla(); else if (KI.sek === 'ky') kyListeBagla(); else if (KI.sek === 'hedef') hedefBagla();
+  }
+  function ac(bolum, id) {
+    var v = KI.v, x;
+    if (bolum === 'on') x = id ? v.on.filter(function (y) { return y.id === id; })[0] : { g: [], gorusen: KI_KISI(), tarih: v.bugun };
+    else x = v.ky.filter(function (y) { return y.anahtar === id; })[0];
+    if (!x) return;
+    KI.duz = { bolum: bolum, x: kopya(x) }; ciz();
+  }
+  function KI_KISI() { var a = String(KI.v.ad || '').toLocaleUpperCase('tr'); return KI.v.liste.kisiler.indexOf(a) >= 0 ? a : ''; }
+
+  // ---------- Bugün ----------
+  function bugunHtml() {
+    var L = KI.v.bugunListe;
+    var h = '<div class="kart"><h3>Bugün aranacaklar</h3><p class="bilgi" style="margin:0 0 8px">1. görüşmeden ' + KI.v.liste.araGun[0] + ' gün, sonraki görüşmelerden ' + KI.v.liste.araGun[1] + ' gün sonra tekrar arama; randevusu olanlar randevudan 1 gün önce listelenir. Her sabah görüşmeyi yapan kişiye e-posta da gider.</p>';
+    if (!L.length) return h + '<div class="bos">Bugün aranacak veli yok.</div></div>';
+    var ben = KI_KISI();
+    L = L.slice().sort(function (a, b) { return (b.yapan === ben) - (a.yapan === ben) || (b.gec - a.gec); });
+    return h + L.map(function (x) {
+      return '<button type="button" class="ki-sat" data-ac="' + e(x.id) + '" data-bolum="' + x.bolum + '"><span><b>' + e(String(x.ad).split(' · ').map(function (p, i) { return i && /\d/.test(p) ? p : adB(p); }).join(' · ')) + '</b><small>' + (x.bolum === 'on' ? 'Ön kayıt' : 'Kayıt yenileme') + (x.yapan ? ' · ' + e(adB(x.yapan)) : '') + '</small></span><i class="ki-r ' + (x.gec ? 'k' : 'm') + '">' + e(x.neden) + '</i></button>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- Ön Kayıt ----------
+  function onFiltre() {
+    var a = KI.ara.toLocaleUpperCase('tr');
+    return KI.v.on.filter(function (x) {
+      if (KI.fDurum && (x.durum || 'Görüşülmedi') !== KI.fDurum) return false;
+      if (KI.fKisi && x.gorusen !== KI.fKisi) return false;
+      return !a || (x.ogr + ' ' + x.veli + ' ' + x.tel).toLocaleUpperCase('tr').indexOf(a) >= 0;
+    }).sort(function (a, b) { return String(b.zaman).localeCompare(String(a.zaman)); });
+  }
+  function onListe() {
+    var v = KI.v, L = onFiltre();
+    var h = '<div class="kart"><div class="pg-dug" style="margin-top:0"><button type="button" class="nm-kaydet" id="kiYeni">+ Yeni ön kayıt görüşmesi</button></div>' +
+      '<input type="search" id="kiAra" placeholder="Öğrenci, veli ya da telefon ara" value="' + e(KI.ara) + '" style="margin-top:10px">' +
+      '<div class="pg-sat" style="margin-top:6px">' + sec('kiFD', v.liste.onNetice.concat(['Görüşülmedi']), KI.fDurum, 'Tüm durumlar') + sec('kiFK', v.liste.kisiler.map(function (k) { return [k, adB(k)]; }), KI.fKisi, 'Tüm görüşenler') + '</div></div>';
+    h += '<div class="kart"><h3>Ön kayıtlar <small style="color:#7a7f99;font-weight:600">· ' + L.length + '</small></h3>' + (L.length ? L.map(function (x) {
+      return '<button type="button" class="ki-sat" data-ac="' + e(x.id) + '" data-bolum="on"><span><b>' + e(adB(x.ogr) || '—') + (x.seviye ? ' · ' + e(x.seviye) : '') + '</b><small>' + e(adB(x.veli)) + (x.tel ? ' · ' + e(x.tel) : '') + (x.gorusen ? ' · ' + e(adB(x.gorusen)) : '') + (x.g.length ? ' · ' + x.g.length + ' görüşme' : '') + '</small>' +
+        (x.durum === 'Kayıt Oldu' && x.muhasebe ? '<small class="ki-muh">' + e(x.muhasebe) + '</small>' : '') + (x.idareNot ? '<small class="ki-inot">İdare notu var</small>' : '') + '</span>' + rozet(x.durum) + '</button>';
+    }).join('') : '<div class="bos">Kayıt yok.</div>') + '</div>';
+    return h;
+  }
+  function onListeBagla() {
+    var y = $('kiYeni'); if (y) y.addEventListener('click', function () { ac('on', ''); });
+    var a = $('kiAra'); if (a) a.addEventListener('input', function () { KI.ara = a.value; var p = a.selectionStart; ciz(); var b = $('kiAra'); b.focus(); try { b.setSelectionRange(p, p); } catch (z) {} });
+    ['kiFD', 'kiFK'].forEach(function (id) { var s = $(id); if (s) s.addEventListener('change', function () { if (id === 'kiFD') KI.fDurum = s.value; else KI.fKisi = s.value; ciz(); }); });
+  }
+  function gorusmeBlok(i, y, bolum) {
+    var v = KI.v, n = i + 1;
+    return '<div class="ki-gb"><h4>' + n + '. Görüşme</h4>' +
+      '<div class="pg-sat"><label>Tarih<input type="date" id="kg' + i + 't" value="' + e(y.tarih || '') + '"></label><label>Görüşen' + sec('kg' + i + 'y', v.liste.kisiler.map(function (k) { return [k, adB(k)]; }), y.yapan || KI_KISI(), 'Seçin') + '</label></div>' +
+      (bolum === 'on' ? '<label>Netice' + sec('kg' + i + 'n', v.liste.onNetice, y.netice, 'Seçin') + '</label>' : '') +
+      '<label>Görüşme notu<textarea id="kg' + i + 'o" rows="3">' + e(y.not || '') + '</textarea></label></div>';
+  }
+  function gorusmeOku(n, bolum) {
+    var g = [];
+    for (var i = 0; i < n; i++) { if (!$('kg' + i + 't')) break; g.push({ tarih: val('kg' + i + 't'), yapan: val('kg' + i + 'y'), netice: bolum === 'on' ? val('kg' + i + 'n') : '', not: val('kg' + i + 'o') }); }
+    return g;
+  }
+  function onForm() {
+    var v = KI.v, x = KI.duz.x, g = x.g.length ? x.g : [{ tarih: v.bugun, yapan: KI_KISI() }];
+    var son = g[g.length - 1], bitti = son.netice === 'Kayıt Oldu' || son.netice === 'Olumsuz';
+    var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + (x.id ? 'Ön kayıt · ' + e(adB(x.ogr)) : 'Yeni ön kayıt görüşmesi') + ' ' + rozet(x.durum) + '</h3>' +
+      '<div class="pg-sat"><label>Görüşen kişi' + sec('kfGor', v.liste.kisiler.map(function (k) { return [k, adB(k)]; }), x.gorusen || KI_KISI(), 'Seçin') + '</label><label>Referans türü' + sec('kfRef', v.liste.referans, x.referans, 'Seçin') + '</label></div>' +
+      '<div class="pg-sat"><label>Veli adı soyadı<input id="kfVeli" value="' + e(x.veli || '') + '"></label><label>Veli mesleği<input id="kfMes" value="' + e(x.meslek || '') + '"></label></div>' +
+      '<div class="pg-sat"><label>Telefon<input id="kfTel" type="tel" value="' + e(x.tel || '') + '"></label><label>Görüşülen fiyat<input id="kfFiyat" value="' + e(x.fiyat || '') + '"></label></div>' +
+      '<div class="pg-sat"><label>Öğrenci adı soyadı<input id="kfOgr" value="' + e(x.ogr || '') + '"></label><label>Sınıf seviyesi (' + e(v.yil) + ')' + sec('kfSev', v.liste.seviye, x.seviye, 'Seçin') + '</label></div></div>';
+    h += '<div class="kart" id="kfGorusmeler">' + g.map(function (y, i) { return gorusmeBlok(i, y, 'on'); }).join('') +
+      (g.length < 3 && !bitti ? '<button type="button" class="pg-yukle" id="kfEkle">+ ' + (g.length + 1) + '. görüşmeyi ekle</button>' : '') +
+      (bitti ? '<p class="bilgi">Son netice “' + e(son.netice) + '”: sonraki görüşmeler açılmaz.</p>' : '') +
+      '<label>Veli randevu talebi (varsa)<input type="date" id="kfRan" value="' + e(x.randevu || '') + '"><small class="bilgi" style="font-weight:500">Veli ileri bir tarihte görüşmek isterse o tarihi yazın; 1 gün önce hatırlatma gelir.</small></label></div>';
+    h += '<div class="kart" id="kfKesin"' + (x.durum === 'Kayıt Oldu' ? '' : ' style="display:none"') + '><h3>Kesin kayıt</h3>' +
+      '<div class="pg-sat"><label>Servis' + sec('kfSer', ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil'], x.servis, 'Seçin') + '</label><label>Atanan şube (' + e(v.yil) + ')<input id="kfSube" placeholder="ör. 5-A" value="' + e(x.sube || '') + '"></label></div>' +
+      '<label>Muhasebe' + sec('kfMuh', ['Muhasebe ile görüşülecek', 'Muhasebe ile görüşüldü'], x.muhasebe || 'Muhasebe ile görüşülecek') + '</label></div>';
+    h += idareNotHtml(x, 'on');
+    h += '<div class="pg-dug"><button type="button" class="nm-kaydet" id="kfKay">Kaydet</button>' + (v.idare && x.id ? '<button type="button" class="kir" id="kfSil">Kaydı sil</button>' : '') + '</div>';
+    return h;
+  }
+  function idareNotHtml(x, bolum) {
+    var v = KI.v;
+    if (!v.idare) return x.idareNot ? '<div class="kart ki-inotk"><h3>İdare notu</h3><p style="margin:0">' + e(x.idareNot) + '</p></div>' : '';
+    return '<div class="kart ki-inotk"><h3>İdare notu</h3><textarea id="kfINot" rows="2" placeholder="Kurumsal İletişim ekibinin göreceği not">' + e(String(x.idareNot || '').replace(/ — [^—]*$/, '')) + '</textarea>' +
+      (x.idareNot ? '<small class="bilgi">Kayıtlı: ' + e(x.idareNot) + '</small>' : '') + '<div class="pg-dug"><button type="button" id="kfINK">İdare notunu kaydet</button></div></div>';
+  }
+  function idareNotBagla(bolum, id) {
+    var b = $('kfINK'); if (!b) return;
+    b.addEventListener('click', function () {
+      if (!id) { alert('Önce kaydı kaydedin.'); return; }
+      b.disabled = true; kaydet({ tur: 'idareNot', bolum: bolum, id: id, not: val('kfINot') }, '✓ İdare notu kaydedildi.').then(function () { KI.duz = null; ciz(); }).catch(function (x) { b.disabled = false; alert(x.message); });
+    });
+  }
+  function onFormOku() {
+    var x = KI.duz.x;
+    x.gorusen = val('kfGor'); x.referans = val('kfRef'); x.veli = val('kfVeli'); x.meslek = val('kfMes'); x.tel = val('kfTel'); x.fiyat = val('kfFiyat'); x.ogr = val('kfOgr'); x.seviye = val('kfSev');
+    x.randevu = val('kfRan'); x.servis = val('kfSer'); x.sube = val('kfSube'); x.muhasebe = val('kfMuh');
+    x.g = gorusmeOku(3, 'on');
+    var son = x.g[x.g.length - 1]; x.durum = son ? son.netice : '';
+    return x;
+  }
+  function onFormBagla() {
+    $('kiFGeri').addEventListener('click', function () { KI.duz = null; ciz(); });
+    var ek = $('kfEkle'); if (ek) ek.addEventListener('click', function () { var x = onFormOku(); x.g.push({ tarih: KI.v.bugun, yapan: KI_KISI() }); ciz(); });
+    Array.prototype.forEach.call(KI.el.querySelectorAll('[id^="kg"][id$="n"]'), function (s) { s.addEventListener('change', function () { var x = onFormOku(); $('kfKesin').style.display = x.durum === 'Kayıt Oldu' ? '' : 'none'; }); });
+    $('kfKay').addEventListener('click', function () {
+      var x = onFormOku(), b = $('kfKay'); b.disabled = true; b.textContent = 'Kaydediliyor…';
+      kaydet({ tur: 'on', kayit: x }, '✓ Ön kayıt kaydedildi.').then(function (r) {
+        KI.duz = null; KI.sek = 'on'; ciz();
+        if (x.randevu) return;
+        var y = KI.v.on.filter(function (z) { return z.id === r.id; })[0];
+        if (y && y.durum !== 'Kayıt Oldu' && y.durum !== 'Olumsuz' && confirm('Veli ileri bir tarihte görüşme / randevu talep etti mi? (Tamam: tarih girmek için kaydı açar)')) ac('on', r.id);
+      }).catch(function (z) { b.disabled = false; b.textContent = 'Kaydet'; alert(z.message); });
+    });
+    var sl = $('kfSil'); if (sl) sl.addEventListener('click', function () { if (!confirm('Bu ön kayıt kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')) return; kaydet({ tur: 'sil', id: KI.duz.x.id }, '✓ Kayıt silindi.').then(function () { KI.duz = null; ciz(); }).catch(function (z) { alert(z.message); }); });
+    idareNotBagla('on', KI.duz.x.id);
+  }
+
+  // ---------- Kayıt Yenileme ----------
+  function kyFiltre() {
+    var a = KI.ara.toLocaleUpperCase('tr');
+    return KI.v.ky.filter(function (x) {
+      if (KI.fSube && x.sube !== KI.fSube) return false;
+      if (KI.fDurum && (x.durum || 'Görüşülmedi') !== KI.fDurum) return false;
+      return !a || (x.ogr + ' ' + (x.baba || '')).toLocaleUpperCase('tr').indexOf(a) >= 0;
+    });
+  }
+  function kyListe() {
+    var v = KI.v, L = kyFiltre();
+    var subeler = v.ky.map(function (x) { return x.sube; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var h = '<div class="kart"><input type="search" id="kiAra" placeholder="Öğrenci ya da veli ara" value="' + e(KI.ara) + '">' +
+      '<div class="pg-sat" style="margin-top:6px">' + sec('kiFS', subeler, KI.fSube, 'Tüm şubeler') + sec('kiFD', v.liste.kyDurum.concat(['Görüşülmedi']), KI.fDurum, 'Tüm durumlar') + '</div>' +
+      '<p class="bilgi" style="margin:6px 0 0">Öğrenci, sınıf, şube ve sınıf öğretmeni sistemden gelir (8. sınıflar hariç).</p></div>';
+    h += '<div class="kart"><h3>Öğrenciler <small style="color:#7a7f99;font-weight:600">· ' + L.length + '</small></h3>' + (L.length ? L.map(function (x) {
+      return '<button type="button" class="ki-sat" data-ac="' + e(x.anahtar) + '" data-bolum="ky"><span><b>' + e(adB(x.ogr)) + '</b><small>' + e(x.sube) + (x.ogretmen ? ' · ' + e(adB(x.ogretmen)) : '') + (x.g.length ? ' · ' + x.g.length + ' görüşme' : '') + (x.eski ? ' · listede yok' : '') + '</small>' +
+        (x.durum === 'Kayıt Yeniledi' && x.muhasebe ? '<small class="ki-muh">' + e(x.muhasebe) + '</small>' : '') + (x.idareNot ? '<small class="ki-inot">İdare notu var</small>' : '') + '</span>' + rozet(x.durum) + '</button>';
+    }).join('') : '<div class="bos">Öğrenci yok.</div>') + '</div>';
+    return h;
+  }
+  function kyListeBagla() {
+    var a = $('kiAra'); if (a) a.addEventListener('input', function () { KI.ara = a.value; var p = a.selectionStart; ciz(); var b = $('kiAra'); b.focus(); try { b.setSelectionRange(p, p); } catch (z) {} });
+    ['kiFS', 'kiFD'].forEach(function (id) { var s = $(id); if (s) s.addEventListener('change', function () { if (id === 'kiFS') KI.fSube = s.value; else KI.fDurum = s.value; ciz(); }); });
+  }
+  function kyForm() {
+    var v = KI.v, x = KI.duz.x, g = x.g.length ? x.g : [{ tarih: v.bugun, yapan: KI_KISI() }];
+    var bitti = x.durum === 'Kayıt Olmayacak' || x.durum === 'Kayıt Yeniledi';
+    var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + e(adB(x.ogr)) + ' ' + rozet(x.durum) + '</h3>' +
+      '<div class="ki-bilgi"><span>Sınıf <b>' + e(x.sinif) + '</b></span><span>Şube <b>' + e(x.sube) + '</b></span><span>Sınıf öğretmeni <b>' + e(adB(x.ogretmen) || '—') + '</b></span>' + (x.baba ? '<span>Veli <b>' + e(adB(x.baba)) + '</b></span>' : '') + '</div>' +
+      '<div class="pg-sat"><label>Görüşme durumu' + sec('kyGD', ['Arandı', 'Görüşüldü'], x.gdurum, 'Seçin') + '</label><label>Güncel durum' + sec('kyD', v.liste.kyDurum, x.durum, 'Seçin') + '</label></div>' +
+      '<label id="kySebL"' + (x.durum === 'Kayıt Olmayacak' ? '' : ' style="display:none"') + '>Kayıt yenilememe sebebi' + sec('kySeb', v.liste.sebep, x.sebep, 'Seçin') + '</label></div>';
+    h += '<div class="kart">' + g.map(function (y, i) { return gorusmeBlok(i, y, 'ky'); }).join('') +
+      (g.length < 5 && !bitti ? '<button type="button" class="pg-yukle" id="kfEkle">+ ' + (g.length + 1) + '. görüşmeyi ekle</button>' : '') +
+      (bitti ? '<p class="bilgi">Durum “' + e(x.durum) + '”: sonraki görüşmeler açılmaz.</p>' : '') +
+      '<label>Veli randevu talebi (varsa)<input type="date" id="kfRan" value="' + e(x.randevu || '') + '"><small class="bilgi" style="font-weight:500">1 gün önce hatırlatma gelir.</small></label></div>';
+    h += '<div class="kart" id="kfKesin"' + (x.durum === 'Kayıt Yeniledi' ? '' : ' style="display:none"') + '><h3>Kesin kayıt</h3>' +
+      '<div class="pg-sat"><label>Servis' + sec('kfSer', ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil'], x.servis, 'Seçin') + '</label><label>Atanan şube (' + e(v.yil) + ')<input id="kfSube" placeholder="' + e(sonrakiSeviye(x.sinif === '5 yaş' || x.sinif === '6 yaş' ? x.sinif : x.sinif) ? 'ör. ' + sonrakiSeviye(x.sinif) + '-A' : '') + '" value="' + e(x.yeniSube || '') + '"></label></div>' +
+      '<label>Muhasebe' + sec('kfMuh', ['Muhasebe ile görüşülecek', 'Muhasebe ile görüşüldü'], x.muhasebe || 'Muhasebe ile görüşülecek') + '</label></div>';
+    h += idareNotHtml(x, 'ky');
+    h += '<div class="pg-dug"><button type="button" class="nm-kaydet" id="kfKay">Kaydet</button></div>';
+    return h;
+  }
+  function kyFormOku() {
+    var x = KI.duz.x;
+    x.gdurum = val('kyGD'); x.durum = val('kyD'); x.sebep = val('kySeb'); x.randevu = val('kfRan'); x.servis = val('kfSer'); x.yeniSube = val('kfSube'); x.muhasebe = val('kfMuh');
+    x.g = gorusmeOku(5, 'ky'); return x;
+  }
+  function kyFormBagla() {
+    $('kiFGeri').addEventListener('click', function () { KI.duz = null; ciz(); });
+    var ek = $('kfEkle'); if (ek) ek.addEventListener('click', function () { var x = kyFormOku(); x.g.push({ tarih: KI.v.bugun, yapan: KI_KISI() }); ciz(); });
+    $('kyD').addEventListener('change', function () { var d = val('kyD'); $('kySebL').style.display = d === 'Kayıt Olmayacak' ? '' : 'none'; $('kfKesin').style.display = d === 'Kayıt Yeniledi' ? '' : 'none'; });
+    $('kfKay').addEventListener('click', function () {
+      var x = kyFormOku(), b = $('kfKay');
+      if (!x.g.length && !x.durum) { alert('En az bir görüşme ya da güncel durum girin.'); return; }
+      b.disabled = true; b.textContent = 'Kaydediliyor…';
+      kaydet({ tur: 'ky', kayit: x }, '✓ ' + adB(x.ogr) + ' kaydedildi.').then(function () {
+        KI.duz = null; KI.sek = 'ky'; ciz();
+        if (!x.randevu && x.durum !== 'Kayıt Yeniledi' && x.durum !== 'Kayıt Olmayacak' && confirm('Veli ileri bir tarihte görüşme / randevu talep etti mi? (Tamam: tarih girmek için kaydı açar)')) ac('ky', x.anahtar);
+      }).catch(function (z) { b.disabled = false; b.textContent = 'Kaydet'; alert(z.message); });
+    });
+    idareNotBagla('ky', KI.duz.x.anahtar);
+  }
+
+  // ---------- Rapor ----------
+  function say(L, f) { var m = {}; L.forEach(function (x) { var k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); return m; }
+  function tablo(bas, satirlar, toplam) {
+    return '<table class="ki-tab"><thead><tr>' + bas.map(function (b) { return '<th>' + e(b) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      satirlar.map(function (r) { return '<tr>' + r.map(function (c, i) { return i ? '<td>' + e(c) + '</td>' : '<th>' + e(c) + '</th>'; }).join('') + '</tr>'; }).join('') +
+      (toplam ? '<tr class="top">' + toplam.map(function (c, i) { return i ? '<td>' + e(c) + '</td>' : '<th>' + e(c) + '</th>'; }).join('') + '</tr>' : '') + '</tbody></table>';
+  }
+  function yuzde(a, b) { return b ? '%' + Math.round(a * 100 / b) : '—'; }
+  function raporHtml() {
+    var v = KI.v, S = v.liste.seviye;
+    var yeni = v.on.filter(function (x) { return x.durum === 'Kayıt Oldu'; }), yen = v.ky.filter(function (x) { return x.durum === 'Kayıt Yeniledi'; });
+    var olmaz = v.ky.filter(function (x) { return x.durum === 'Kayıt Olmayacak'; }), aktif = v.ky.filter(function (x) { return !x.eski; });
+    var bekleyen = aktif.filter(function (x) { return x.durum !== 'Kayıt Yeniledi' && x.durum !== 'Kayıt Olmayacak'; });
+    var hedef = v.hedef.reduce(function (a, h) { return a + h.hedef; }, 0), gecen = v.hedef.reduce(function (a, h) { return a + h.gecen; }, 0), top = yeni.length + yen.length;
+    var h = '<div class="kart"><h3>Genel durum · ' + e(v.yil) + '</h3><div class="kutular ki-kutu">' +
+      [[yeni.length, 'Yeni kayıt'], [yen.length, 'Kayıt yenileme'], [top, 'Toplam'], [hedef || '—', 'Hedef'], [hedef ? yuzde(top, hedef) : '—', 'Hedefe ulaşma'], [gecen || '—', 'Geçen sene'], [bekleyen.length, 'Kayıt yenileyecek (bekleyen)'], [olmaz.length, 'Kayıt yenilemeyecek']]
+        .map(function (k) { return '<div class="kutu"><b>' + e(k[0]) + '</b><span>' + e(k[1]) + '</span></div>'; }).join('') + '</div></div>';
+    // sınıf sınıf (gelecek yıl seviyesi)
+    var yS = say(yeni, function (x) { return x.seviye; }), rS = say(yen, function (x) { return sonrakiSeviye(x.sinif); }), tumS = say(aktif, function (x) { return sonrakiSeviye(x.sinif); }), bS = say(bekleyen, function (x) { return sonrakiSeviye(x.sinif); });
+    var satir = S.map(function (s) { var hd = (v.hedef.filter(function (x) { return x.seviye === s; })[0] || {}); var t = (yS[s] || 0) + (rS[s] || 0); return [s, yS[s] || 0, rS[s] || 0, t, hd.hedef || '—', hd.hedef ? yuzde(t, hd.hedef) : '—', tumS[s] ? (rS[s] || 0) + '/' + tumS[s] + ' (' + yuzde(rS[s] || 0, tumS[s]) + ')' : '—', bS[s] || 0]; });
+    h += '<div class="kart"><h3>Sınıf sınıf (' + e(v.yil) + ' seviyesi)</h3><div class="pg-kap">' + tablo(['Sınıf', 'Yeni', 'Yenileme', 'Toplam', 'Hedef', 'Hedefe', 'Yenileme oranı', 'Bekleyen'], satir,
+      ['Toplam', yeni.length, yen.length, top, hedef || '—', hedef ? yuzde(top, hedef) : '—', aktif.length ? yen.length + '/' + aktif.length + ' (' + yuzde(yen.length, aktif.length) + ')' : '—', bekleyen.length]) + '</div><p class="bilgi">Kayıt yenilemede öğrenciler gelecek yılki sınıfına göre sayılır (ör. 4. sınıf öğrencisi 5. sınıfta).</p></div>';
+    var d = say(v.on, function (x) { return x.durum || 'Görüşülmedi'; });
+    h += '<div class="kart"><h3>Ön kayıt raporu</h3>' + tablo(['Durum', 'Adet'], v.liste.onNetice.map(function (s) { return [s, d[s] || 0]; }), ['Toplam görüşme', v.on.length]) + '</div>';
+    var r = say(v.on, function (x) { return x.referans || 'Belirtilmemiş'; });
+    h += '<div class="kart"><h3>Görüşme referans raporu</h3>' + tablo(['Referans', 'Adet'], v.liste.referans.concat(r['Belirtilmemiş'] ? ['Belirtilmemiş'] : []).map(function (s) { return [s, r[s] || 0]; }), ['Toplam', v.on.length]) + '</div>';
+    var kesin = yeni.concat(yen), sv = say(kesin, function (x) { return x.servis || 'Belirtilmemiş'; });
+    h += '<div class="kart"><h3>Kayıt olanların servis durumu</h3>' + tablo(['Servis', 'Adet'], ['Servis kullanacak', 'Servis kullanmayacak', 'Belli değil', 'Belirtilmemiş'].map(function (s) { return [s, sv[s] || 0]; }), ['Toplam kesin kayıt', kesin.length]) + '</div>';
+    var sb = say(olmaz, function (x) { return x.sebep; });
+    if (olmaz.length) h += '<div class="kart"><h3>Kayıt yenilememe sebepleri</h3>' + tablo(['Sebep', 'Adet'], v.liste.sebep.filter(function (s) { return sb[s]; }).map(function (s) { return [s, sb[s]]; }), ['Toplam', olmaz.length]) + '</div>';
+    var muh = kesin.filter(function (x) { return x.muhasebe !== 'Muhasebe ile görüşüldü'; });
+    h += '<div class="kart"><h3>Muhasebe ile görüşülecekler <small style="color:#7a7f99;font-weight:600">· ' + muh.length + '</small></h3>' + (muh.length ? muh.map(function (x) {
+      var on = !!x.id; return '<button type="button" class="ki-sat" data-ac="' + e(on ? x.id : x.anahtar) + '" data-bolum="' + (on ? 'on' : 'ky') + '"><span><b>' + e(adB(x.ogr)) + '</b><small>' + (on ? 'Yeni kayıt · ' + e(x.seviye || '') : 'Kayıt yenileme · ' + e(x.sube)) + (x.sube && on ? ' · ' + e(x.sube) : x.yeniSube ? ' · ' + e(x.yeniSube) : ' · şube atanmadı') + '</small></span><i class="ki-r t">Muhasebe</i></button>';
+    }).join('') : '<div class="bos">Bekleyen yok.</div>') + '</div>';
+    return h;
+  }
+
+  // ---------- Hedefler (idare) ----------
+  function hedefHtml() {
+    var v = KI.v;
+    return '<div class="kart"><h3>Hedefler · ' + e(v.yil) + '</h3><p class="bilgi" style="margin:0 0 8px">Her sınıf seviyesi için toplam kayıt hedefi (yeni + yenileme) ve geçen sene kayıt adedi.</p>' +
+      '<table class="ki-tab"><thead><tr><th>Sınıf</th><th>Hedef</th><th>Geçen sene</th></tr></thead><tbody>' + v.hedef.map(function (h, i) {
+        return '<tr><th>' + e(h.seviye) + '</th><td><input type="number" min="0" id="khH' + i + '" value="' + (h.hedef || '') + '"></td><td><input type="number" min="0" id="khG' + i + '" value="' + (h.gecen || '') + '"></td></tr>';
+      }).join('') + '</tbody></table><div class="pg-dug"><button type="button" class="nm-kaydet" id="khKay">Hedefleri kaydet</button></div></div>';
+  }
+  function hedefBagla() {
+    var b = $('khKay'); if (!b) return;
+    b.addEventListener('click', function () {
+      var L = KI.v.hedef.map(function (h, i) { return { seviye: h.seviye, hedef: +val('khH' + i) || 0, gecen: +val('khG' + i) || 0 }; });
+      b.disabled = true; kaydet({ tur: 'hedef', hedef: L }, '✓ Hedefler kaydedildi.').catch(function (x) { b.disabled = false; alert(x.message); });
+    });
+  }
 })();
 </script>
 </body>
