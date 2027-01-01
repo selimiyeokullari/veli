@@ -820,6 +820,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
 .ki-aile { border: 1px solid #e6e8f0; border-radius: 12px; padding: 8px 10px; margin-top: 8px; background: #fafbfd; }
 .ki-aile > b { color: #262f6c; font-size: 13.5px; }
 .ki-aile-b { margin: 14px 0 0; color: #262f6c; font-size: 14.5px; }
+.ki-eksik { border-color: #d32f2f !important; background: #fff5f5 !important; box-shadow: 0 0 0 2px rgba(211,47,47,.15); }
 #kfKesin textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #dfe2ee; border-radius: 10px; font-size: 14px; font-family: inherit; }
 .ki-sat small.ki-eks { color: #c62828; }
 #kiZt { background: #e4e7f2; padding: 4px; border-radius: 12px; gap: 4px; flex-wrap: nowrap; margin: 0; }
@@ -5784,22 +5785,55 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
   }
   // Kesin kayıt aile bilgileri (anne, baba, telefon, e-posta, TC, ev adresi)
   var AILE = [['ogrTc', 'Öğrenci TC kimlik no', 'tc'], ['anneAd', 'Anne adı soyadı'], ['anneTel', 'Anne telefon', 'tel'], ['anneEposta', 'Anne e-posta', 'eposta'], ['anneTc', 'Anne TC kimlik no', 'tc'],
-    ['babaAd', 'Baba adı soyadı'], ['babaTel', 'Baba telefon', 'tel'], ['babaEposta', 'Baba e-posta', 'eposta'], ['babaTc', 'Baba TC kimlik no', 'tc'], ['adres', 'Ev adresi', 'adres']];
+    ['babaAd', 'Baba adı soyadı'], ['babaTel', 'Baba telefon', 'tel'], ['babaEposta', 'Baba e-posta', 'eposta'], ['babaTc', 'Baba TC kimlik no', 'tc'], ['adres', 'Ev adresi', 'adres'],
+    ['anneMeslek', 'Anne mesleği'], ['anneDurum', 'Anne sağ/vefat', 'durum'], ['babaMeslek', 'Baba mesleği'], ['babaDurum', 'Baba sağ/vefat', 'durum'], ['kaldigi', 'Öğrenci kiminle kalıyor', 'kaldigi'],
+    ['vasiAd', 'Vasi adı soyadı'], ['vasiYakinlik', 'Vasi yakınlığı (ör. dede, teyze)'], ['vasiTel', 'Vasi telefon', 'tel'], ['vasiEposta', 'Vasi e-posta', 'eposta'], ['vasiTc', 'Vasi TC kimlik no', 'tc'], ['vasiMeslek', 'Vasi mesleği']];
+  var AK = {}; AILE.forEach(function (k) { AK[k[0]] = k; });
+  var KALDIGI = ['Anne ve Baba', 'Anne', 'Baba', 'Vasi'];
+  function vasiZorunlu(a) { return a.kaldigi === 'Vasi' || (a.anneDurum === 'Vefat' && a.babaDurum === 'Vefat'); }
+  function aileEksikler(a) {   // sunucudaki kiAileEksikler_ ile aynı kural
+    a = a || {}; var E = [];
+    function z(k) { if (!String(a[k] || '').trim()) E.push(k); }
+    z('ogrTc'); z('kaldigi');
+    ['anne', 'baba'].forEach(function (p) { z(p + 'Ad'); z(p + 'Durum'); if (a[p + 'Durum'] !== 'Vefat') ['Meslek', 'Tel', 'Eposta', 'Tc'].forEach(function (f) { z(p + f); }); });
+    if (vasiZorunlu(a)) ['vasiAd', 'vasiYakinlik', 'vasiMeslek', 'vasiTel', 'vasiEposta', 'vasiTc'].forEach(z);
+    z('adres');
+    return E;
+  }
   function tcGecerli(t) {
     if (!/^[1-9]\d{10}$/.test(t)) return false;
     var d = t.split('').map(Number), tek = d[0] + d[2] + d[4] + d[6] + d[8], cift = d[1] + d[3] + d[5] + d[7];
     return ((tek * 7 - cift) % 10 + 10) % 10 === d[9] && d.slice(0, 10).reduce(function (a, b) { return a + b; }, 0) % 10 === d[10];
   }
   function alan(k, a, on) {
+    if (typeof k === 'string') k = AK[k];
     var v = (a && a[k[0]]) || on[k[0]] || '', id = 'ka_' + k[0], t = k[2];
+    if (t === 'durum') return '<label>' + k[1] + sec(id, ['Sağ', 'Vefat'], v, 'Seçin') + '</label>';
+    if (t === 'kaldigi') return '<label>' + k[1] + sec(id, [['Anne ve Baba', 'Anne ve babasıyla'], ['Anne', 'Yalnız annesiyle'], ['Baba', 'Yalnız babasıyla'], ['Vasi', 'Vasi ile']], v, 'Seçin') + '</label>';
     if (t === 'adres') return '<label style="flex-basis:100%">' + k[1] + '<textarea id="' + id + '" rows="2">' + e(v) + '</textarea></label>';
     return '<label>' + k[1] + '<input id="' + id + '" data-t="' + (t || '') + '"' + (t === 'tc' ? ' inputmode="numeric" maxlength="11" placeholder="11 haneli"' : t === 'tel' ? ' type="tel" inputmode="tel" placeholder="0532 123 45 67"' : t === 'eposta' ? ' type="email" inputmode="email"' : '') + ' value="' + e(v) + '"><small class="ki-fy" id="' + id + '_u"></small></label>';
   }
   function aileHtml(a, on) {
-    return '<h4 class="ki-aile-b">Aile bilgileri</h4><div class="pg-sat">' + alan(AILE[0], a, on) + '</div>' +
-      '<div class="ki-aile"><b>Anne</b><div class="pg-sat">' + AILE.slice(1, 5).map(function (k) { return alan(k, a, on); }).join('') + '</div></div>' +
-      '<div class="ki-aile"><b>Baba</b><div class="pg-sat">' + AILE.slice(5, 9).map(function (k) { return alan(k, a, on); }).join('') + '</div></div>' +
-      '<div class="pg-sat">' + alan(AILE[9], a, on) + '</div>';
+    function f(L) { return L.map(function (k) { return alan(k, a, on); }).join(''); }
+    function ebeveyn(p, bas) {
+      return '<div class="ki-aile"><b>' + bas + '</b><div class="pg-sat">' + f([p + 'Durum', p + 'Ad']) + '</div><div class="pg-sat" id="ka_' + p + 'Detay">' + f([p + 'Meslek', p + 'Tel', p + 'Eposta', p + 'Tc']) + '</div></div>';
+    }
+    return '<h4 class="ki-aile-b">Aile bilgileri <small style="color:#7a7f99;font-weight:600">· kesin kayıt için tümü zorunlu</small></h4><div class="pg-sat">' + f(['ogrTc', 'kaldigi']) + '</div>' +
+      ebeveyn('anne', 'Anne') + ebeveyn('baba', 'Baba') +
+      '<div class="ki-aile" id="ka_vasiK"><b>Vasi <small id="ka_vasiB" style="font-weight:600;color:#7a7f99">(varsa — tercihen)</small></b><div class="pg-sat">' + f(['vasiAd', 'vasiYakinlik', 'vasiMeslek', 'vasiTel', 'vasiEposta', 'vasiTc']) + '</div></div>' +
+      '<div class="pg-sat">' + f(['adres']) + '</div>';
+  }
+  function aileGoster() {   // vefat eden ebeveynin iletişim alanlarını gizle; vasi zorunluysa belirt
+    var a = aileOku();
+    ['anne', 'baba'].forEach(function (p) { var d = $('ka_' + p + 'Detay'); if (d) d.style.display = a[p + 'Durum'] === 'Vefat' ? 'none' : ''; });
+    var vb = $('ka_vasiB'), vk = $('ka_vasiK'); if (vb) { var zr = vasiZorunlu(a); vb.textContent = zr ? '(zorunlu — öğrenci vasi ile kalıyor)' : '(varsa — tercihen)'; vb.style.color = zr ? '#c62828' : '#7a7f99'; vk.style.borderColor = zr ? '#f0b4b4' : ''; }
+    Array.prototype.forEach.call(KI.el.querySelectorAll('.ki-eksik'), function (x) { x.classList.remove('ki-eksik'); });
+  }
+  function aileTamMi() {   // kaydetmeden önce: eksikleri işaretle ve say
+    aileGoster(); var E = aileEksikler(aileOku());
+    E.forEach(function (k) { var x = $('ka_' + k); if (x) x.classList.add('ki-eksik'); });
+    if (E.length) { var ilk = $('ka_' + E[0]); if (ilk) { ilk.focus(); ilk.scrollIntoView({ block: 'center' }); } alert('Kesin kayıt için şu aile bilgileri zorunlu:\n• ' + E.map(function (k) { return AK[k][1]; }).join('\n• ')); }
+    return !E.length;
   }
   function aileKontrol(inp) {
     var t = inp.dataset.t, v = inp.value.trim(), u = $(inp.id + '_u'); if (!u) return true;
@@ -5810,10 +5844,14 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     u.textContent = hata ? '⚠ ' + hata : ''; u.classList.toggle('uyari', !!hata);
     return !hata;
   }
-  function aileBagla() { Array.prototype.forEach.call(KI.el.querySelectorAll('[id^="ka_"][data-t]'), function (i) { i.addEventListener('input', function () { aileKontrol(i); }); i.addEventListener('blur', function () { aileKontrol(i); }); aileKontrol(i); }); }
+  function aileBagla() {
+    Array.prototype.forEach.call(KI.el.querySelectorAll('[id^="ka_"][data-t]'), function (i) { i.addEventListener('input', function () { aileKontrol(i); i.classList.remove('ki-eksik'); }); i.addEventListener('blur', function () { aileKontrol(i); }); aileKontrol(i); });
+    Array.prototype.forEach.call(KI.el.querySelectorAll('select[id^="ka_"]'), function (i) { i.addEventListener('change', aileGoster); });
+    aileGoster();
+  }
   function aileGecerli() { var ok = true, ilk = null; Array.prototype.forEach.call(KI.el.querySelectorAll('[id^="ka_"][data-t]'), function (i) { if (!aileKontrol(i)) { ok = false; ilk = ilk || i; } }); if (ilk) ilk.focus(); return ok; }
   function aileOku() { var o = {}; AILE.forEach(function (k) { var x = $('ka_' + k[0]); if (x) o[k[0]] = x.value.trim(); }); return o; }
-  function aileEksik(x) { var a = x.aile || {}; return ['ogrTc', 'anneAd', 'babaAd', 'adres'].some(function (k) { return !a[k]; }) || (!a.anneTel && !a.babaTel); }
+  function aileEksik(x) { return aileEksikler(x.aile).length > 0; }
   function kisiSec() { var U = KI.v.unvan || {}; return KI.v.liste.kisiler.map(function (k) { return [k, adB(k) + (U[k] ? ' – ' + U[k] : '')]; }); }
   function KI_KISI() { var a = String(KI.v.ad || '').toLocaleUpperCase('tr'); return KI.v.liste.kisiler.indexOf(a) >= 0 ? a : ''; }
 
@@ -5922,6 +5960,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     $('kfKay').addEventListener('click', function () {
       if (!aileKontrol($('kfTel'))) { $('kfTel').focus(); alert('İletişim numarasını kontrol edin.'); return; }
       if ($('kfKesin').style.display !== 'none' && !aileGecerli()) { alert('Aile bilgilerindeki işaretli alanları düzeltin.'); return; }
+      if ($('kfKesin').style.display !== 'none' && !aileTamMi()) return;
       var n = fiyatSayi(val('kfFiyat'));
       if (n && (n < FIYAT_ALT || n > FIYAT_UST) && !confirm('Görüşülen fiyat ' + n.toLocaleString('tr-TR') + ' TL (' + yaziyla(n) + ' lira).\nBu tutar olağan aralığın (' + FIYAT_ALT.toLocaleString('tr-TR') + ' – ' + FIYAT_UST.toLocaleString('tr-TR') + ' TL) dışında. Doğru mu?')) { $('kfFiyat').focus(); return; }
       var x = onFormOku(), b = $('kfKay'); b.disabled = true; b.textContent = 'Kaydediliyor…';
@@ -6013,6 +6052,7 @@ table.ki-tab input { width: 80px; padding: 6px; border: 1px solid #dfe2ee; borde
     aileBagla();
     $('kfKay').addEventListener('click', function () {
       if ($('kfKesin').style.display !== 'none' && !aileGecerli()) { alert('Aile bilgilerindeki işaretli alanları düzeltin.'); return; }
+      if ($('kfKesin').style.display !== 'none' && !aileTamMi()) return;
       var x = kyFormOku(), b = $('kfKay');
       if (!x.g.length && !x.durum) { alert('En az bir görüşme ya da güncel durum girin.'); return; }
       b.disabled = true; b.textContent = 'Kaydediliyor…';
