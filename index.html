@@ -916,6 +916,18 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
 .ot-sil { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.08); font-size: 12px; cursor: pointer; }
 .ot-sh .ot-sil { width: 30px; height: 30px; background: #fde8e8; color: #c92a2a !important; }
 .ot-f [hidden] { display: none !important; }
+
+/* Öğretmen ana sayfası: Günün Nöbetçileri */
+.y-nbg { padding: 10px 12px !important; margin-bottom: 10px; }
+.y-nbg-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.y-nbg-bas b { font-size: 12.5px; color: #262f6c; } .y-nbg-bas > span { font-size: 12px; color: #7a7f99; font-weight: 600; }
+.y-nbg-seg { display: inline-flex; background: #f1f3fa; border-radius: 9px; padding: 2px; }
+.y-nbg-seg button { border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 700; color: #5a6080; padding: 4px 10px; border-radius: 7px; cursor: pointer; }
+.y-nbg-seg button.sec { background: #262f6c; color: #fff; }
+.y-nbg-iz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.y-nbg-iz > div { background: #f4f5fb; border-radius: 8px; padding: 5px 7px; min-width: 0; }
+.y-nbg-iz small { display: block; font-size: 10px; font-weight: 700; color: #7a7f99; }
+.y-nbg-iz b { display: block; font-size: 11.5px; font-weight: 700; color: #262f6c; line-height: 1.2; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -3129,8 +3141,26 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
   }
   function git(m) { var b = document.querySelector('#modlar button[data-m="' + m + '"]'); if (b && !b.classList.contains('gizli')) b.click(); }
 
+  var NBG = { vakit: null };
+  function nobetGunHtml(N) {   // Günün Nöbetçileri: 13.00'e kadar sabah, sonra öğle; dokunarak diğerine geçilir
+    if (!N) return '';
+    var ogle = NBG.vakit ? NBG.vakit === 'ogle' : new Date().getHours() >= 13;
+    var h = '<div class="kart y-nbg" id="yNbg"><div class="y-nbg-bas"><b>🛡️ Günün Nöbetçileri</b>';
+    if (N.tatil || !N.yerler.length) return h + '<span>' + e(N.tatil || 'Nöbet yok') + '</span></div></div>';
+    h += '<span class="y-nbg-seg"><button type="button" data-nbv="sabah" class="' + (ogle ? '' : 'sec') + '">Sabah</button><button type="button" data-nbv="ogle" class="' + (ogle ? 'sec' : '') + '">Öğle</button></span></div>';
+    return h + '<div class="y-nbg-iz">' + N.yerler.map(function (y) {
+      var ad = ogle ? y.ogle : y.sabah;
+      return '<div><small>' + e(y.yer) + '</small><b>' + (ad ? e(ad) : '—') + '</b></div>';
+    }).join('') + '</div></div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('#yNbg [data-nbv]'); if (!b) return;
+    NBG.vakit = b.dataset.nbv; var k = $('yNbg'), D = window.__anaVeri; if (k && D) k.outerHTML = nobetGunHtml(D.nobetGun);
+  });
   function anaCiz(d) {
     $('ogretmen').textContent = (d.ad || '') + (d.gorevler && d.gorevler.length ? ' · ' + d.gorevler.join(' · ') : '');
+    window.__anaVeri = d;
+    NBG.vakit = null;   // her girişte saate göre (13.00 öncesi sabah, sonrası öğle)
     $('yTarih').innerHTML = ik('takvim') + uzunTarih(d.bugun); ustAyarla();
     var h = '', fark = d.gorusme.buAy - d.gorusme.gecenAy;
     // Nöbet hatırlatması: nöbetin olduğu gün en üstte
@@ -3138,6 +3168,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     var nobS = d.nobet || [];
     if (nobS.length) h += '<div class="y-nobet" role="alert"><span class="y-nobet-ik">' + ik('nobet') + '</span><div><small>Nöbet Hatırlatması</small><b>Bugün nöbetçisiniz</b><span>' +
       nobS.map(function (n) { return e(n.yer) + ' · ' + e(n.vakit) + ' nöbeti'; }).join('<br>') + '</span></div></div>';
+    h += nobetGunHtml(d.nobetGun);
     // Eksik işlerim
     if (d.eksik.length) {
       h += '<h2 class="y-bolum">Eksik İşlerim</h2><div class="kart y-liste">' + d.eksik.map(function (x) {
@@ -4241,7 +4272,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     q.push(['olay', 'turuncu', 'Tutanaklar · öğrenci geçmişi · PDF', false]);
     var qz = q.map(function (x) { return x[0]; }), iz = qz.indexOf('zumre'), ia = qz.indexOf('atolye');
     if (iz >= 0 && ia >= 0) { var t = q[iz]; q[iz] = q[ia]; q[ia] = t; }   // Ders İçi Değerlendirme başa, Zümre Tutanakları onun yerine
-    h += nobetGunHtml();
+    NBV = null; h += nobetGunHtml();
     h += '<h2 class="y-bolum">Hızlı İşlemler</h2>';
     if (P.program) h += '<div class="y-hizli dort" style="grid-template-columns:1fr;margin-bottom:10px"><button type="button" data-oz="program"><span class="y-hik mavi">' + ik('program') + '</span><span class="y-hmetin"><b>' + BASLIK.program + '</b><i>Sınıf ve öğretmen programları · nöbet çizelgesi</i></span></button></div>';
     h += '<div class="y-hizli dort">' + q.map(function (x) {
@@ -4253,20 +4284,24 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     });
   };
   var NB_ZAMAN = null;
-  function nobetGunHtml() {   // 13.00'e kadar sabah, sonra öğle nöbetçileri
+  var NBV = null;   // kullanıcı Sabah/Öğle seçtiyse o; yoksa saate göre
+  function nobetGunHtml() {   // girişte 13.00'e kadar sabah, sonra öğle nöbetçileri; düğmeyle diğerine geçilir
     var N = P.nobetGun; if (!N) return '';
-    var t = new Date(), ogle = t.getHours() >= 13;
+    var t = new Date(), ogle = NBV ? NBV === 'ogle' : t.getHours() >= 13;
     clearTimeout(NB_ZAMAN);
-    if (!ogle) { var hedef = new Date(t); hedef.setHours(13, 0, 5, 0); NB_ZAMAN = setTimeout(function () { if (!OZ && $('nbGun')) ozetCiz(); }, hedef - t); }
-    var vk = N.tatil ? e(N.tatil) : ogle ? 'Öğle' : 'Sabah';
-    var h = '<div class="kart" id="nbGun" style="padding:10px 12px;margin-bottom:6px"><div style="font-size:12px;font-weight:800;color:#262f6c;margin-bottom:6px">🛡️ Günün Nöbetçileri <span style="color:#7a7f99;font-weight:600">· ' + vk + '</span></div>';
-    if (N.tatil || !N.yerler.length) return h.replace('margin-bottom:6px"><div', 'margin-bottom:6px"><div') + '</div>';
-    h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + N.yerler.map(function (y) {
+    if (!NBV && t.getHours() < 13) { var hedef = new Date(t); hedef.setHours(13, 0, 5, 0); NB_ZAMAN = setTimeout(function () { var k = $('nbGun'); if (k) k.outerHTML = nobetGunHtml(); }, hedef - t); }
+    var h = '<div class="kart y-nbg" id="nbGun"><div class="y-nbg-bas"><b>🛡️ Günün Nöbetçileri</b>';
+    if (N.tatil || !N.yerler.length) return h + '<span>' + e(N.tatil || 'Nöbet yok') + '</span></div></div>';
+    h += '<span class="y-nbg-seg"><button type="button" data-nbi="sabah" class="' + (ogle ? '' : 'sec') + '">Sabah</button><button type="button" data-nbi="ogle" class="' + (ogle ? 'sec' : '') + '">Öğle</button></span></div>';
+    return h + '<div class="y-nbg-iz">' + N.yerler.map(function (y) {
       var ad = ogle ? y.ogle : y.sabah;
-      return '<div style="background:#f4f5fb;border-radius:8px;padding:5px 7px;min-width:0"><div style="font-size:10px;font-weight:700;color:#7a7f99">' + e(y.yer) + '</div><div style="font-weight:700;color:#262f6c;font-size:11.5px;line-height:1.2">' + (ad ? e(ad) : '—') + '</div></div>';
+      return '<div><small>' + e(y.yer) + '</small><b>' + (ad ? e(ad) : '—') + '</b></div>';
     }).join('') + '</div></div>';
-    return h;
   }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('#nbGun [data-nbi]'); if (!b) return;
+    NBV = b.dataset.nbi; var k = $('nbGun'); if (k) k.outerHTML = nobetGunHtml();
+  });
   function aramaKutuHtml() {
     var o = P.ozet;
     return '<div class="kutular">' +
