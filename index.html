@@ -4075,8 +4075,8 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     if (d.guncel && !d.tamamlandi) h += '<div class="ap-uyari">⏳ Hafta henüz tamamlanmadı; sonuçlar şu ana kadar girilen puanlara göredir. Kesin sonuçlar haftanın son dersinden sonra oluşur.</div>';
     if (SON.length) h += '<div class="ap-sn-ust">' + (hs.length ? '🏆 <b>Haftanın Sınıfı:</b> ' + hs.map(function (x) { return e(x.sinif); }).join(', ') + ' <span>(sınıf oranı %' + Math.round(O.haftaninSinifi * 100) + ' ve üzeri · özel ikram)</span>' : 'Bu hafta <b>Haftanın Sınıfı</b> seçilmedi <span>(sınıf oranı %' + Math.round(O.haftaninSinifi * 100) + ' ve üzeri olmalı)</span>') + '</div>';
     var BK = AP.etut && AP.etut.hafta === d.hafta ? AP.etut.bekleyen : null;
-    if (BK && BK.length) h += '<div class="ap-grup et-bek"><div class="ap-grup-bas">⏳ Bekleyen ödül etütleri <small>' + BK.length + ' öğrenci · önceki haftalar</small></div>' +
-      '<p class="et-ip">Önceki haftalarda ödül kazanıp henüz etüde girmediği işaretlenmemiş öğrenciler. Telafi etüdüne girince işaretleyin.</p>' +
+    if (BK && BK.length) h += '<div class="ap-grup et-bek"><div class="ap-grup-bas">⏳ Bekleyen ödül etütleri <small>' + BK.length + ' öğrenci</small></div>' +
+      '<p class="et-ip">Puanlaması tamamlanan haftalarda ödül kazanıp henüz etüde girdiği işaretlenmemiş öğrenciler. Etüde girince işaretleyin.</p>' +
       BK.map(function (o) {
         return '<div class="et-sat"><button type="button" class="et-kutu" data-eh="' + e(o.hafta) + '" data-ea="' + e(o.ad) + '" data-es="' + e(o.sube) + '" data-eo="' + e(o.odul) + '" aria-label="' + e(o.ad) + ' ödül etüdüne girdi"></button>' +
           '<span>' + e(o.ad) + ' <i>' + e(o.sube) + '</i><em class="et-tarih">' + e(o.hafta) + ' · ' + e(o.odul) + '</em></span><b>' + apSayi(o.puan) + '</b></div>';
