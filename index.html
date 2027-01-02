@@ -928,6 +928,59 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
 .y-nbg-iz > div { background: #f4f5fb; border-radius: 8px; padding: 5px 7px; min-width: 0; }
 .y-nbg-iz small { display: block; font-size: 10px; font-weight: 700; color: #7a7f99; }
 .y-nbg-iz b { display: block; font-size: 11.5px; font-weight: 700; color: #262f6c; line-height: 1.2; overflow-wrap: anywhere; }
+
+/* ===== Rehberlik Randevu Çizelgesi ===== */
+.rv-tema .kart { border-radius: 18px; }
+.rv-hnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rv-hnav b { color: #262f6c; font-size: 15px; }
+.rv-hnav button { border: 0; background: #eef0fb; color: #262f6c; width: 38px; height: 34px; border-radius: 10px; font-size: 20px; font-weight: 800; }
+.rv-izgara { display: grid; grid-template-columns: 22px repeat(5, 1fr); gap: 4px; }
+.rv-hc { border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 800; color: #5a6080; padding: 4px 0; border-radius: 10px; line-height: 1.1; }
+.rv-hc small { display: block; font-size: 10px; font-weight: 600; color: #8a90aa; }
+.rv-gb.sec { background: #262f6c; color: #fff; } .rv-gb.sec small { color: #d7dbf3; }
+.rv-gb.bugun:not(.sec) { box-shadow: inset 0 0 0 2px #ef5488; }
+.rv-no { font-size: 11px; font-weight: 800; color: #8a90aa; display: flex; align-items: center; justify-content: center; }
+.rv-hu { border: 0; height: 26px; border-radius: 7px; background: #f1f3fa; font: inherit; font-size: 12px; font-weight: 800; color: #fff; }
+.rv-hu.sec { outline: 2px solid #26305f33; }
+.rv-hu.dolu { background: #ef5488; } .rv-hu.sabit { background: #f6d5dc; color: #a23a55; } .rv-hu.kap { background: repeating-linear-gradient(45deg,#eceef5,#eceef5 4px,#f7f8fc 4px,#f7f8fc 8px); }
+.rv-lej { display: flex; gap: 12px; justify-content: center; margin-top: 8px; font-size: 11px; color: #7a7f99; }
+.rv-lej i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #f1f3fa; margin-right: 4px; vertical-align: -1px; }
+.rv-lej i.dolu { background: #ef5488; } .rv-lej i.sabit { background: #f6d5dc; }
+.rv-gun h3 small { color: #7a7f99; font-weight: 600; font-size: 12.5px; }
+.rv-sat { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #eef0f7; align-items: flex-start; }
+.rv-sat:first-of-type { border-top: 0; }
+.rv-saat { width: 74px; flex: none; } .rv-saat b { display: block; font-size: 13px; color: #262f6c; } .rv-saat small { font-size: 11px; color: #8a90aa; }
+.rv-ic { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.rv-sb { background: #fdecef; color: #a23a55; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; font-weight: 700; }
+.rv-r { text-align: left; border: 0; border-left: 4px solid #ef5488; background: #fff2f6; border-radius: 10px; padding: 7px 10px; font-family: inherit; cursor: pointer; }
+.rv-r b { display: block; font-size: 13px; color: #1d2240; } .rv-r small { display: block; font-size: 11.5px; color: #7a7f99; margin-top: 1px; }
+.rv-r.d-y { border-left-color: #16a36a; background: #ebfaf2; } .rv-r.d-g { border-left-color: #e03131; background: #fff0f0; }
+.rv-r.d-e { border-left-color: #f59f00; background: #fff8e6; } .rv-r.d-i { border-left-color: #adb5bd; background: #f3f4f7; opacity: .7; }
+.rv-r.d-i b { text-decoration: line-through; }
+.rv-ekle { align-self: flex-start; border: 1.5px dashed #c9cde3; background: #fff; color: #8a90aa; border-radius: 10px; padding: 4px 14px; font-size: 16px; font-weight: 800; }
+.rv-tur { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rv-tur button, .rv-subeler button, .rv-ogr button, .rv-dur button { border: 2px solid #e6e9f4; background: #fff; border-radius: 12px; padding: 9px 8px; font: inherit; font-weight: 700; font-size: 13px; color: #3a4066; cursor: pointer; }
+.rv-tur button.sec, .rv-subeler button.sec, .rv-ogr button.sec { border-color: #ef5488; background: #fff2f6; color: #c2255c; }
+.rv-subeler { display: flex; flex-wrap: wrap; gap: 6px; } .rv-subeler button { padding: 7px 11px; }
+.rv-ogr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rv-ogr button { text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 12.5px; }
+.rv-ogr button i { font-style: normal; background: #e9fbf2; color: #0f7a50; border-radius: 999px; padding: 1px 7px; font-size: 11px; }
+.rv-uyari { background: #fff8e6; border-left: 4px solid #f59f00; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: #7a5200; margin-top: 8px; }
+.rv-kaydet { display: block; width: 100%; border: 0; border-radius: 14px; padding: 13px; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(120deg, #ef5488, #262f6c); margin: 0 0 12px; font-family: inherit; }
+.rv-kaydet:disabled { opacity: .6; }
+.rv-bilgi { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #5a6080; font-size: 13px; }
+.rv-not { background: #f7f8fc; border-radius: 12px; padding: 9px 11px; margin-top: 8px; }
+.rv-dur { display: flex; flex-wrap: wrap; gap: 6px; } .rv-dur button { padding: 7px 11px; }
+.rv-dur button.sec.d-p { background: #ef5488; border-color: #ef5488; color: #fff; } .rv-dur button.sec.d-y { background: #16a36a; border-color: #16a36a; color: #fff; }
+.rv-dur button.sec.d-g { background: #e03131; border-color: #e03131; color: #fff; } .rv-dur button.sec.d-e { background: #f59f00; border-color: #f59f00; color: #fff; }
+.rv-dur button.sec.d-i { background: #868e96; border-color: #868e96; color: #fff; }
+.rv-gec { padding: 6px 0; border-top: 1px solid #eef0f7; font-size: 13px; } .rv-gec small { display: block; color: #7a7f99; }
+.rv-msj { background: #e9fbf2 !important; color: #0f7a50; font-weight: 700; }
+.rv-f label { display: block; }
+
+.rv-hu.sabit { background: #a23a55 !important; color: #fff !important; font-size: 9.5px !important; letter-spacing: -.2px; }
+.rv-lej i.sabit { background: #a23a55; }
+.rv-sb small { display: block; font-size: 10.5px; font-weight: 600; color: #c0687f; margin-top: 1px; }
 </style>
 </head>
 <body>
@@ -3195,6 +3248,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     if (d.gorev) q.push(['gorev', 'gorev', 'Ders Görevlendirme', 'mavi']);
     if (d.program === 'tam') q.push(['programtum', 'takvim', 'Ders Programı ve Nöbet', 'mavi']);   // rehber: idare gibi, yalnızca görüntüleme
     else if (d.program) q.push(['programim', 'takvim', 'Ders Programım', 'mavi']);
+    if (d.randevu) q.push(['randevu', 'takvim', 'Randevu Çizelgesi', 'pembe']);   // yalnızca rehberlik (Fatma Bulut)
     q.push(['olay', 'olay', 'Olay Tutanağı', 'turuncu']);
     if (d.vbs) {   // VBS ön izlemesi: yalnızca demo öğretmen modunda
       q.push(['vbs-yoklama', 'yoklama', 'Yoklama', 'mavi'], ['vbs-odev', 'odev', 'Ödev', 'pembe']);
@@ -3270,6 +3324,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
         else if (g === 'aramalar') aramalarCiz(d);
         else if (g === 'programtum' && window.programAc) window.programAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if ((g === 'programim' || g === 'nobetlerim') && window.programimAc) window.programimAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, g === 'nobetlerim' ? 'nobet' : 'ders');
+        else if (g === 'randevu' && window.randevuAc) { window.randevuAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa'); window.scrollTo(0, 0); }
         else if (g === 'olay' && window.olayAc) { window.olayAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa'); window.scrollTo(0, 0); }
         else if (g === 'gorev' && window.gorevAc) window.gorevAc($('anaEkrani'), function () { anaCiz(d); window.scrollTo(0, 0); }, '‹ Ana sayfa');
         else if (g.indexOf('vbs-') === 0 && window.vbsAc) window.vbsAc(g.slice(4), function () { anaCiz(d); window.scrollTo(0, 0); });
@@ -6663,6 +6718,174 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     }
     $('otKay').addEventListener('click', function () { kaydet('kaydet'); });
     $('otTas').addEventListener('click', function () { kaydet('taslak'); });
+  }
+})();
+</script>
+<script>
+/* ================= REHBERLİK RANDEVU ÇİZELGESİ =================
+   Yalnızca rehber öğretmen (Fatma Bulut). Hafta → gün → ders; öğrenci, veli, mentör öğretmen görüşmesi. */
+(function () {
+  var R = { el: null, geri: null, geriAd: '', v: null, hafta: null, gun: 0, form: null, ac: null, msj: '', sube: '' };
+  var GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'], GK = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
+  var TUR = [['Öğrenci', '🧑‍🎓'], ['Veli', '👨‍👩‍👧'], ['Mentör öğretmen', '👩‍🏫'], ['Diğer', '📝']];
+  var DURUM = { 'Planlandı': 'p', 'Yapıldı': 'y', 'Gelmedi': 'g', 'Ertelendi': 'e', 'İptal': 'i' };
+  function adB(a) { return String(a || '').split(' ').map(function (w) { return w.charAt(0) + w.slice(1).toLocaleLowerCase('tr'); }).join(' '); }
+  function on(sel, f) { Array.prototype.forEach.call(R.el.querySelectorAll(sel), function (b) { b.addEventListener('click', function (ev) { f(b, ev); }); }); }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function gunTarih(i) { var d = new Date(R.hafta + 'T12:00:00'); d.setDate(d.getDate() + i); return iso(d); }
+  function trK(s) { var p = s.split('-'); return p[2] + '.' + p[1]; }
+  function pazartesi(s) { var d = new Date(s + 'T12:00:00'), g = d.getDay(); d.setDate(d.getDate() - (g === 0 ? 6 : g - 1)); return iso(d); }
+
+  window.randevuAc = function (el, geri, geriAd) {
+    R.el = el; R.geri = geri; R.geriAd = geriAd || '‹ Ana sayfa'; R.form = null; R.ac = null;
+    el.innerHTML = bas() + '<div class="kart bos">Yükleniyor…</div>'; bagGeri(); yukle(true);
+  };
+  function bas() { return '<button type="button" class="geri" id="rvGeri">' + e(R.geriAd) + '</button><h2 class="y-bolum" style="margin-top:0">Randevu Çizelgesi</h2>'; }
+  function bagGeri() { var b = $('rvGeri'); if (b) b.addEventListener('click', function () { if (R.form || R.ac) { R.form = null; R.ac = null; ciz(); window.scrollTo(0, 0); } else R.geri(); }); }
+  function yukle(ilk) {
+    return api('api=randevu&k=' + encodeURIComponent(K)).then(function (v) {
+      R.v = v;
+      if (ilk || !R.hafta) {
+        var b = v.bugun, d = new Date(b + 'T12:00:00').getDay();
+        if (d === 0 || d === 6) { var n = new Date(b + 'T12:00:00'); n.setDate(n.getDate() + (d === 6 ? 2 : 1)); b = iso(n); }
+        R.hafta = pazartesi(b); R.gun = Math.max(0, Math.min(4, new Date(b + 'T12:00:00').getDay() - 1));
+      }
+      ciz();
+    }).catch(function (x) { R.el.innerHTML = bas() + '<div class="kart"><b>Yüklenemedi.</b><br>' + e(x.message) + '</div>'; bagGeri(); });
+  }
+  function gonder(d) { if (R.v && R.v.demo) return Promise.reject(new Error('Demo modunda kayıt yapılmaz.')); return api(null, { islem: 'randevuKaydet', k: K, d: d }); }
+  function ciz() {
+    var h = bas();
+    if (R.msj) { h += '<div class="kart rv-msj">' + e(R.msj) + '</div>'; R.msj = ''; }
+    h += R.form ? formHtml() : R.ac ? detayHtml() : haftaHtml();
+    R.el.innerHTML = '<div class="rv-tema">' + h + '</div>'; bagGeri();
+    if (R.form) formBagla(); else if (R.ac) detayBagla(); else haftaBagla();
+  }
+
+  // ---------- Hafta / gün görünümü ----------
+  function randevular(t, x) { return R.v.kayitlar.filter(function (r) { return r.tarih === t && (x == null || r.x === x); }).sort(function (a, b) { return a.x - b.x; }); }
+  function kisaAd(m) { var w = String(m || '').split(/\s+/); return /^\d-[A-Z]$/.test(w[0]) ? w[0] : adB(w[0]).slice(0, 5); }
+  function sabit(g, x) { return R.v.sabit.filter(function (s) { return s.d === g && s.x === x; }); }
+  function kimMetin(r) {
+    if (r.tur === 'Mentör öğretmen') return adB(r.kisi) + (r.sube ? ' · ' + r.sube : '');
+    if (r.tur === 'Diğer') return adB(r.kisi) || r.not;
+    return (r.sube ? r.sube + ' ' : '') + adB(r.ogrenci) + (r.tur === 'Veli' ? ' (veli)' : '');
+  }
+  function haftaHtml() {
+    var v = R.v, S = v.saatler, bg = v.bugun;
+    var h = '<div class="kart rv-hafta"><div class="rv-hnav"><button type="button" data-hf="-1">‹</button><b>' + trK(gunTarih(0)) + ' – ' + trK(gunTarih(4)) + '</b><button type="button" data-hf="1">›</button></div>';
+    h += '<div class="rv-izgara"><div class="rv-hc"></div>' + GK.map(function (g, i) { var t = gunTarih(i); return '<button type="button" class="rv-hc rv-gb' + (i === R.gun ? ' sec' : '') + (t === bg ? ' bugun' : '') + '" data-gun="' + i + '">' + g + '<small>' + trK(t) + '</small></button>'; }).join('');
+    S.forEach(function (s) {
+      h += '<div class="rv-no">' + s.no + '</div>';
+      for (var i = 0; i < 5; i++) {
+        var t = gunTarih(i), rr = randevular(t, s.x).filter(function (r) { return r.durum !== 'İptal'; }), sb = sabit(i, s.x), kap = v.tatil[t];
+        var c = kap ? 'kap' : rr.length ? 'dolu' : sb.length ? 'sabit' : '';
+        h += '<button type="button" class="rv-hu ' + c + (i === R.gun ? ' sec' : '') + '" data-gun="' + i + '" data-x="' + s.x + '">' + (rr.length ? rr.length : sb.length ? e(sb[0].k || kisaAd(sb[0].metin)) : '') + '</button>';
+      }
+    });
+    h += '</div><div class="rv-lej"><span><i class="dolu"></i>Randevu</span><span><i class="sabit"></i>Ders / toplantı</span><span><i></i>Boş</span></div></div>';
+    var t = gunTarih(R.gun), kap = v.tatil[t];
+    h += '<div class="kart rv-gun"><h3>' + GUN[R.gun] + ' <small>' + trK(t) + (t === bg ? ' · Bugün' : '') + '</small></h3>';
+    if (kap) h += '<div class="bilgi" style="margin-bottom:6px">⚠️ ' + e(kap) + ' — ders yapılmıyor.</div>';
+    h += S.map(function (s) {
+      var sb = sabit(R.gun, s.x), rr = randevular(t, s.x);
+      return '<div class="rv-sat"><div class="rv-saat"><b>' + s.no + '. ders</b><small>' + e(s.bas) + '–' + e(s.bit) + '</small></div><div class="rv-ic">' +
+        sb.map(function (x) { return '<div class="rv-sb">🔒 ' + e(x.k ? x.metin : adB(x.metin)) + '<small>Her hafta · dolu</small></div>'; }).join('') +
+        rr.map(function (r) { return '<button type="button" class="rv-r d-' + (DURUM[r.durum] || 'p') + '" data-rv="' + e(r.id) + '"><b>' + e(kimMetin(r)) + '</b><small>' + e(r.tur) + (r.durum !== 'Planlandı' ? ' · ' + e(r.durum) : '') + (r.not ? ' · ' + e(r.not.slice(0, 40)) : '') + '</small></button>'; }).join('') +
+        (sb.length ? '' : '<button type="button" class="rv-ekle" data-ek="' + s.x + '">＋</button>') + '</div></div>';
+    }).join('') + '</div>';
+    var hs = []; for (var i = 0; i < 5; i++) hs = hs.concat(randevular(gunTarih(i)).filter(function (r) { return r.durum !== 'İptal'; }));
+    h += '<p class="bilgi" style="text-align:center">Bu hafta ' + hs.length + ' randevu · ' + hs.filter(function (r) { return r.durum === 'Yapıldı'; }).length + ' görüşme yapıldı</p>';
+    return h;
+  }
+  function haftaBagla() {
+    on('[data-hf]', function (b) { var d = new Date(R.hafta + 'T12:00:00'); d.setDate(d.getDate() + 7 * Number(b.dataset.hf)); R.hafta = iso(d); ciz(); });
+    on('[data-gun]', function (b) {
+      R.gun = Number(b.dataset.gun); ciz();
+      if (b.dataset.x != null) { var t = R.el.querySelector('[data-ek="' + b.dataset.x + '"]'); if (t) t.closest('.rv-sat').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    });
+    on('[data-ek]', function (b) { yeniForm(gunTarih(R.gun), Number(b.dataset.ek)); });
+    on('[data-rv]', function (b) { R.ac = b.dataset.rv; ciz(); window.scrollTo(0, 0); });
+  }
+  function yeniForm(t, x) { R.form = { tarih: t, x: x, tur: 'Öğrenci', sube: R.sube || '', ogrenci: '', kisi: '', not: '' }; ciz(); window.scrollTo(0, 0); }
+
+  // ---------- Form ----------
+  function subeler() {
+    var m = {}; R.v.ogrenciler.forEach(function (o) { m[o[0]] = 1; });
+    var sira = function (s) { var y = String(s).match(/^(\d)\s*YAŞ/i); return y ? Number(y[1]) - 10 : Number(String(s).charAt(0)) || 99; };
+    return Object.keys(m).sort(function (a, b) { var A = sira(a), B = sira(b); var oa = A >= 5 ? 0 : 1, ob = B >= 5 ? 0 : 1; return oa - ob || A - B || a.localeCompare(b, 'tr'); });
+  }
+  function formHtml() {
+    var f = R.form, S = R.v.saatler;
+    var h = '<div class="kart rv-f"><h3>' + (f.id ? 'Randevuyu düzenle' : 'Yeni randevu') + '</h3>' +
+      '<div class="pg-sat"><label>Tarih<input type="date" id="rvT" value="' + e(f.tarih) + '"></label><label>Ders<select id="rvX">' + S.map(function (s) { return '<option value="' + s.x + '"' + (s.x === f.x ? ' selected' : '') + '>' + s.no + '. ders · ' + e(s.bas) + '–' + e(s.bit) + (R.v.sabit.some(function (q) { return q.d === new Date(f.tarih + 'T12:00:00').getDay() - 1 && q.x === s.x; }) ? ' (dolu)' : '') + '</option>'; }).join('') + '</select></label></div>' +
+      '<label>Görüşme türü</label><div class="rv-tur">' + TUR.map(function (t) { return '<button type="button" data-tur="' + t[0] + '" class="' + (f.tur === t[0] ? 'sec' : '') + '">' + t[1] + ' ' + (t[0] === 'Mentör öğretmen' ? 'Mentör' : t[0]) + '</button>'; }).join('') + '</div>';
+    var sg = R.v.sabit.filter(function (s) { return s.d === new Date(f.tarih + 'T12:00:00').getDay() - 1 && s.x === f.x; });
+    if (sg.length) h += '<div class="rv-uyari">⚠️ Bu saat her hafta dolu: “' + e(sg[0].k ? sg[0].metin : adB(sg[0].metin)) + '”. Başka bir ders seçin.</div>';
+    var dolu = randevular(f.tarih, f.x).filter(function (r) { return r.id !== f.id && r.durum !== 'İptal'; });
+    if (dolu.length) h += '<div class="rv-uyari">⚠️ Bu saatte zaten randevu var: ' + e(dolu.map(kimMetin).join(', ')) + '</div>';
+    if (f.tur === 'Öğrenci' || f.tur === 'Veli') {
+      h += '<label>Sınıf</label><div class="rv-subeler">' + subeler().map(function (s) { return '<button type="button" data-sb="' + e(s) + '" class="' + (f.sube === s ? 'sec' : '') + '">' + e(s) + '</button>'; }).join('') + '</div>';
+      if (f.sube) {
+        var L = R.v.ogrenciler.filter(function (o) { return o[0] === f.sube; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'tr'); });
+        h += '<label>Öğrenci</label><div class="rv-ogr">' + L.map(function (o) {
+          var say = R.v.kayitlar.filter(function (r) { return r.ogrenci === o[1] && r.durum === 'Yapıldı'; }).length;
+          return '<button type="button" data-og="' + e(o[1]) + '" class="' + (f.ogrenci === o[1] ? 'sec' : '') + '">' + e(adB(o[1])) + (say ? '<i>' + say + '</i>' : '') + '</button>';
+        }).join('') + '</div><p class="bilgi" style="margin-top:4px">Sağdaki sayı, öğrenciyle yapılmış görüşme sayısıdır.</p>';
+      }
+    } else if (f.tur === 'Mentör öğretmen') {
+      h += '<label>Öğretmen<select id="rvK"><option value="">Seçin</option>' + R.v.ogretmenler.map(function (t) { return '<option' + (f.kisi === t ? ' selected' : '') + '>' + e(t) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Sınıf (isteğe bağlı)<select id="rvS"><option value="">—</option>' + subeler().map(function (s) { return '<option' + (f.sube === s ? ' selected' : '') + '>' + e(s) + '</option>'; }).join('') + '</select></label>';
+    } else {
+      h += '<label>Kiminle<input id="rvK" placeholder="Örn. okul hemşiresi, dış kurum" value="' + e(adB(f.kisi)) + '"></label>';
+    }
+    h += '<label>Not (isteğe bağlı)<textarea id="rvN" rows="2" placeholder="Görüşme konusu">' + e(f.not) + '</textarea></label></div>' +
+      '<button type="button" class="rv-kaydet" id="rvKay">Randevuyu kaydet</button>';
+    return h;
+  }
+  function oku() {
+    var f = R.form; f.tarih = $('rvT').value; f.x = Number($('rvX').value); f.not = $('rvN').value;
+    if ($('rvK')) f.kisi = $('rvK').value; if ($('rvS')) f.sube = $('rvS').value;
+  }
+  function formBagla() {
+    var f = R.form;
+    ['rvT', 'rvX'].forEach(function (id) { $(id).addEventListener('change', function () { oku(); ciz(); }); });
+    on('[data-tur]', function (b) { oku(); f.tur = b.dataset.tur; if (f.tur !== 'Öğrenci' && f.tur !== 'Veli') f.ogrenci = ''; if (f.tur === 'Öğrenci' || f.tur === 'Veli') f.kisi = ''; ciz(); });
+    on('[data-sb]', function (b) { oku(); f.sube = b.dataset.sb; R.sube = f.sube; f.ogrenci = ''; ciz(); var o = R.el.querySelector('.rv-ogr'); if (o) o.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    on('[data-og]', function (b) { oku(); f.ogrenci = b.dataset.og; Array.prototype.forEach.call(R.el.querySelectorAll('[data-og]'), function (y) { y.classList.toggle('sec', y === b); }); });
+    $('rvKay').addEventListener('click', function () {
+      oku(); var b = $('rvKay');
+      if (sabit(new Date(f.tarih + 'T12:00:00').getDay() - 1, f.x).length) { alert('Bu saat her hafta dolu. Lütfen başka bir ders seçin.'); return; }
+      if ((f.tur === 'Öğrenci' || f.tur === 'Veli') && !f.ogrenci) { alert('Sınıf ve öğrenci seçin.'); return; }
+      if (f.tur === 'Mentör öğretmen' && !f.kisi) { alert('Öğretmen seçin.'); return; }
+      b.disabled = true; b.textContent = 'Kaydediliyor…';
+      gonder({ tur: 'kaydet', id: f.id || '', kayit: f }).then(function () {
+        R.hafta = pazartesi(f.tarih); R.gun = Math.max(0, Math.min(4, new Date(f.tarih + 'T12:00:00').getDay() - 1));
+        R.form = null; R.msj = '✓ Randevu kaydedildi.'; return yukle();
+      }).catch(function (z) { b.disabled = false; b.textContent = 'Randevuyu kaydet'; alert(z.message); });
+    });
+  }
+
+  // ---------- Detay ----------
+  function kayit(id) { return R.v.kayitlar.filter(function (x) { return x.id === id; })[0]; }
+  function detayHtml() {
+    var r = kayit(R.ac); if (!r) return '<div class="kart bos">Randevu bulunamadı.</div>';
+    var s = R.v.saatler.filter(function (q) { return q.x === r.x; })[0] || {}, g = new Date(r.tarih + 'T12:00:00').getDay() - 1;
+    var h = '<div class="kart rv-f"><h3>' + e(kimMetin(r)) + '</h3><div class="rv-bilgi"><span>📅 ' + trK(r.tarih) + ' ' + (GUN[g] || '') + '</span><span>🕘 ' + s.no + '. ders · ' + e(s.bas) + '–' + e(s.bit) + '</span><span>🏷️ ' + e(r.tur) + '</span></div>' +
+      (r.not ? '<div class="rv-not">' + e(r.not) + '</div>' : '') +
+      '<label>Durum</label><div class="rv-dur">' + Object.keys(DURUM).map(function (d) { return '<button type="button" data-du="' + d + '" class="d-' + DURUM[d] + (r.durum === d ? ' sec' : '') + '">' + e(d) + '</button>'; }).join('') + '</div></div>';
+    if (r.ogrenci) {
+      var G = R.v.kayitlar.filter(function (x) { return x.ogrenci === r.ogrenci && x.id !== r.id; }).sort(function (a, b) { return (b.tarih + b.x).localeCompare(a.tarih + a.x); });
+      h += '<div class="kart"><h3>Önceki randevular <small>' + G.length + '</small></h3>' + (G.length ? G.slice(0, 8).map(function (x) { return '<div class="rv-gec"><b>' + trK(x.tarih) + '</b> ' + e(x.tur) + ' · ' + e(x.durum) + (x.not ? '<small>' + e(x.not) + '</small>' : '') + '</div>'; }).join('') : '<div class="bos">Bu öğrenciyle önceki randevu yok.</div>') + '</div>';
+    }
+    h += '<div class="pg-dug"><button type="button" id="rvDuz">Düzenle / taşı</button><button type="button" class="kir" id="rvSil">Sil</button></div>';
+    return h;
+  }
+  function detayBagla() {
+    var r = kayit(R.ac); if (!r) return;
+    on('[data-du]', function (b) { gonder({ tur: 'durum', id: r.id, durum: b.dataset.du }).then(function () { R.msj = 'Durum: ' + b.dataset.du; return yukle(); }).catch(function (z) { alert(z.message); }); });
+    $('rvDuz').addEventListener('click', function () { R.form = { id: r.id, tarih: r.tarih, x: r.x, tur: r.tur, sube: r.sube, ogrenci: r.ogrenci, kisi: r.kisi, not: r.not }; R.ac = null; ciz(); window.scrollTo(0, 0); });
+    $('rvSil').addEventListener('click', function () { if (!confirm('Bu randevu silinsin mi?')) return; gonder({ tur: 'sil', id: r.id }).then(function () { R.ac = null; R.msj = 'Randevu silindi.'; return yukle(); }).catch(function (z) { alert(z.message); }); });
   }
 })();
 </script>
