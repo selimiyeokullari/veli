@@ -6246,7 +6246,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     var v = KI.v, x = KI.duz.x, g = x.g.length ? x.g : [{ tarih: v.bugun, yapan: KI_KISI() }];
     var bitti = x.durum === 'Kayıt Olmayacak' || x.durum === 'Kayıt Yeniledi';
     var h = '<button type="button" class="geri" id="kiFGeri">‹ Listeye dön</button><div class="kart ki-form"><h3>' + e(adB(x.ogr)) + ' ' + rozet(x.durum) + '</h3>' +
-      '<div class="ki-bilgi"><span>Sınıf <b>' + e(x.sinif) + '</b></span><span>Şube <b>' + e(subeAd(x.sube)) + '</b></span><span>Sınıf öğretmeni <b>' + e(adB(x.ogretmen) || '—') + '</b></span>' + (x.baba ? '<span>Veli <b>' + e(adB(x.baba)) + '</b></span>' : '') + '</div>' +
+      '<div class="ki-bilgi"><span>Sınıf <b>' + e(x.sinif) + '</b></span><span>Şube <b>' + e(subeAd(x.sube)) + '</b></span><span>' + (/^[5-8]$/.test(String(x.sinif)) ? 'Mentör öğretmen' : 'Sınıf öğretmeni') + ' <b>' + e(adB(/^[5-8]$/.test(String(x.sinif)) ? (x.mentor || x.ogretmen) : x.ogretmen) || '—') + '</b></span>' + (x.baba ? '<span>Veli <b>' + e(adB(x.baba)) + '</b></span>' : '') + '</div>' +
       '<div class="pg-sat"><label>Görüşme durumu' + sec('kyGD', ['Arandı', 'Görüşüldü'], x.gdurum, 'Seçin') + '</label><label>Güncel durum' + sec('kyD', v.liste.kyDurum, x.durum, 'Seçin') + '</label></div>' +
       '<label id="kySebL"' + (x.durum === 'Kayıt Olmayacak' ? '' : ' style="display:none"') + '>Kayıt yenilememe sebebi' + sec('kySeb', v.liste.sebep, x.sebep, 'Seçin') + '</label></div>';
     h += '<div class="kart">' + g.map(function (y, i) { return gorusmeBlok(i, y, 'ky'); }).join('') +
