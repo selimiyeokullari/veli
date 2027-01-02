@@ -3134,8 +3134,10 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     $('yTarih').innerHTML = ik('takvim') + uzunTarih(d.bugun); ustAyarla();
     var h = '', fark = d.gorusme.buAy - d.gorusme.gecenAy;
     // Nöbet hatırlatması: nöbetin olduğu gün en üstte
-    if (d.nobet && d.nobet.length) h += '<div class="y-nobet" role="alert"><span class="y-nobet-ik">' + ik('nobet') + '</span><div><small>Nöbet Hatırlatması</small><b>Bugün nöbetçisiniz</b><span>' +
-      d.nobet.map(function (n) { return e(n.yer) + ' · ' + e(n.vakit) + ' nöbeti'; }).join('<br>') + '</span></div></div>';
+    // Öğretmenin o günkü bütün nöbetleri gün boyu sabit görünür (sabah ve öğle)
+    var nobS = d.nobet || [];
+    if (nobS.length) h += '<div class="y-nobet" role="alert"><span class="y-nobet-ik">' + ik('nobet') + '</span><div><small>Nöbet Hatırlatması</small><b>Bugün nöbetçisiniz</b><span>' +
+      nobS.map(function (n) { return e(n.yer) + ' · ' + e(n.vakit) + ' nöbeti'; }).join('<br>') + '</span></div></div>';
     // Eksik işlerim
     if (d.eksik.length) {
       h += '<h2 class="y-bolum">Eksik İşlerim</h2><div class="kart y-liste">' + d.eksik.map(function (x) {
