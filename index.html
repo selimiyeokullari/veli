@@ -3116,6 +3116,7 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
     if (ad === 'form') anaBtn.classList.remove('secili');
     if (!ana && ad === 'form') baslikYaz('Görüşme Notu');
   };
+  var NBG = { vakit: null };   // anaAc() aşağıda hemen çağrıldığı için en başta tanımlı olmalı
   function anaAc() {
     baslikYaz(''); ekran('ana'); anaYukle();
   }
@@ -3141,7 +3142,6 @@ body.ki-govde header { background: linear-gradient(120deg, #262f6c 0%, #4b3f9e 5
   }
   function git(m) { var b = document.querySelector('#modlar button[data-m="' + m + '"]'); if (b && !b.classList.contains('gizli')) b.click(); }
 
-  var NBG = { vakit: null };
   function nobetGunHtml(N) {   // Günün Nöbetçileri: 13.00'e kadar sabah, sonra öğle; dokunarak diğerine geçilir
     if (!N) return '';
     var ogle = NBG.vakit ? NBG.vakit === 'ogle' : new Date().getHours() >= 13;
